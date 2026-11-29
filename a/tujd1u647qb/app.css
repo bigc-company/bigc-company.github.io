@@ -1,4 +1,4 @@
-/* bigC company 사장님 앱 · 설치형 7판 · c4174bddbe · _만들기.mjs 가 만든 파일 */
+/* bigC company 사장님 앱 · 설치형 10판 · 33273478d9 · _만들기.mjs 가 만든 파일 */
 /* 원본: 시안.html 스타일 그대로 (설치형은 맨 아래 덧칠) */
 :root{
   --bg:#eaeeee; --app:#f3f5f5; --surface:#ffffff; --surface2:#f6f8f8; --ink:#0f1416; --sub:#58636a;
@@ -635,3 +635,195 @@ body{overscroll-behavior:none;background:var(--bg)}
 .pm-mb .t{font-size:14px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pm-mb .s{font-size:12px;color:var(--sub)}
 .sheet .pm-card{margin-top:4px}
+
+/* ===== 10판 본부앱 (WO-067): WO-066 시안(홍보\시안\본부앱\index.html) 스타일을 본부앱 화면(.hqv) · 시트(.hqs) · 탭 띠에만 =====
+   #app.hqm = 본부판 + 본부앱 화면일 때. 사장님판 · 예시 9판 화면은 그대로. 시안 대비(B7)를 지키려고 색 몇 개를 시안 값으로 덮는다. */
+#app.hqm{--sub:#4f5a61;--surface2:#eef2f2;--line2:rgba(15,20,22,.2);--wait:#7a4a00;--stop:#a8231b;--acc-soft:rgba(11,122,110,.11);--bar:rgba(255,255,255,.86)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app.hqm{--sub:#a3aeb3;--surface2:#1b2427;--line2:rgba(238,242,243,.2);--wait:#f0b44c;--stop:#ff8a80;--acc-soft:rgba(79,193,174,.14);--bar:rgba(20,27,29,.86)}}
+:root[data-theme="dark"] #app.hqm{--sub:#a3aeb3;--surface2:#1b2427;--line2:rgba(238,242,243,.2);--wait:#f0b44c;--stop:#ff8a80;--acc-soft:rgba(79,193,174,.14);--bar:rgba(20,27,29,.86)}
+@media (prefers-reduced-transparency:reduce){#app.hqm{--bar:var(--surface)}}
+#app.hqm .view{font-family:system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+
+/* 화면 · 머리 (시안: 머리는 화면 위에 붙어 있다) */
+.hqv{padding:0 18px 32px;line-height:1.5}
+.hqv .num{font-family:inherit}
+.hqv > .hqh{position:sticky;top:0;z-index:3;background:var(--app);margin:0 -18px 4px;padding:14px 18px 6px;min-height:0}
+.hqv .hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hqv .hd .d{display:flex;flex-direction:column;line-height:1.3;font-size:inherit;color:var(--ink)}
+.hqv .hd .d b{font-size:16px}
+.hqv .hd .d span{font-size:15px;color:var(--sub)}
+.hqv .hqr{display:flex;align-items:center;gap:4px;flex:none}
+.hqv .hqr .gear{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub)}
+.hqv .hqr .gear svg{width:24px;height:24px}
+.hqv .logb{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line2);font-size:15px;color:var(--sub);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.hqv .logb b{color:var(--ink);font-weight:700}
+.hqv .logb.has{border-color:var(--acc);color:var(--ink)}
+.hqv .logb.has b{color:var(--acc)}
+.hqv .logb .dot{width:8px;height:8px;border-radius:4px;background:var(--line2)}
+.hqv .logb.has .dot{background:var(--acc)}
+.hqv h2.sec{font-size:15px;font-weight:600;color:var(--sub);margin:26px 2px 10px;display:flex;justify-content:space-between;gap:10px}
+.hqv h2.sec .num{color:var(--ink)}
+.hqv .note{font-size:15px;color:var(--sub);margin:8px 2px 0}
+.hqv > .gseg{margin:6px 0 10px}
+
+/* 맨 위 한 가지 */
+.hqv .hero{padding:6px 0 0}
+.hqv .hero .k{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--sub);margin:0 2px 8px}
+.hqv .hero .k b{color:var(--ink);font-size:16px}
+.hqv .segs{display:flex;gap:4px;margin:0 2px 12px}
+.hqv .segs i{flex:1;height:5px;border-radius:3px;background:var(--line2)}
+.hqv .segs i.on{background:var(--acc)}
+.hqv .card{background:var(--surface);border-radius:18px;padding:18px;box-shadow:0 1px 0 var(--line)}
+.hqv .card.in{animation:hqCardIn var(--d-med) var(--spring) backwards}
+@keyframes hqCardIn{from{opacity:0;transform:translateX(36px) scale(.98)}}
+.hqv .card .meta{font-size:15px;color:var(--sub);margin:0 0 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hqv .card h3{font-size:20px;line-height:1.4;margin:0;font-weight:700}
+.hqv .card .ctx{font-size:16px;color:var(--sub);margin:8px 0 0}
+.hqv .card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hqv .clamp1,.hqs .clamp1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hqv .clamp2,.hqs .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hqv .clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hqv .clamp4{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hqv .more{min-height:44px;font-size:15px;color:var(--acc);font-weight:600;padding:0 2px;display:inline-flex;align-items:center}
+.hqv .doneCard{text-align:center;padding:26px 18px}
+.hqv .doneCard svg{display:block;margin:0 auto 10px;color:var(--acc)}
+.hqv .doneCard svg path{stroke-dasharray:40;stroke-dashoffset:0;animation:hqDraw .5s var(--ease) backwards}
+@keyframes hqDraw{from{stroke-dashoffset:40}}
+.hqv .doneCard h3{font-size:20px}
+.hqv .doneCard p{margin:6px 0 0;color:var(--sub);font-size:16px}
+
+/* 단추 */
+.hqv .btn,.hqs .btn{min-height:44px;padding:0 16px;border-radius:12px;font-size:16px;font-weight:600;border:1px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent}
+.hqv .btn.p,.hqs .btn.p{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.hqv .btn.w,.hqs .btn.w{flex:1}
+.hqv .ch:active,.hqv .row:active,.hqs .stseg button:active{transform:scale(.97)}
+.hqv .lnk{min-height:44px;min-width:44px;font-size:15px;color:var(--acc);font-weight:600;display:inline-flex;align-items:center}
+
+/* 선택지 */
+.hqv .chs{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.hqv .chs.row3{flex-direction:row;flex-wrap:wrap}
+.hqv .chs.row3 .ch{flex:1 1 30%;justify-content:center;text-align:center}
+.hqv .ch{min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px;text-align:left;transition:transform var(--d-press) var(--ease),background-color var(--d-short)}
+.hqv .ch.p{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.hqv .ch.rec:not(.p){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.hqv .ch .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--surface2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.hqv .ch.p .k{background:rgba(255,255,255,.22);color:var(--on-acc)}
+.hqv .ch > span:not(.pill){flex:1}
+.hqv .ch .pill{margin-left:auto}
+.hqv .got{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--acc-soft);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px}
+.hqv .got svg{flex:none;color:var(--acc)}
+.hqv .got .m{flex:1;min-width:150px}
+.hqv .got .m b{display:block}
+.hqv .got .m span{font-size:15px;color:var(--sub)}
+
+/* 표시 */
+.hqv .pill,.hqs .pill{display:inline-flex;align-items:center;gap:4px;height:auto;min-height:24px;padding:0 8px;border-radius:7px;font-size:15px;font-weight:600;background:var(--surface2);color:var(--sub);white-space:nowrap;line-height:1.2}
+.hqv .pill.acc{background:var(--acc-soft);color:var(--acc)}
+.hqv .pill.wait{background:var(--wait-soft);color:var(--wait)}
+.hqv .pill.stop{background:var(--stop-soft);color:var(--stop)}
+.hqv .ch.p .pill.acc{background:rgba(255,255,255,.22);color:var(--on-acc)}
+
+/* 묶음 · 줄 */
+.hqv .grp,.hqs .grp{background:var(--surface);border-radius:16px;overflow:hidden}
+.hqv .row,.hqs .row{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-top:1px solid var(--line);width:100%;min-height:56px;text-align:left;transition:transform var(--d-press) var(--ease),background-color var(--d-short)}
+.hqv .grp > .row:first-child,.hqs .grp > .row:first-child{border-top:0}
+.hqv .row .m,.hqs .row .m{flex:1;min-width:0}
+.hqv .row .t,.hqs .row .t{font-size:16px;font-weight:600;line-height:1.4}
+.hqv .row .t:not([class*=clamp]),.hqv .row .s:not([class*=clamp]),.hqs .row .t:not([class*=clamp]),.hqs .row .s:not([class*=clamp]){display:block}
+.hqv .row .s,.hqs .row .s{font-size:15px;color:var(--sub);margin-top:2px;line-height:1.45}
+.hqv .row .r{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.hqv .row .n,.hqs .row .n{flex:none;min-width:28px;font-weight:700;color:var(--sub)}
+.hqv .row .chev{flex:none;color:var(--sub);align-self:center;display:inline-flex}
+.hqv .row.gone{opacity:.55}
+
+/* 숫자 */
+.hqv .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hqv .nb{background:var(--surface);border-radius:16px;padding:14px 12px}
+.hqv .nb .l{font-size:15px;color:var(--sub);line-height:1.3}
+.hqv .nb .v{font-size:28px;font-weight:700;line-height:1.2;margin-top:4px}
+.hqv .nb .v small{font-size:15px;font-weight:600;color:var(--sub);margin-left:2px}
+.hqv .big{font:700 44px/1.1 inherit;font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin-top:0;display:block}
+.hqv .funnel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-radius:16px;overflow:hidden}
+.hqv .funnel div{background:var(--surface);padding:10px 12px}
+.hqv .funnel .l{font-size:15px;color:var(--sub)}
+.hqv .funnel .v{font-size:28px;font-weight:700;line-height:1.2}
+.hqv .funnel .v.z{color:var(--sub)}
+
+/* 칩 */
+.hqv .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 10px;margin:0 -18px;scrollbar-width:none}
+.hqv .chip{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);font-size:15px;display:inline-flex;align-items:center;gap:6px;color:var(--sub);background:transparent;font-weight:400}
+.hqv .chip b{font:700 15px inherit;font-weight:700;color:var(--ink)}
+.hqv .chip[aria-pressed="true"]{border-color:var(--acc);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc-soft)}
+.hqv .chip[aria-pressed="true"] b{color:var(--ink)}
+
+/* 사실표 상태 넷 */
+.hqv .f4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.hqv .f4 div{display:grid;grid-template-columns:22px 1fr;column-gap:8px;row-gap:2px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface2);min-height:44px}
+.hqv .f4 .st{grid-column:1 / -1;font-size:15px;line-height:1.3;color:var(--sub)}
+.hqv .f4none{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:15px;color:var(--sub)}
+.hqv .f4none svg,.hqv .f4 svg{flex:none}
+.hqv .f4none svg{color:var(--sub)}
+.hqv .f4 b{font-size:15px}
+.hqv .f4 .v-yes{color:var(--acc)} .hqv .f4 .v-yes b{color:var(--acc)}
+.hqv .f4 .v-partial b{color:var(--wait)} .hqv .f4 .v-partial svg{color:var(--wait)}
+.hqv .f4 .v-no svg,.hqv .f4 .v-missing svg{color:var(--sub)}
+.hqv .f4 .v-missing b{color:var(--sub);font-weight:600}
+.hqv .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--sub);margin:8px 2px 0}
+.hqv .legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* 상품표 */
+.hqv .pt{margin-top:10px}
+.hqv .pt .row{padding:10px 16px;min-height:44px}
+.hqv .pt .row .t{font-size:15px;color:var(--sub);font-weight:600;flex:0 0 96px}
+.hqv .pt .row .s{margin:0;color:var(--ink);font-size:16px;flex:1}
+
+/* 보기 설정 (사업 탭 맨 아래) */
+.hqv .seg[data-g]{display:flex;border:1px solid var(--line2);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap;background:transparent;margin:0}
+.hqv .seg[data-g] button{flex:1;min-height:44px;min-width:44px;padding:0 10px;border-radius:9px;font-size:15px;color:var(--sub);text-align:center}
+.hqv .seg[data-g] button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 0 var(--line2),inset 0 0 0 1px var(--acc)}
+
+/* 탭 띠 (시안) */
+#app.hqm .shell .tabs{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));grid-auto-flow:initial;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:30px;background:var(--bar);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:var(--lift),inset 0 0 0 1px var(--line)}
+#app.hqm .tab{min-height:56px;font-size:15px;border-radius:24px}
+#app.hqm .tab[aria-selected="true"]{background:var(--acc-soft);color:var(--ink);font-weight:700}
+#app.hqm .tab[aria-selected="true"] svg{color:var(--acc);transform:none}
+#app.hqm .tab .bd{top:3px;min-width:20px;height:20px;border-radius:10px;font:700 15px/20px system-ui,sans-serif;text-align:center}
+@media (prefers-contrast:more){#app.hqm .shell .tabs{box-shadow:inset 0 0 0 1px var(--ink)}}
+#app.hqm .toast{font-size:15px;min-height:52px}
+#app.hqm .toast .ua{font-size:15px}
+
+/* 시트 (시안) */
+.hqs h4{font-size:20px;margin:0 0 6px;line-height:1.4}
+.hqs .sub{font-size:15px;color:var(--sub);margin:0 0 14px}
+.hqs .txt{white-space:pre-wrap;background:var(--surface2);border-radius:12px;padding:14px;font-size:16px;margin:0 0 12px}
+.hqs textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);padding:12px;font:inherit;font-size:16px;color:var(--ink);resize:vertical}
+.hqs .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hqs .stseg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:4px 0 14px}
+.hqs .stseg button{min-height:44px;border-radius:10px;border:1px solid var(--line2);font-size:15px;color:var(--sub)}
+.hqs .stseg button[aria-pressed="true"]{border-color:var(--acc);color:var(--ink);font-weight:700;background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--acc)}
+.hqs .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:0 0 12px}
+.hqs .kv dt{color:var(--sub)}
+.hqs .kv dd{margin:0}
+.hqs .closeb{width:100%;margin-top:14px}
+
+/* ===== 색감 (받은함 #140 「밝게 · 어둡게 모두 과하지 않게 색감」 · 시안 같은 블록을 본부 탭 다섯에만) =====
+   탭마다 은은한 색 하나: 오늘 청록 · 영업 파랑 · 홍보 산호 · 결정 보라 · 사업 호박. 바탕은 그 색을 4~7%만 섞는다.
+   시안은 :root[data-tab] 에 걸지만 설치판은 #app.hqm[data-hqtab] 에만 — 사장님판 · 예시 9판 · 설정은 색 그대로. */
+#app.hqm{--h-today:#0b7a6e;--h-sales:#2f5fb3;--h-promo:#b4532a;--h-decide:#6a4bb0;--h-biz:#8a6200;--hue:var(--h-today);--base-app:#f3f5f5;--mix:5%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app.hqm{--h-today:#4fc1ae;--h-sales:#7aa7f0;--h-promo:#f29a72;--h-decide:#b49cf2;--h-biz:#e3b450;--base-app:#0b1012;--mix:7%}}
+:root[data-theme="dark"] #app.hqm{--h-today:#4fc1ae;--h-sales:#7aa7f0;--h-promo:#f29a72;--h-decide:#b49cf2;--h-biz:#e3b450;--base-app:#0b1012;--mix:7%}
+#app.hqm[data-hqtab="sales"]{--hue:var(--h-sales)}
+#app.hqm[data-hqtab="promo"]{--hue:var(--h-promo)}
+#app.hqm[data-hqtab="decide"]{--hue:var(--h-decide)}
+#app.hqm[data-hqtab="biz"]{--hue:var(--h-biz)}
+#app.hqm[data-hqtab]{--acc:var(--hue);--acc-soft:color-mix(in srgb,var(--hue) 13%,transparent);--app:color-mix(in srgb,var(--hue) var(--mix),var(--base-app));background:var(--app)}
+#app.hqm{transition:background-color var(--d-long) var(--ease)}
+#app.hqm .hqv .hero .card{background:linear-gradient(160deg,color-mix(in srgb,var(--hue) 9%,var(--surface)) 0%,var(--surface) 62%);box-shadow:0 1px 0 var(--line),inset 0 0 0 1px color-mix(in srgb,var(--hue) 14%,transparent)}
+#app.hqm .hqv h2.sec span:first-child{display:inline-flex;align-items:center;gap:8px}
+#app.hqm .hqv h2.sec span:first-child::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--hue);opacity:.7}
+#app.hqm .tab[data-g="today"]{--th:var(--h-today)}#app.hqm .tab[data-g="sales"]{--th:var(--h-sales)}#app.hqm .tab[data-g="hpromo"]{--th:var(--h-promo)}#app.hqm .tab[data-g="decide"]{--th:var(--h-decide)}#app.hqm .tab[data-g="biz"]{--th:var(--h-biz)}
+#app.hqm .tab svg{color:color-mix(in srgb,var(--th) 55%,var(--sub))}
+#app.hqm .tab[aria-selected="true"]{background:color-mix(in srgb,var(--th) 14%,transparent)}
+#app.hqm .tab[aria-selected="true"] svg{color:var(--th)}
+#app.hqm .tab .bd{background:var(--th)}
+#app.hqm .hqv .nb,#app.hqm .hqv .funnel > div{background:color-mix(in srgb,var(--hue) 4%,var(--surface))}

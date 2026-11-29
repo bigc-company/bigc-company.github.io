@@ -1,4 +1,4 @@
-// bigC company 사장님 앱 · 설치형 7판 · c4174bddbe · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
+// bigC company 사장님 앱 · 설치형 10판 · 33273478d9 · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
 // bigC company 사장님 앱 · 「홍보자료」 탭 (WO-034). 본부판에서만 보인다. _설치층.js 가 init 때 이 층을 부른다.
 // 자료는 앱 폴더 안 홍보자료\ 의 사본: 자료목록.json(WO-032 형식) · 미리보기.json(_홍보자료.mjs 가 만듦) · 방목록.json(05_카톡방_목록 사본).
 // 쓴 기록(썼어요)은 이 폰에만(localStorage, 키 앞에 배포 경로). 방목록.json 의 「기록」은 본부 기록 사본으로 함께 읽는다(지우지 못함).
@@ -240,18 +240,540 @@ window.__bigcPromoLayer = function (ctx) {
   return { view, actions, after, load, debug: () => ({ data, mine, ch, biz, next: (r, b) => { const n = data && nextFor(r, b); return n ? { id: n.x.id, an: n.an } : null; } }) };
 };
 
+// bigC company 사장님 앱 · 본부앱 층 (WO-067 · 10판). 본부판의 탭 다섯(오늘 · 영업 · 홍보 · 결정 · 사업)을 WO-066 시안(홍보\시안\본부앱\index.html) 그대로 그린다.
+// 자료: 접수 서버 GET /app/hq (WO-065 · 기기 토큰 · ETag → 304). 앱 파일에는 자료가 없다 — 받은 묶음은 이 폰에만(localStorage) 두고 「몇 시 묶음」을 보인다.
+// 누른 것: POST /app/hq/act {id, kind: done|status|choice|note, value, cid}. 되돌리기 시간(4.5초)이 지난 뒤 보내고, 끊겨 있으면 폰에 모았다가 다시 연결되면 차례로 보낸다
+//   (기존 /app/ack 대기열과 같은 방식 · 같은 cid 로 다시 보내면 서버가 한 줄만 남긴다).
+// _설치층.js 가 init 전에 이 층을 부르고(ctx), 탭 · 화면 · 누르기 · 맞추기를 건넨다.
+window.__bigcHqLayer = (ctx) => {
+  const { store, KEY, call } = ctx;
+  const api = ctx.api;
+  const S = () => ctx.S();
+  const HOLD = 4500; // 되돌리기 알림(4초)보다 길게 — 그 안에 되돌리면 서버에 아무것도 안 간다
+  const readJ = (k) => { try { return JSON.parse(store.get(k)); } catch (e) { return null; } };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  // 날짜 모양(YYYY-MM-DD)이 아니면 서버 값을 그대로 쓰지 않고 esc 로 감싼 원문을 돌려준다(보안 검토 지적 — 결과는 HTML 에 바로 들어간다)
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  const md = (d) => { const s = String(d ?? ''); if (!ISO.test(s)) return esc(s); const [y, m, dd] = s.split('-').map(Number); return `${m}월 ${dd}일 (${DOW[new Date(y, m - 1, dd).getDay()]})`; };
+  const mdShort = (d) => { const s = String(d ?? ''); if (!ISO.test(s)) return esc(s); const p = s.split('-'); return `${+p[1]}-${p[2]}`; };
+  const p2 = (n) => String(n).padStart(2, '0');
+  const hhmm = (ms) => { const t = ms ? new Date(ms) : new Date(); return p2(t.getHours()) + ':' + p2(t.getMinutes()); };
+  const dayOf = (ms) => { const t = new Date(ms); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`; };
+  const rid = () => { const a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 8; i++) a[i] = Math.floor(Math.random() * 256); } return [...a].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+  const arr = (x) => (Array.isArray(x) ? x : []);
+  const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+
+  // ---------- 묶음 ----------
+  // 글 속 \r 은 지우고, 경로의 역슬래시는 / 로(맑은 고딕에서 ₩ 로 보인다) — 시안 _만들기.mjs 와 같은 손질
+  const deep = (v) => (typeof v === 'string' ? v.replace(/\r/g, '').replace(/\\/g, '/') : Array.isArray(v) ? v.map(deep)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [deep(k), deep(x)])) : v);
+  function shape(b0) {
+    const b = deep(obj(b0)), T = obj(b.today), Sa = obj(b.sales), P = obj(b.promo), D = obj(b.decide), B = obj(b.business);
+    return {
+      variant: b.variant, generatedAt: String(b.generatedAt || ''),
+      today: { ...T, date: T.date || dayOf(Date.now()), ownerTodos: arr(T.ownerTodos), hqNext: arr(T.hqNext), runs: arr(T.runs), dmToday: arr(T.dmToday),
+        mail: { sentTotal: 0, sentToday: 0, target: 0, ...obj(T.mail) }, blocked: obj(T.blocked), workOrders: arr(T.workOrders), heads: String(T.heads || '') },
+      sales: { funnel: { contacted: 0, replied: 0, consult: 0, quote: 0, deposit: 0, delivered: 0, ...obj(Sa.funnel) }, inquiries: arr(Sa.inquiries), adLeads: arr(Sa.adLeads),
+        mes: { target: 0, sent: 0, ...obj(Sa.mes), rows: arr(obj(Sa.mes).rows) }, deliveryK: obj(Sa.deliveryK) },
+      promo: { calendar: arr(P.calendar).map((c) => ({ ...c, text: String(c.text || ''), time: String(c.time || '') })), postLog: arr(P.postLog), youtube: arr(P.youtube), shorts: arr(P.shorts), draftUrls: arr(P.draftUrls) },
+      decide: { questions: arr(D.questions).map((q) => ({ ...q, text: String(q.text || '') })), recent: arr(D.recent), inbox: arr(D.inbox).slice(0, 12), recommendations: arr(D.recommendations) },
+      business: { numbers: { customers: 0, delivered: 0, revenue: 0, ...obj(B.numbers) }, products: arr(B.products).map((p) => ({ ...p, columns: arr(p.columns), rows: arr(p.rows) })), factSheets: arr(B.factSheets), jobs: obj(B.jobs) },
+    };
+  }
+  let saved = readJ(KEY.hq);
+  let H = null, meta = null;
+  try { if (saved && saved.bundle) { H = shape(saved.bundle); meta = { ...saved, bundle: undefined }; } } catch (e) { H = null; meta = null; }
+  saved = null;
+  let acts = obj(readJ(KEY.hqa));        // id → 마지막으로 누른 것 {id, kind, value, title, at, seq, ts, cid, sent}
+  let queue = arr(readJ(KEY.hqq));       // 아직 서버에 안 간 누름 [{id, kind, value, cid, due, tries}]
+  let seq = Math.max(0, ...Object.values(acts).map((a) => +a.seq || 0));
+  let net = 'idle';                      // idle · ok · down · denied · none(서버에 묶음 없음)
+  const saveActs = () => store.set(KEY.hqa, JSON.stringify(acts));
+  const saveQueue = () => store.set(KEY.hqq, JSON.stringify(queue));
+  const V = { leadF: 'all', day: null, prodCol: {}, more: {}, anim: null };
+
+  // ---------- 누름 → 대기열 → 서버 ----------
+  let flTimer = null, flushing = null;
+  const changed = () => { if (ctx.visible()) api.render(); };
+  function kick() {
+    clearTimeout(flTimer);
+    if (!queue.length || !ctx.conn()) return;
+    const wait = Math.max(0, Math.min(...queue.map((q) => +q.due || 0)) - Date.now());
+    flTimer = setTimeout(() => { flush(); }, wait + 60);
+  }
+  function enqueue(id, kind, value) {
+    const cid = rid();
+    queue.push({ id, kind, value, cid, due: Date.now() + HOLD, tries: 0 }); saveQueue(); kick();
+    return cid;
+  }
+  // 아직 안 보낸 것이면 지우고 true (되돌리기)
+  const drop = (cid) => { const n = queue.length; queue = queue.filter((q) => q.cid !== cid); if (queue.length !== n) { saveQueue(); return true; } return false; };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function flush(force) {
+    const c = ctx.conn();
+    if (!c || flushing) return flushing || Promise.resolve(net);
+    flushing = (async () => {
+      while (queue.length && ctx.conn() === c) {
+        const q = queue[0];
+        if (!force && +q.due > Date.now()) break;
+        const r = await call(c, 'POST', '/app/hq/act', { id: q.id, kind: q.kind, value: q.value, cid: q.cid });
+        if (r.status === 200 || r.status === 400 || r.status === 413) { // 400 · 413 = 모양이 틀린 것: 다시 보내도 같다
+          queue = queue.filter((x) => x.cid !== q.cid); saveQueue();
+          const a = Object.values(acts).find((x) => x.cid === q.cid);
+          if (a) { a.sent = r.status === 200 ? (r.j && r.j.n) || true : 'bad'; saveActs(); }
+          if (net !== 'ok' && r.status === 200) net = 'ok';
+          continue;
+        }
+        if ((r.status === 503 || r.status === 429) && (q.tries = (q.tries || 0) + 1) <= 3) { saveQueue(); await sleep(2000); continue; } // 같은 cid 로 다시
+        net = r.status === 401 ? 'denied' : 'down'; break;
+      }
+      return net;
+    })().finally(() => { flushing = null; changed(); if (net === 'ok') kick(); });
+    return flushing;
+  }
+  // 묶음 받기: 모아 둔 누름을 먼저 보내고 GET /app/hq (If-None-Match)
+  async function pull(c, force) {
+    await flush(force);
+    if (ctx.conn() !== c) return net;
+    const r = await call(c, 'GET', '/app/hq', null, meta && meta.etag && H ? { 'if-none-match': `"${meta.etag}"` } : null);
+    if (ctx.conn() !== c) return net;
+    if (r.status === 304) { net = 'ok'; meta.checked = Date.now(); persist(null); }
+    else if (r.status === 200 && r.j && r.j.bundle && typeof r.j.bundle === 'object') {
+      let nb; try { nb = shape(r.j.bundle); } catch (e) { nb = null; }
+      if (nb) {
+        H = nb; meta = { etag: r.j.etag, got: Date.now(), checked: Date.now(), updatedAt: r.j.updatedAt, variant: r.j.variant || H.variant, generatedAt: r.j.generatedAt || H.generatedAt, size: r.j.size };
+        persist(r.j.bundle); prune(); net = 'ok';
+      } else net = 'down';
+    } else if (r.status === 404) net = 'none';
+    else net = r.status === 401 ? 'denied' : 'down';
+    if (queue.length) kick();
+    return net;
+  }
+  let lastRaw = null;
+  function persist(raw) {
+    if (raw) lastRaw = raw;
+    if (!lastRaw) { const s = readJ(KEY.hq); if (s && s.bundle) lastRaw = s.bundle; }
+    if (lastRaw && !store.set(KEY.hq, JSON.stringify({ ...meta, bundle: lastRaw }))) meta.noStore = true; // 저장소가 꽉 찬 폰: 이번 실행 동안만
+  }
+  // 묶음에서 사라진 것(본부가 처리함)의 누름 기록은 14일 뒤 지운다
+  function prune() {
+    const live = new Set(ids());
+    for (const k of Object.keys(acts)) if (!live.has(k) && Date.now() - (+acts[k].ts || 0) > 14 * 864e5 && !queue.some((q) => q.id === k)) delete acts[k];
+    saveActs();
+  }
+  function ids() {
+    if (!H) return [];
+    return [...H.decide.questions.map((q) => q.id), ...H.today.ownerTodos.map((t) => t.id), ...H.sales.adLeads.map((l) => l.id), ...H.promo.calendar.map((c) => c.id), 'ask-fact-four'];
+  }
+  function wipe() { H = null; meta = null; lastRaw = null; acts = {}; queue = []; net = 'idle'; clearTimeout(flTimer); for (const k of ['hq', 'hqa', 'hqq']) store.del(KEY[k]); }
+
+  // ---------- 동작 기록 (시안 act · unact 와 같은 길) ----------
+  const KIND = { answer: '질문', done: '할 일', status: '업체 상태', post: '게시', ask: '부탁' };
+  const log = () => { const live = new Set(ids()); return Object.values(acts).filter((a) => live.has(a.id) || queue.some((q) => q.cid === a.cid)).sort((a, b) => a.seq - b.seq); };
+  function act(id, kind, value, title, msg, send) {
+    const prev = acts[id];
+    const cid = enqueue(id, send.kind, send.value);
+    acts[id] = { id, kind, value, title, at: hhmm(), seq: ++seq, ts: Date.now(), cid, sent: false }; saveActs();
+    api.render(); api.haptic();
+    api.toast(msg || `「${value}」 — 본부가 다음 세션에 받아요`, () => {
+      drop(cid); if (prev) acts[id] = prev; else delete acts[id]; saveActs(); V.anim = null; api.render(); api.toast('되돌렸어요');
+    });
+  }
+  function unact(id) {
+    const prev = acts[id]; if (!prev) return;
+    // 아직 안 보냈으면 지우기만, 보냈으면 「취소」 한 줄을 보낸다
+    const wasQueued = drop(prev.cid);
+    const cid = wasQueued ? null : enqueue(id, 'note', `앞서 고른 「${String(prev.value).slice(0, 60)}」 취소`);
+    delete acts[id]; saveActs(); api.render();
+    api.toast('다시 고를 수 있어요', () => {
+      if (cid) drop(cid); else { prev.cid = enqueue(id, sendOf(prev).kind, sendOf(prev).value); prev.sent = false; }
+      acts[id] = prev; saveActs(); api.render(); api.toast('되돌렸어요');
+    });
+  }
+  // 앱 기록 → 서버 kind (WO-065: done · status · choice · note)
+  function sendOf(a) {
+    if (a.kind === 'done') return { kind: 'done', value: a.value === '됨' };
+    if (a.kind === 'status' || a.kind === 'post') return { kind: 'status', value: String(a.value).slice(0, 40) };
+    if (a.kind === 'ask' || /^메모 · /.test(a.value)) return { kind: 'note', value: String(a.value).replace(/^메모 · /, '').slice(0, 500) };
+    return { kind: 'choice', value: String(a.value).slice(0, 80) };
+  }
+
+  // ---------- 질문 ----------
+  function norm(q) {
+    const out = arr(q.choices).map((c, i) => {
+      if (c && typeof c === 'object') {
+        const k = String(c.key || ''), lab = String(c.label || c.text || '');
+        // 글자 열쇠(A · B · C)만 앞에 보인다. 기본값의 열쇠(done · notyet · memo)는 화면에 안 낸다
+        return { key: /^[A-Z]$/.test(k) ? k : null, label: lab, rec: !!(c.rec || c.recommended), memo: k === 'memo' || /메모/.test(lab) };
+      }
+      let s = String(c), rec = false, key = null;
+      if (/★|\(권고\)/.test(s)) { rec = true; s = s.replace(/★|\(권고\)/g, '').trim(); }
+      const m = s.match(/^([A-Z])[.):\s]\s*(.+)$/); if (m) { key = m[1]; s = m[2]; }
+      return { key, label: s, rec, memo: /메모/.test(s) };
+    });
+    const list = out.length ? out : [{ key: null, label: '됨', rec: false }, { key: null, label: '아직', rec: false }, { key: null, label: '메모로 남기기', rec: false, memo: true }];
+    return list.filter((c) => c.rec).concat(list.filter((c) => !c.rec));
+  }
+  const qList = () => (H ? H.decide.questions : []);
+  function ownerQueue() {
+    if (!H) return [];
+    const qs = H.decide.questions; const texts = new Set(qs.map((q) => q.text));
+    const todos = H.today.ownerTodos.filter((t) => !texts.has(t.text)).map((t) => ({ id: t.id, from: t.source, text: String(t.text || ''), choices: ['됨', '아직'], todo: true }));
+    return qs.concat(todos);
+  }
+  const findQ = (id) => qList().concat(ownerQueue()).find((q) => q.id === id);
+  function qCard(q, hero) {
+    const a = acts[q.id]; const ch = norm(q); const abc = ch.some((c) => c.key);
+    const meta1 = [q.from, q.at].filter(Boolean).map(esc).join(' · ');
+    let body;
+    if (a) {
+      body = `<div class="got">${IC.check}<div class="m"><b>${esc(a.value)}</b><span>${esc(a.at)} · ${sentWord(a)}</span></div><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`;
+    } else {
+      body = `<div class="chs ${!abc && ch.length <= 3 && ch.every((c) => c.label.length <= 6) ? 'row3' : ''}">` + ch.map((c, i) => {
+        const v = c.key ? `${c.key} · ${c.label}` : c.label;
+        return `<button class="ch ${hero && i === 0 ? 'p' : ''} ${c.rec ? 'rec' : ''}" data-a="hqchoose" data-id="${esc(q.id)}" data-v="${esc(v)}" data-memo="${c.memo ? 1 : ''}">${c.key ? `<b class="k">${esc(c.key)}</b>` : ''}<span>${esc(c.label)}</span>${c.rec ? '<span class="pill acc">권고</span>' : ''}</button>`;
+      }).join('') + '</div>';
+    }
+    return `<article class="card ${hero && V.anim === 'next' ? 'in' : ''}" ${hero ? '' : 'style="margin-top:10px"'}>
+    <p class="meta">${q.status ? `<span class="pill wait">${esc(q.status)}</span>` : ''}<span>${meta1}</span></p>
+    <h3 class="${hero ? 'clamp4' : 'clamp3'}">${esc(q.text)}</h3>
+    ${q.where ? `<p class="ctx clamp2">${esc(q.where)}</p>` : ''}
+    ${q.text.length > 60 || q.where ? `<button class="more" data-a="hqqfull" data-id="${esc(q.id)}">전체 보기</button>` : ''}
+    ${body}</article>`;
+  }
+  const sentWord = (a) => (a.sent === 'bad' ? '서버가 받지 않았어요 · 다시 골라 주세요' : a.sent ? '본부가 다음 세션에 받음' : '폰에 모아 둠 · 연결되면 보내요');
+
+  // ---------- 공통 조각 ----------
+  const IC = {
+    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>',
+    sales: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="4" height="16" rx="2"/><rect x="10" y="4" width="4" height="11" rx="2"/><rect x="16" y="4" width="4" height="7" rx="2"/></svg>',
+    hpromo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
+    decide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 6h11l3 2.5L16 11H5z"/><path d="M19 13H9l-3 2.5L9 18h10z"/></svg>',
+    biz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 16v-4M11 16V8M16 16v-6"/><path d="m5 9 5-4 4 3 5-4"/></svg>',
+    chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+    check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  };
+  const G4 = {
+    yes: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><path d="m6.5 11.3 3 3 6-6.3" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    partial: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 2a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+    no: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    missing: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M7.5 11h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  };
+  const F4V = { yes: '됨', partial: '일부', no: '아직', missing: '기록 없음' };
+  const F4S = [['built', '만들었다'], ['tested', '시험했다'], ['fieldUsed', '현장에서 썼다'], ['customerApproved', '고객이 승인했다']];
+  const LEAD_ST = ['연락 전', '보냄', '회신 옴', '상담', '그만'];
+  const TABS = [['today', '오늘'], ['sales', '영업'], ['hpromo', '홍보'], ['decide', '결정'], ['biz', '사업']];
+  const GROUP = { clients: 'sales', promo: 'hpromo' };
+  const ORDER = ['today', 'sales', 'clients', 'hpromo', 'promo', 'decide', 'biz', 'set'];
+  const sec = (t, n) => `<h2 class="sec"><span>${t}</span>${n !== undefined ? `<span class="num">${n}</span>` : ''}</h2>`;
+  const segs = (n, on) => `<div class="segs" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</div>`;
+  const leadSt = (l) => (acts[l.id] ? acts[l.id].value : (l.status || '연락 전'));
+  const stPill = (s) => `<span class="pill ${s === '연락 전' ? '' : s === '그만' ? 'stop' : s === '보냄' ? 'wait' : 'acc'}">${esc(s)}</span>`;
+  const moreBtn = (key, n, shown) => (n > shown ? `<button class="more" data-a="hqmore" data-k="${key}">${V.more[key] ? '접기' : `${n - shown}건 더 보기`}</button>` : '');
+  const take = (a, key, n) => (V.more[key] ? a : a.slice(0, n));
+  const doneCard = (t, p) => `<div class="card doneCard"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7 12.5 3.3 3.3L17 9"/></svg><h3>${t}</h3><p>${p}</p></div>`;
+
+  // 머리: 날짜 · 「가상 자료 · 05:28 묶음」(몇 시 자료) · 본부로 n · 설정 톱니
+  function bundleWord() {
+    if (!H) return net === 'none' ? '서버에 아직 묶음이 없어요' : ctx.conn() ? '본부 자료를 받는 중' : '본부 서버 연결 전';
+    const g = H.generatedAt, d = g.slice(0, 10), t = g.slice(11, 16) || (meta && meta.got ? hhmm(meta.got) : '');
+    return `${H.variant === 'fake' ? '가상 자료' : '본부 자료'} · ${d && d !== dayOf(Date.now()) ? mdShort(d) + ' ' : ''}${t} 묶음`;
+  }
+  function head() {
+    const n = log().length;
+    return `<header class="hd hqh"><div class="d"><b>${H ? md(H.today.date) : md(dayOf(Date.now()))}</b><span>${esc(bundleWord())}</span></div>
+      <span class="hqr"><button class="logb ${n ? 'has' : ''}" data-a="hqlog" aria-label="본부로 갈 기록 보기"><i class="dot"></i>본부로 <b class="num">${n}</b></button>${ctx.gearBtn()}</span></header>`;
+  }
+  const wrap = (body) => `<div class="hqv">${head()}${body}</div>`;
+  // 묶음이 아직 없을 때(연결 전 · 받는 중 · 서버에 없음 · 거절)
+  function noBundle() {
+    const c = ctx.conn();
+    if (c && (net === 'idle' || (net === 'ok' && !H))) return `<section class="hero"><p class="k"><span>본부 자료를 받는 중이에요</span></p>${api.skel(3)}</section>`;
+    const msg = !c ? ['본부 서버에 연결하면 채워져요', '설정 → 본부 서버 연결에서 본부가 드린 주소와 토큰을 붙여 넣어 주세요. 앱 파일에는 자료가 없고, 받은 묶음은 이 폰에만 남아요.']
+      : net === 'none' ? ['서버에 아직 묶음이 없어요', '본부가 묶음을 올리면 다음 맞춤 때 여기 보여요.']
+        : net === 'denied' ? ['서버가 이 폰의 토큰을 받지 않아요', '설정에서 본부가 드린 새 토큰으로 다시 연결해 주세요.']
+          : ['서버에 닿지 않아요', '인터넷이 잡히면 다시 받아요. 한 번 받은 뒤에는 끊겨도 마지막 묶음이 보여요.'];
+    return `<section class="hero"><div class="card"><h3>${msg[0]}</h3><p class="ctx">${msg[1]}</p>
+      <div class="acts">${c ? '<button class="btn p w" data-a="csync">다시 맞추기</button>' : ''}<button class="btn w ${c ? '' : 'p'}" data-a="tab" data-t="set">설정</button></div></div></section>`;
+  }
+
+  // ---------- 탭: 오늘 ----------
+  function vToday() {
+    if (!H) return wrap(noBundle());
+    const T = H.today; const Q = ownerQueue(); const pend = Q.filter((q) => !acts[q.id]);
+    let h = `<section class="hero"><p class="k"><span>지금 할 일 · 오너 몫</span><b class="num">${Q.length - pend.length} / ${Q.length}</b></p>${segs(Q.length, Q.length - pend.length)}`;
+    h += pend.length ? qCard(pend[0], true) : doneCard('오너 몫 끝', '누른 것은 본부가 다음 세션에 받아요. 새 질문이 오면 여기 하나만 떠요.');
+    h += '</section>';
+    const todayPosts = H.promo.calendar.filter((c) => c.date === T.date);
+    const live = todayPosts.filter((c) => !c.skipped);
+    h += sec('오늘 숫자') + `<div class="nums">
+    <div class="nb"><div class="l">오늘 게시</div><div class="v num">${live.length}<small>글</small></div><div class="l">뺀 글 ${todayPosts.length - live.length}</div></div>
+    <div class="nb"><div class="l">MES 메일</div><div class="v num">${esc(T.mail.sentTotal)}<small>/ ${esc(T.mail.target)}</small></div><div class="l">오늘 ${esc(T.mail.sentToday)}</div></div>
+    <div class="nb"><div class="l">업체 1:1</div><div class="v num">${T.dmToday.length}<small>곳</small></div><div class="l">본부가 보냄</div></div></div>`;
+    h += sec('본부가 하는 일', T.hqNext.length) + '<div class="grp">' + T.hqNext.map((x) => `<button class="row" data-a="hqtext" data-t="본부 다음 일 ${esc(x.n)}" data-src="hq" data-id="${esc(x.id)}"><span class="n num">${esc(x.n)}</span><span class="m"><span class="t clamp1">${esc(x.text)}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>';
+    const runs = T.runs.slice().reverse();
+    h += sec('자동 게시 회차', runs.length) + '<div class="grp">' + take(runs, 'runs', 3).map((r) => {
+      const stop = /멈춤/.test(r.end);
+      return `<div class="row"><span class="n num">${esc(r.time)}</span><span class="m"><span class="t">${r.slot === 'am' ? '오전' : '저녁'} · ${r.mode === 'check' ? '점검' : '보내기'}</span><span class="s clamp2">${esc(r.kakao)}</span></span><span class="r">${stop ? '<span class="pill stop">멈춤</span>' : '<span class="pill acc">통과</span>'}</span></div>`;
+    }).join('') + '</div>' + moreBtn('runs', runs.length, 3);
+    const bl = arr(T.blocked.items);
+    h += sec('막힌 것') + (bl.length ? '<div class="grp">' + bl.map((b) => `<div class="row"><span class="m"><span class="t">${esc(b.text || b.title || b)}</span>${b.source ? `<span class="s">${esc(b.source)}</span>` : ''}</span></div>`).join('') + '</div>'
+      : '<div class="grp"><div class="row"><span class="m"><span class="t">한곳에 적는 원천이 아직 없어요</span><span class="s">지시서 보고에 적힌 막힘은 아래 지시서 목록으로만 보여요.</span></span><span class="r"><span class="pill">원천 없음</span></span></div></div>');
+    h += sec('지시서', T.workOrders.length) + '<div class="grp">' + T.workOrders.map((w) => `<div class="row"><span class="m"><span class="t">${esc(w.id)}</span><span class="s clamp2">${esc(String(w.title || '').replace(/^WO-\d+ — /, ''))}</span></span><span class="r"><span class="pill ${w.state === '진행' ? 'acc' : ''}">${esc(w.state)}</span></span></div>`).join('') + '</div>';
+    h += sec('먼저 알려드림') + `<div class="card"><p class="clamp4" style="margin:0">${esc(T.heads)}</p><button class="more" data-a="hqtext" data-t="먼저 알려드림" data-src="heads">전체 보기</button></div>`;
+    return wrap(h);
+  }
+
+  // ---------- 탭: 영업 ----------
+  function vSales() {
+    if (!H) return wrap(noBundle());
+    const L = H.sales.adLeads; const byId = Object.fromEntries(L.map((l) => [l.id, l]));
+    const dm = H.today.dmToday; const pend = dm.filter((x) => leadSt(byId[x.leadId] || { id: x.leadId }) === '연락 전');
+    let h = `<section class="hero"><p class="k"><span>오늘 1:1 · 본부가 보내는 곳</span><b class="num">${dm.length - pend.length} / ${dm.length}</b></p>${segs(dm.length, dm.length - pend.length)}`;
+    if (pend.length) {
+      const x = pend[0]; const l = byId[x.leadId] || {};
+      h += `<article class="card ${V.anim === 'next' ? 'in' : ''}"><p class="meta"><span class="pill">${esc(x.channel)}</span><span>${esc(l.area || '')} · ${esc(l.code || '')}</span></p>
+      <h3>${esc(x.name)}</h3><p class="ctx clamp2">${esc(l.weak || '')}</p>
+      <p class="ctx clamp3" style="color:var(--ink)">${esc(x.draft)}</p><button class="more" data-a="hqlead" data-id="${esc(x.leadId)}">문안 전체 · 상태</button>
+      <div class="acts"><button class="btn w" data-a="hqcopy" data-src="dm" data-id="${esc(x.leadId)}">문안 복사</button><button class="btn p w" data-a="hqstatus" data-id="${esc(x.leadId)}" data-v="보냄">보냄으로 표시</button></div></article>`;
+    } else h += doneCard(dm.length ? '오늘 1:1 끝' : '오늘 1:1 없음', '회신이 오면 업체 줄을 눌러 「회신 옴」으로 바꿔 주세요.');
+    h += '</section>';
+    const f = H.sales.funnel;
+    const fz = (v) => `<div class="v num ${+v ? '' : 'z'}">${esc(v)}</div>`;
+    h += sec('영업 흐름') + `<div class="funnel"><div><div class="l">연락</div>${fz(f.contacted)}</div><div><div class="l">회신</div>${fz(f.replied)}</div><div><div class="l">상담</div>${fz(f.consult)}</div><div><div class="l">견적</div>${fz(f.quote)}</div><div><div class="l">선금</div>${fz(f.deposit)}</div><div><div class="l">납품</div>${fz(f.delivered)}</div></div><p class="note">연락 = MES 첫 메일 보낸 수 + 광고 업체 중 「연락 전」이 아닌 곳. 아래에서 바꾼 상태는 본부가 표에 옮긴 뒤 숫자에 들어가요.</p>`;
+    const cnt = (s) => L.filter((l) => leadSt(l) === s).length;
+    h += sec('광고 업체', L.length) + '<div class="chips" role="group" aria-label="상태로 거르기">' + [['all', '전체', L.length]].concat(LEAD_ST.map((s) => [s, s, cnt(s)])).map(([k, n, c]) => `<button class="chip" data-a="hqleadF" data-v="${k}" aria-pressed="${V.leadF === k}">${n} <b class="num">${c}</b></button>`).join('') + '</div>';
+    const shown = L.filter((l) => V.leadF === 'all' || leadSt(l) === V.leadF);
+    h += shown.length ? '<div class="grp">' + take(shown, 'leads', 8).map((l) => `<button class="row" data-a="hqlead" data-id="${esc(l.id)}"><span class="n num">${esc(l.order)}</span><span class="m"><span class="t">${esc(l.name)}</span><span class="s">${esc(l.area)} · ${esc(l.channel)}</span></span><span class="r">${stPill(leadSt(l))}</span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>' + moreBtn('leads', shown.length, 8)
+      : '<div class="grp"><div class="row"><span class="m"><span class="t">이 상태인 업체 0곳</span><span class="s">업체 줄을 눌러 상태를 바꾸면 여기 모여요.</span></span></div></div>';
+    const M = H.sales.mes;
+    h += sec('MES 첫 메일', `${esc(M.sent)} / ${esc(M.target)}`) + '<div class="grp">' + take(M.rows.slice().reverse(), 'mes', 4).map((r) => `<div class="row"><span class="m"><span class="t">${esc(r.company)}</span><span class="s">${esc(r.at)} · ${esc(r.kind)}</span></span><span class="r"><span class="pill acc">${esc(String(r.result || '').replace(/\(.*\)/, ''))}</span></span></div>`).join('') + '</div>' + moreBtn('mes', M.rows.length, 4);
+    h += sec('제휴 문의') + `<div class="grp"><div class="row"><span class="m"><span class="t clamp2">${esc(H.sales.deliveryK.subject)}</span><span class="s">${esc(H.sales.deliveryK.state)}</span></span></div></div>`;
+    h += sec('문의 접수', H.sales.inquiries.length) + (H.sales.inquiries.length ? '<div class="grp">' + H.sales.inquiries.map((r) => `<div class="row"><span class="m"><span class="t clamp2">${esc(r.text || r.trade || r.who || '문의')}</span><span class="s">${esc([r.at || r.date, r.channel || r.via, r.stage || r.status].filter(Boolean).join(' · '))}</span></span></div>`).join('') + '</div>'
+      : '<div class="grp"><div class="row"><span class="m"><span class="t">접수표 줄 0</span><span class="s">문의가 오면 여기 첫 줄이 생기고, 영업 흐름 숫자가 함께 바뀌어요.</span></span></div></div>');
+    // 9판 「손님」(쇼룸 문의 창 · 서버 값)은 이 아래 한 줄로 들어간다
+    const lv = ctx.liveInfo();
+    if (lv) h += `<div class="grp" style="margin-top:10px"><button class="row" data-a="tab" data-t="clients"><span class="m"><span class="t">쇼룸 문의 창</span><span class="s">${lv.at ? `기다리는 문의 ${lv.wait} · 전체 ${lv.all}` : '서버에서 받아 오는 중'}</span></span>${lv.wait ? `<span class="r"><span class="pill wait">${lv.wait}</span></span>` : ''}<span class="chev">${IC.chev}</span></button></div>`;
+    return wrap(h);
+  }
+
+  // ---------- 탭: 홍보 ----------
+  // 9판 「홍보자료」(WO-034)는 같은 탭 안 나눔 단추로
+  const prSeg = (cur) => (ctx.hasPromo() ? `<div class="seg gseg" role="group" aria-label="홍보 나눔"><button data-a="tab" data-t="hpromo" aria-pressed="${cur === 'hpromo'}">게시 · 일정</button><button data-a="tab" data-t="promo" aria-pressed="${cur === 'promo'}">홍보자료</button></div>` : '');
+  const salesSeg = () => '<div class="seg gseg" role="group" aria-label="영업 나눔"><button data-a="tab" data-t="sales" aria-pressed="false">영업</button><button data-a="tab" data-t="clients" aria-pressed="true">쇼룸 문의</button></div>';
+  function vPromo() {
+    if (!H) return wrap(prSeg('hpromo') + noBundle());
+    const C = H.promo.calendar; const today = C.filter((c) => c.date === H.today.date && !c.skipped).sort((a, b) => a.time.localeCompare(b.time));
+    const pend = today.filter((c) => !acts[c.id]);
+    let h = prSeg('hpromo') + `<section class="hero"><p class="k"><span>오늘 게시 · 올라간 것 확인</span><b class="num">${today.length - pend.length} / ${today.length}</b></p>${segs(today.length, today.length - pend.length)}`;
+    if (pend.length) {
+      const p = pend[0];
+      h += `<article class="card ${V.anim === 'next' ? 'in' : ''}"><p class="meta"><span class="pill acc">${esc(p.trade || '')}</span><span class="num">${esc(p.time)}</span><span>${p.reviewed ? '검수 끝' : ''}</span></p>
+      <h3 class="clamp2">${esc(p.room)}</h3><p class="ctx clamp3" style="color:var(--ink)">${esc(p.text.split('\n').slice(5).join('\n') || p.text)}</p><button class="more" data-a="hqpost" data-id="${esc(p.id)}">글 전체</button>
+      <div class="acts"><button class="btn w" data-a="hqcopy" data-src="post" data-id="${esc(p.id)}">글 복사</button><button class="btn p w" data-a="hqpostok" data-id="${esc(p.id)}" data-v="올라감">올라감 확인</button></div></article>`;
+    } else h += doneCard(today.length ? '오늘 게시 확인 끝' : '오늘 게시 없음', '저녁 회차 결과는 오늘 탭 「자동 게시 회차」에 이어서 붙어요.');
+    h += '</section>';
+    const days = [...new Set(C.map((c) => c.date))].sort();
+    if (!V.day || !days.includes(V.day)) V.day = days.includes(H.today.date) ? H.today.date : days[0];
+    h += sec('게시 달력', C.length) + '<div class="chips" role="group" aria-label="날짜">' + days.map((d) => { const n = C.filter((c) => c.date === d && !c.skipped).length; return `<button class="chip" data-a="hqday" data-v="${esc(d)}" aria-pressed="${V.day === d}">${mdShort(d)} <b class="num">${n}</b></button>`; }).join('') + '</div>';
+    const list = C.filter((c) => c.date === V.day).sort((a, b) => (!!a.skipped - !!b.skipped) || a.time.localeCompare(b.time));
+    h += '<div class="grp">' + list.map((c) => { const a = acts[c.id]; return `<button class="row ${c.skipped ? 'gone' : ''}" data-a="hqpost" data-id="${esc(c.id)}"><span class="n num">${esc(c.time)}</span><span class="m"><span class="t clamp2">${esc(c.room)}</span><span class="s">${c.skipped ? '뺀 글 · 이유 보기' : esc(c.trade || '')}</span></span><span class="r">${c.skipped ? '<span class="pill">뺀 글</span>' : a ? `<span class="pill acc">${esc(a.value)}</span>` : '<span class="pill">예정</span>'}</span></button>`; }).join('') + '</div>';
+    const Y = H.promo.youtube;
+    h += sec('유튜브 첫 4주', Y.length) + '<div class="grp">' + take(Y, 'yt', 3).map((y) => `<div class="row"><span class="n num">${esc(y.no)}</span><span class="m"><span class="t clamp2">${esc(y.title)}</span><span class="s">${mdShort(y.date)} (${esc(y.dow)}) ${esc(y.time)} · ${esc(y.format)}</span></span><span class="r"><span class="pill ${y.visibility === '공개' ? 'acc' : ''}">${esc(y.visibility)}</span></span></div>`).join('') + '</div>' + moreBtn('yt', Y.length, 3);
+    h += sec('쇼츠', H.promo.shorts.length) + '<div class="grp">' + H.promo.shorts.map((s) => `<div class="row"><span class="m"><span class="t">${esc(s.name)}</span><span class="s">${esc(s.latest)}</span></span><span class="r"><span class="pill">${esc(s.versions)}판</span></span></div>`).join('') + '</div>';
+    const U = H.promo.draftUrls;
+    h += sec('시안 주소', U.length) + '<div class="grp">' + take(U, 'urls', 4).map((u) => (/^https:\/\//.test(u.url || '') ? `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">` : '<div class="row">') + `<span class="m"><span class="t clamp2">${esc(u.title)}</span><span class="s clamp2">${esc(u.state)}</span></span><span class="chev">${IC.chev}</span>${/^https:\/\//.test(u.url || '') ? '</a>' : '</div>'}`).join('') + '</div>' + moreBtn('urls', U.length, 4);
+    h += sec('지난 게시 기록', H.promo.postLog.length) + '<div class="grp">' + H.promo.postLog.slice().reverse().map((p) => `<div class="row"><span class="m"><span class="t clamp2">${esc(p.room)}</span><span class="s">${esc(p.at)} · ${esc(p.version)}판</span></span></div>`).join('') + '</div>';
+    return wrap(h);
+  }
+
+  // ---------- 탭: 결정 ----------
+  function vDecide() {
+    if (!H) return wrap(noBundle());
+    const Q = qList(); const pend = Q.filter((q) => !acts[q.id]);
+    let h = `<section class="hero"><p class="k"><span>고를 것</span><b class="num">${Q.length - pend.length} / ${Q.length}</b></p>${segs(Q.length, Q.length - pend.length)}`;
+    h += pend.length ? qCard(pend[0], true) : doneCard('고를 것 끝', '본부가 다음 세션에 받아 결정 번호로 적어요.');
+    h += '</section>';
+    const rest = Q.filter((q) => q !== pend[0]);
+    h += sec('질문 전체', Q.length) + rest.map((q) => qCard(q, false)).join('');
+    const def = Q.filter((q) => q.choicesSource === 'default').length;
+    h += `<p class="note">${def === Q.length ? '지금 질문은 모두 기본값 셋이에요(원천 줄에 선택지가 없어요). 본부가 줄 끝에 [선택: A … / ★B …]를 적으면 A · B · C와 권고로 보여요.' : `질문 ${Q.length}건 중 ${Q.length - def}건은 원천에 적힌 선택지, ${def}건은 기본값 셋이에요.`}</p>`;
+    const R = H.decide.recent;
+    h += sec('최근 결정', R.length) + '<div class="grp">' + take(R, 'dec', 5).map((r) => `<button class="row" data-a="hqtext" data-t="결정 ${esc(r.no)}" data-src="dec" data-id="${esc(r.id)}"><span class="n num">${esc(String(r.no || '').replace(/[()]/g, ''))}</span><span class="m"><span class="t clamp2">${esc(r.text)}</span><span class="s">${mdShort(r.date)}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>' + moreBtn('dec', R.length, 5);
+    const C = H.decide.recommendations;
+    h += sec('Claude 권고 · 미확정', C.length) + '<div class="grp">' + take(C, 'rec', 4).map((r) => `<div class="row"><span class="n num">${esc(r.no)}</span><span class="m"><span class="t">${esc(r.text)}</span><span class="s">${esc(r.basis)}</span></span></div>`).join('') + '</div>' + moreBtn('rec', C.length, 4);
+    const I = H.decide.inbox;
+    h += sec('받은함 최근', I.length) + '<div class="grp">' + take(I, 'inb', 4).map((r) => `<div class="row"><span class="n num">${esc(r.no)}</span><span class="m"><span class="t clamp2">${esc(r.text)}</span><span class="s clamp2">${esc(r.status)}</span></span></div>`).join('') + '</div>' + moreBtn('inb', I.length, 4);
+    return wrap(h);
+  }
+
+  // ---------- 탭: 사업 ----------
+  function vBiz() {
+    const view = () => `${sec('보기 설정')}<div class="card"><p class="meta">밝기</p><div class="seg" data-g="theme">${[['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(([v, l]) => `<button data-a="hqtheme" data-v="${v}" aria-pressed="${ctx.theme() === v}">${l}</button>`).join('')}</div>
+    <div class="acts"><button class="btn w" data-a="tab" data-t="set">설정 · 연결 · PIN</button></div></div>`;
+    if (!H) return wrap(noBundle() + view());
+    const N = H.business.numbers; const F = H.business.factSheets;
+    const empty = F.filter((f) => f.fourSource === 'missing').length;
+    const ask = acts['ask-fact-four'];
+    let h = `<section class="hero"><p class="k"><span>사업 숫자 · 원천 그대로</span><b>${esc(H.today.date)}</b></p>
+    <div class="card"><div class="nums" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div><div class="l" style="font-size:15px;color:var(--sub)">손님</div><div class="big num">${esc(N.customers)}</div></div>
+      <div><div class="l" style="font-size:15px;color:var(--sub)">납품</div><div class="big num">${esc(N.delivered)}</div></div>
+      <div><div class="l" style="font-size:15px;color:var(--sub)">매출</div><div class="big num">${esc(N.revenue)}</div></div></div>
+      <p class="ctx">${H.business.jobs.missing ? '수주 폴더 없음 · ' : ''}${+N.customers || +N.delivered || +N.revenue ? '' : '선금 0건이라 셋 다 0이에요. '}사실표 ${F.length}장 중 ${empty}장은 상태 넷이 비어 있어요.</p>
+      ${ask ? `<div class="got">${IC.check}<div class="m"><b>${esc(ask.value)}</b><span>${esc(ask.at)} · ${sentWord(ask)}</span></div><button class="lnk" data-a="hqunact" data-id="ask-fact-four">취소</button></div>`
+      : empty ? `<div class="acts"><button class="btn p w" data-a="hqask" data-id="ask-fact-four" data-v="사실표 ${empty}장 상태 넷 채우기">본부에 사실표 채우기 부탁</button></div>` : ''}</div></section>`;
+    h += sec('사실표', F.length) + `<div class="legend" aria-label="표시 읽는 법">${['yes', 'partial', 'no', 'missing'].map((k) => `<span class="v-${k}" style="color:${k === 'yes' ? 'var(--acc)' : k === 'partial' ? 'var(--wait)' : 'var(--sub)'}">${G4[k]}<span style="color:var(--sub)">${F4V[k]}</span></span>`).join('')}</div>`;
+    h += F.map((f) => `<article class="card" style="margin-top:10px"><p class="meta"><span class="num">${esc(f.asOf)}</span><span>${esc(f.id)}</span></p><h3 style="font-size:16px">${esc(f.title)}</h3>
+    ${f.oneLine ? `<p class="ctx clamp2">${esc(f.oneLine)}</p>` : ''}
+    ${f.fourSource === 'missing' ? `<div class="f4none">${G4.missing}<span>상태 넷 모두 기록 없음 — 사실표에 ●/○ 줄이 없어요</span></div>`
+    : `<div class="f4">${F4S.map(([k, n]) => { const v = f.four && Object.prototype.hasOwnProperty.call(F4V, f.four[k]) ? f.four[k] : 'missing'; return `<div class="v-${v}">${G4[v]}<b>${F4V[v]}</b><span class="st">${n}</span></div>`; }).join('')}</div>`}</article>`).join('');
+    h += sec('상품표', H.business.products.length) + H.business.products.map((p) => {
+      const cols = p.columns.slice(1); const sel = Math.min(V.prodCol[p.id] ?? 0, Math.max(0, cols.length - 1)); const c = cols[sel]; const lab = p.columns[0];
+      return `<article class="card" style="margin-top:10px;padding-bottom:8px"><h3 style="font-size:16px" class="clamp2">${esc(p.heading)}</h3>
+      ${cols.length > 1 ? `<div class="chips" style="margin:8px -18px 0;padding-top:4px">${cols.map((cn, j) => `<button class="chip" data-a="hqpcol" data-id="${esc(p.id)}" data-v="${j}" aria-pressed="${j === sel}">${esc(String(cn).replace(/\s*\(.*$/, ''))}</button>`).join('')}</div>` : ''}
+      <div class="pt">${p.rows.map((r) => `<div class="row"><span class="t">${esc(r[lab])}</span><span class="s">${esc(r[c] ?? '—')}</span></div>`).join('')}</div></article>`;
+    }).join('');
+    const J = arr(H.business.jobs.jobs);
+    h += sec('수주', J.length) + (J.length ? '<div class="grp">' + J.map((j) => `<div class="row"><span class="m"><span class="t">${esc(j.name || j.id || j.folder || j)}</span>${j.state ? `<span class="s">${esc(j.state)}</span>` : ''}</span></div>`).join('') + '</div>'
+      : '<div class="grp"><div class="row"><span class="m"><span class="t">수주 폴더 없음</span><span class="s">첫 선금이 들어오면 건마다 폴더가 생기고 여기 한 줄씩 보여요.</span></span></div></div>');
+    return wrap(h + view());
+  }
+
+  // ---------- 시트 ----------
+  const sheet = (html) => { api.openSheet(`<div class="hqs">${html}<button class="btn closeb" data-a="hqclose">닫기</button></div>`); };
+  const logRows = (L) => (L.length ? '<div class="grp" style="background:none">' + L.map((e) => `<div class="row"><span class="n num">${esc(e.at)}</span><span class="m"><span class="t">${esc(KIND[e.kind] || e.kind)} · ${esc(e.value)}</span><span class="s clamp2">${esc(e.title || '')}</span><span class="s">${e.sent === 'bad' ? '서버가 받지 않음' : e.sent ? '보냄' + (typeof e.sent === 'number' ? ` · ${e.sent}번` : '') : '폰에 모아 둠'}</span></span></div>`).join('') + '</div>'
+    : '<div class="row"><span class="m"><span class="t">아직 누른 것이 없어요</span><span class="s">「됨」이나 선택지를 누르면 한 줄씩 쌓여요.</span></span></div>');
+  function leadSheet(id) {
+    const l = H.sales.adLeads.find((x) => x.id === id); if (!l) return;
+    const dm = H.today.dmToday.find((x) => x.leadId === id); const draft = (dm && dm.draft) || l.draft || '';
+    const st = leadSt(l);
+    sheet(`<h4>${esc(l.name)}</h4><p class="sub">${esc(l.area)} · ${esc(l.channel)} · ${esc(l.code)}${l.statusSource === 'missing' && !acts[id] ? ' · 표에 상태 칸이 없어 「연락 전」으로 보여요' : ''}</p>
+    <dl class="kv"><dt>빈 곳</dt><dd>${esc(l.weak)}</dd></dl>
+    <p class="sub" style="margin-bottom:6px">상태</p><div class="stseg">${LEAD_ST.map((s) => `<button data-a="hqstatus" data-id="${esc(id)}" data-v="${s}" aria-pressed="${s === st}">${s}</button>`).join('')}</div>
+    <p class="sub" style="margin-bottom:6px">첫 연락 문안</p><div class="txt">${esc(draft)}</div>
+    <div class="acts"><button class="btn w" data-a="hqcopy" data-src="lead" data-id="${esc(id)}">문안 복사</button>${/^https:\/\//.test(l.sample || '') ? `<a class="btn w" href="${esc(l.sample)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">예시 화면 열기</a>` : ''}</div>`);
+  }
+  function postSheet(id) {
+    const c = H.promo.calendar.find((x) => x.id === id); if (!c) return;
+    if (c.skipped) { sheet(`<h4>뺀 글 · ${mdShort(c.date)} ${esc(c.time)}</h4><p class="sub">${esc(c.room)}</p><div class="txt">${esc(c.skipReason)}</div>`); return; }
+    const a = acts[id];
+    sheet(`<h4>${esc(c.room)}</h4><p class="sub">${md(c.date)} ${esc(c.time)} · ${esc(c.trade || '')} · ${esc(c.version)}판${c.reviewed ? ' · 검수 끝' : ''}</p>
+    <div class="stseg">${['올라감', '안 올라감'].map((v) => `<button data-a="hqpostok" data-id="${esc(id)}" data-v="${v}" aria-pressed="${!!a && a.value === v}">${v}</button>`).join('')}</div>
+    <div class="txt">${esc(c.text)}</div><div class="acts"><button class="btn w" data-a="hqcopy" data-src="post" data-id="${esc(id)}">글 복사</button></div>`);
+  }
+  function memoSheet(id) {
+    const q = findQ(id);
+    sheet(`<h4>메모로 남기기</h4><p class="sub clamp2">${esc(q ? q.text : '')}</p><textarea id="hqMemo" maxlength="500" placeholder="본부에 남길 말 (예: 내일 오전에 확인)"></textarea>
+    <div class="acts"><button class="btn p w" data-a="hqmemoSave" data-id="${esc(id)}">메모 남기기</button></div>`);
+    setTimeout(() => { const m = document.querySelector('#hqMemo'); if (m) m.focus(); }, 300);
+  }
+  const sheetOpen = () => !!document.querySelector('#sheet.on');
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* 복사 막힌 폰 */ } ta.remove(); }
+    api.toast('복사했어요');
+  }
+
+  // ---------- 누르기 ----------
+  const need = (f) => (b, e) => { if (H) f(b, e); };
+  const actions = {
+    hqclose: () => api.closeSheet(),
+    hqlog: () => sheet(`<h4>본부로 갈 기록 ${log().length}건</h4><p class="sub">${ctx.conn() ? `누른 것은 서버에 한 줄씩 올라가고, 본부가 다음 세션에 받아요.${queue.length ? ` 아직 폰에 ${queue.length}건이 있어요.` : ''}` : '본부 서버에 연결하면 보내요. 그때까지 폰에 모아 둬요.'}</p>${logRows(log())}`),
+    hqchoose: need((b) => {
+      const id = b.dataset.id, v = b.dataset.v;
+      if (b.dataset.memo) return memoSheet(id);
+      const q = findQ(id); V.anim = 'next';
+      if (q && q.todo) return act(id, 'done', v, q.text, null, { kind: 'done', value: v === '됨' });
+      return act(id, 'answer', v, q ? q.text : '', null, { kind: 'choice', value: v.slice(0, 80) });
+    }),
+    hqmemoSave: need((b) => {
+      const id = b.dataset.id, t = ((document.querySelector('#hqMemo') || {}).value || '').trim();
+      if (!t) { api.toast('메모를 적어 주세요'); return; }
+      const q = findQ(id); api.closeSheet(); V.anim = 'next';
+      act(id, 'answer', '메모 · ' + t, q ? q.text : '', null, { kind: 'note', value: t.slice(0, 500) });
+    }),
+    hqunact: need((b) => unact(b.dataset.id)),
+    hqqfull: need((b) => { const q = findQ(b.dataset.id); if (q) sheet(`<h4>${esc(q.text)}</h4><p class="sub">${esc([q.from, q.at, q.status].filter(Boolean).join(' · '))}</p>${q.where ? `<div class="txt">${esc(q.where)}</div>` : ''}<p class="sub">선택지: ${norm(q).map((c) => esc((c.key ? c.key + ' · ' : '') + c.label + (c.rec ? ' (권고)' : ''))).join(' / ')}${q.choicesSource === 'default' ? ' — 원천에 선택지가 없어 기본값' : ''}</p>`); }),
+    hqstatus: need((b) => { const id = b.dataset.id, v = b.dataset.v; const l = H.sales.adLeads.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'status', v, l ? l.name : '', `${l ? l.name : ''} → 「${v}」`, { kind: 'status', value: v }); }),
+    hqpostok: need((b) => { const id = b.dataset.id, v = b.dataset.v; const c = H.promo.calendar.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'post', v, c ? `${c.time} ${c.room}` : '', `${c ? c.time : ''} 게시 → 「${v}」`, { kind: 'status', value: v }); }),
+    hqask: need((b) => act(b.dataset.id, 'ask', b.dataset.v, '사업 탭', '부탁을 남겼어요 — 본부가 다음 세션에 받아요', { kind: 'note', value: b.dataset.v })),
+    hqcopy: need((b) => {
+      const id = b.dataset.id; let t = '';
+      if (b.dataset.src === 'dm' || b.dataset.src === 'lead') { const dm = H.today.dmToday.find((x) => x.leadId === id); const l = H.sales.adLeads.find((x) => x.id === id); t = (dm && dm.draft) || (l && l.draft) || ''; }
+      if (b.dataset.src === 'post') { const c = H.promo.calendar.find((x) => x.id === id); t = c ? c.text : ''; }
+      copy(t);
+    }),
+    hqlead: need((b) => leadSheet(b.dataset.id)),
+    hqpost: need((b) => postSheet(b.dataset.id)),
+    hqleadF: (b) => { V.leadF = b.dataset.v; V.more.leads = false; api.render(); },
+    hqday: (b) => { V.day = b.dataset.v; api.render(); },
+    hqpcol: (b) => { V.prodCol[b.dataset.id] = +b.dataset.v; api.render(); },
+    hqmore: (b) => { V.more[b.dataset.k] = !V.more[b.dataset.k]; api.render(); },
+    hqtheme: (b) => { ctx.setTheme(b.dataset.v); api.render(); },
+    hqtext: need((b) => {
+      const id = b.dataset.id; let t = '';
+      if (b.dataset.src === 'hq') t = (H.today.hqNext.find((x) => x.id === id) || {}).text;
+      if (b.dataset.src === 'heads') t = H.today.heads;
+      if (b.dataset.src === 'dec') { const r = H.decide.recent.find((x) => x.id === id) || {}; t = r.text + (r.from ? '\n\n— ' + r.from : ''); }
+      sheet(`<h4>${esc(b.dataset.t)}</h4><div class="txt">${esc(t)}</div>`);
+    }),
+  };
+
+  // ---------- 탭 띠 · 차례 · 띠 알림 ----------
+  const groupOf = (t) => GROUP[t] || t;
+  let lastPr = 'hpromo';
+  function tabs() {
+    const st = S(); const g = groupOf(st.tab);
+    if (st.tab === 'promo' || st.tab === 'hpromo') lastPr = st.tab;
+    const pendQ = ownerQueue().filter((q) => !acts[q.id]).length;
+    const pendD = qList().filter((q) => !acts[q.id]).length;
+    const badge = { today: pendQ, decide: pendD };
+    return TABS.map(([k, n]) => `<button class="tab" role="tab" data-a="tab" data-t="${k === 'hpromo' ? lastPr : k}" data-g="${k}" aria-selected="${g === k}" aria-label="${n}${badge[k] ? ` · 남은 ${badge[k]}` : ''}">${IC[k]}<span>${n}</span>${badge[k] ? `<span class="bd num" aria-hidden="true">${badge[k]}</span>` : ''}</button>`).join('');
+  }
+  function band() {
+    const b = document.querySelector('#band'); if (!b) return;
+    const c = ctx.conn(), q = queue.length;
+    let html = '';
+    if (!c && H) html = `<b>연결 없음</b><span>마지막으로 받은 ${esc(bundleWord())}이 보여요.${q ? ` 누른 것 ${q}건은 폰에 모아 뒀어요.` : ''} 설정에서 연결해 주세요.</span>`;
+    else if (c && (net === 'down' || net === 'denied') && H) html = `<b>${net === 'denied' ? '거절' : '끊김'}</b><span>${meta && meta.got ? hhmm(meta.got) + '에 받은 ' : '마지막으로 받은 '}${esc(bundleWord())}이 보여요.${q ? ` 누른 것 ${q}건은 폰에 모아 뒀어요. 연결되면 보내요.` : ''}</span>`;
+    b.hidden = !html; if (html) b.innerHTML = html;
+  }
+  function msg() {
+    if (net === 'ok') return `맞췄어요 · ${bundleWord()}`;
+    if (net === 'none') return '서버에 아직 묶음이 없어요. 본부가 올리면 보여요.';
+    if (net === 'denied') return '서버가 이 폰의 토큰을 받지 않아요. 설정에서 다시 연결해 주세요.';
+    return H ? `서버에 닿지 않아요. ${bundleWord()}이 그대로 보여요.` : '서버에 닿지 않아요.';
+  }
+
+  return {
+    views: { today: vToday, sales: vSales, hpromo: vPromo, decide: vDecide, biz: vBiz },
+    prSeg, salesSeg, actions, tabs, band, msg, pull, flush, wipe, kick,
+    order: () => ORDER,
+    // 색감(받은함 #140): 탭마다 은은한 색 하나 — #app[data-hqtab] (설정 화면은 없음 = 기본색)
+    hue: () => { const g = groupOf(S().tab); return g === 'hpromo' ? 'promo' : ['today', 'sales', 'decide', 'biz'].includes(g) ? g : ''; },
+    pending: () => queue.length,
+    net: () => net,
+    has: () => !!H,
+    // 점검용(값은 이 폰 것만, 토큰 없음)
+    peek: () => ({ has: !!H, etag: meta && meta.etag, got: meta && meta.got, variant: H && H.variant, generatedAt: H && H.generatedAt, net, queued: queue.length, acts: Object.keys(acts).length, sent: Object.values(acts).filter((a) => a.sent && a.sent !== 'bad').length }),
+  };
+};
+
 // bigC company 사장님 앱 · 설치형 층 (WO-029 5판 · WO-030 6판). 시안.html 의 앱 코드(같은 화면 · 같은 장면)에 얹는다.
 // 이 층이 하는 일: PIN 화면 잠금(PBKDF2 해시로 저장) · 누른 상태 저장 · 「설정」 탭(판 · 업종 · 단계 · 예시 · 밝기 · 되돌리기 · 만들 수 있는지)
 //   · 서비스 워커 등록 · 설치 안내 · (6판) 본부판 「오늘」 · 「손님」을 접수 서버(/app/*)에 잇기.
 // PIN 은 화면 잠금일 뿐이다: 폰 안의 자료(예시 상태 · 서버에서 받은 문의 · 서버 토큰)를 암호화하지 않는다.
 // 저장은 이 폰의 브라우저 저장소(localStorage)에만, 키 앞에 배포 경로를 붙여 같은 출처(쇼룸)의 다른 페이지와 나눈다.
 (() => {
-  const VER = "7"; // _만들기.mjs 가 판 번호로 바꾼다 (sw.js 캐시 이름과 같은 값)
+  const VER = "10"; // _만들기.mjs 가 판 번호로 바꾼다 (sw.js 캐시 이름과 같은 값)
   const CAN_ROWS = [["업종 · 단계 바꿔 보기","<span class=\"pill acc\">바로</span>","상담 자리에서 손님이 자기 업종의 단계를 눌러 보는 데모예요. 납품하는 앱에는 계약한 단계만 들어가고, 잠긴 화면과 값은 나오지 않아요.","없음"],["오늘 · 손님 진행판 · 지시 · 자료 (본부판)","<span class=\"pill acc\">바로</span>","쇼룸 문의가 들어오는 접수 서버(Cloudflare 무료)에 화면을 붙여요. 텔레그램 받은함과 같은 길을 써요.","없음"],["PIN 잠금","<span class=\"pill acc\">바로</span>","폰에만 저장된 열쇠와 숫자 PIN을 함께 봐요. 주소는 쇼룸과 나누고 검색에 걸리지 않게 해요.","폰에서 첫 등록 한 번"],["끊겼을 때 보관 · 마지막 시각 · 되돌리기","<span class=\"pill acc\">바로</span>","누른 것은 폰에 모아 두었다가 연결되면 보내요. 끝낸 일은 알림의 「되돌리기」로 다시 꺼내요(보내기를 마친 일은 제외).","없음"],["오늘 할 일 접기 · 펼치기","<span class=\"pill acc\">바로</span>","누를 것이 넷 이상이면 줄마다 「왜」 한 줄만 보이고, 누르면 설명과 단추가 펼쳐져요. 첫 줄의 단추는 늘 보여요.","없음"],["고객 · 기사 · 호텔 · 대화방 · 본사에 보내는 글 (여행 · 골프 · 부동산 · 커뮤니티 · 공장)","<span class=\"pill wait\">조건</span>","앱은 글 · 견적서 이미지 · 안내 링크 · 답 링크 · 마감 보고를 준비하고, 보내기는 대표님 폰의 메신저 · 카톡 공유 창으로 해요. 메신저 회사의 자동 발송 연결은 따로 확인해요.","대표님 폰에 쓰는 메신저"],["안내 링크 · 읽은 기록 (부동산 · 비자)","<span class=\"pill acc\">바로</span>","안내를 접수 서버의 한 장 주소로 올려요. 고객별 링크는 누가 언제 읽었는지 남고, 단톡방 링크는 조회 수만 남아요.","정리된 안내"],["밝음 · 어두움","<span class=\"pill acc\">바로</span>","폰 설정을 따라요.","없음"],["게시 승인 → 카톡 방에 올림 (본부판)","<span class=\"pill wait\">조건</span>","본부 PC가 켜져 있을 때만 실행돼요. 꺼져 있으면 앱에 마지막 시각과 대기 건수가 남아요.","본부 PC 켜 두기 · PC 카톡 로그인"],["올라간 화면 사진 돌려받기 (본부판)","<span class=\"pill wait\">조건</span>","PC가 올린 직후 그 방 화면을 찍어 보내요. 카톡 PC 화면 배치가 바뀌면 손봐야 해요.","없음"],["새 문의 폰 알림","<span class=\"pill\">먼저 확인</span>","안드로이드 크롬 홈 화면 앱은 알림을 받을 수 있어요. 실제 폰에서 한 번 시험해 봐야 해요.","알림 허용"],["지문으로 열기","<span class=\"pill\">먼저 확인</span>","홈 화면 웹앱에서 지문 열쇠(패스키)가 폰 기종에서 되는지 봐야 해요.","폰 기종 · 안드로이드 판 번호"]]; // 시안.html 「만들 수 있는지」 표 그대로 (_만들기.mjs 가 넣는다)
   // 쇼룸(bigc-company.github.io)과 출처를 나눠 쓴다 → 키 앞에 이 앱이 놓인 폴더 경로를 붙인다 (예: bigc@/a/x7k2/#pin)
   const BASE = 'bigc@' + location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1) + '#';
   const KEY = { pin: BASE + 'pin', state: BASE + 'state', fail: BASE + 'fail', theme: BASE + 'theme', reset: BASE + 'reset',
-    conn: BASE + 'conn', live: BASE + 'live', queue: BASE + 'queue', promo: BASE + 'promo', size: BASE + 'size', motion: BASE + 'motion' };
+    conn: BASE + 'conn', live: BASE + 'live', queue: BASE + 'queue', promo: BASE + 'promo', size: BASE + 'size', motion: BASE + 'motion',
+    hq: BASE + 'hq', hqa: BASE + 'hqa', hqq: BASE + 'hqq', hqv: BASE + 'hqv' }; // 10판: 본부앱 묶음 · 누른 기록 · 못 보낸 누름 · 본부판 화면(새 · 9판)
   const OLD = { pin: 'bigc5-pin', state: 'bigc5-state', fail: 'bigc5-fail', theme: 'bigc-app-theme' }; // 5판 키(경로 없음)
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -375,7 +897,7 @@ window.__bigcPromoLayer = function (ctx) {
   }
   function forgetAsk() { $('#dots').hidden = true; $('#forgetBox').hidden = false; $('#keys').hidden = true; $('#pinForget').hidden = true; say('PIN을 잊었나요?'); }
   // PIN 을 잊으면 예시 상태와 함께 서버 토큰 · 받아 둔 문의 · 못 보낸 것도 지운다(다시 연결은 설정에서 토큰을 새로 붙여 넣기)
-  function forgetYes() { wiping = true; clearTimeout(saveT); for (const k of ['pin', 'state', 'fail', 'conn', 'live', 'queue']) store.del(KEY[k]); location.reload(); }
+  function forgetYes() { wiping = true; clearTimeout(saveT); for (const k of ['pin', 'state', 'fail', 'conn', 'live', 'queue', 'hq', 'hqa', 'hqq']) store.del(KEY[k]); location.reload(); }
 
   // ---------- 상태 저장 · 되살리기 ----------
   const SKIP_TOP = new Set(['pin', 'offline', 'queued', 'open']);
@@ -438,10 +960,10 @@ window.__bigcPromoLayer = function (ctx) {
   const ago = (ms) => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : hhmm(ms); };
   const normUrl = (u) => { try { const x = new URL(String(u || '').trim()); if (x.protocol === 'https:' || (x.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(x.hostname))) return x.origin; } catch (e) { /* 모양이 틀림 */ } return ''; };
 
-  async function call(c, method, p, body) {
+  async function call(c, method, p, body, extra) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
     try {
-      const r = await fetch(c.url + p, { method, headers: { authorization: 'Bearer ' + c.token, ...(body ? { 'content-type': 'application/json' } : {}) },
+      const r = await fetch(c.url + p, { method, headers: { authorization: 'Bearer ' + c.token, ...(body ? { 'content-type': 'application/json' } : {}), ...(extra || {}) },
         body: body ? JSON.stringify(body) : undefined, signal: ac.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
       let j = null; try { j = await r.json(); } catch (e) { j = null; }
       return { status: r.status, j };
@@ -460,6 +982,7 @@ window.__bigcPromoLayer = function (ctx) {
     if (syncing) return syncing;
     const c = conn, was = net; lastTry = Date.now();
     syncing = (async () => {
+      const hp = hq && hqOn() ? hq.pull(c, why === 'manual' || why === 'online') : hq ? hq.flush() : null; // 10판: 본부앱 화면일 때만 묶음을 받는다(예시 9판 · 사장님판은 요청 하나 덜 — 1분 60번 한도). 옛 서버라 /app/hq 가 없어도 오늘 · 손님은 그대로
       let st = await flush(c);
       if (st === 'ok') {
         const [a, b] = await Promise.all([call(c, 'GET', '/app/today'), call(c, 'GET', '/app/inquiries')]);
@@ -468,10 +991,12 @@ window.__bigcPromoLayer = function (ctx) {
           if (conn === c) { live = { at: Date.now(), today: a.j, items: b.j.items }; saveLive(); }
         } else st = 'down';
       }
+      if (hp) await hp;
       if (conn !== c) return;  // 맞추는 동안 연결을 끊었다
       net = st;
-      if (why === 'manual') api.toast(st === 'ok' ? `맞췄어요 · ${hhmm(live.at)}` : st === 'denied' ? '서버가 이 폰의 토큰을 받지 않아요. 설정에서 다시 연결해 주세요.' : '서버에 닿지 않아요. 마지막에 맞춘 값을 보여 드려요.');
-      else if (st === 'ok' && (was === 'down' || was === 'denied')) api.toast('다시 연결됐어요. 모아 둔 것을 보냈어요.');
+      if (why === 'manual' && hqOn()) api.toast(hq.msg());
+      else if (why === 'manual') api.toast(st === 'ok' ? `맞췄어요 · ${hhmm(live.at)}` : st === 'denied' ? '서버가 이 폰의 토큰을 받지 않아요. 설정에서 다시 연결해 주세요.' : '서버에 닿지 않아요. 마지막에 맞춘 값을 보여 드려요.');
+      else if (st === 'ok' && (was === 'down' || was === 'denied') && !document.querySelector('#toast.act')) api.toast('다시 연결됐어요. 모아 둔 것을 보냈어요.');
       redraw();
     })().finally(() => { syncing = null; if (conn === c && net === 'ok' && queue.length) setTimeout(() => sync(), 0); });  // 맞추는 동안 누른 것
     return syncing;
@@ -497,6 +1022,7 @@ window.__bigcPromoLayer = function (ctx) {
     return `<button class="pc" data-a="csync" aria-label="지금 맞추기"><i></i>서버 · ${ago(at)} ${api.I.chev}</button>`;
   }
   function liveBand() {
+    if (hqOn()) { hq.band(); return; }
     if (!liveOn()) return;
     // 「오늘」 탭 숫자도 서버 값(답할 문의)으로 — 시안의 숫자는 예시 할 일 수다
     const tb = $('#tabs [data-t="today"]');
@@ -596,10 +1122,11 @@ window.__bigcPromoLayer = function (ctx) {
   function connBlock() {
     const pill = net === 'ok' ? '<span class="pill acc">연결</span>' : net === 'down' ? '<span class="pill wait">끊김</span>' : net === 'denied' ? '<span class="pill stop">거절</span>' : '<span class="pill wait">맞추는 중</span>';
     const note = '<div class="row"><div class="m"><div class="s">토큰은 이 폰에만, PIN과 따로 저장돼요. PIN은 화면 잠금이라 폰 안의 자료(받아 둔 문의 · 토큰)를 암호화하지 않아요. 손님 실제 장부를 넣는 판부터는 서버 로그인(패스키)을 더해요.</div></div></div>';
-    if (conn) return `<div class="sec"><span>본부 서버 연결</span><span>본부판 오늘 · 손님</span></div><div class="grp">
+    const hqn = hq ? hq.pending() : 0;
+    if (conn) return `<div class="sec"><span>본부 서버 연결</span><span>본부판 자료 · 손님</span></div><div class="grp">
       <div class="row"><div class="m"><div class="t">연결됨 · ${api.esc(new URL(conn.url).host)}</div>
-        <div class="s">마지막 맞춤 ${live ? hhmm(live.at) : '아직 없음'}${queue.length ? ` · 보내지 못한 것 ${queue.length}건` : ''}</div>
-        ${confirmOff ? `<div class="s" style="color:var(--ink)">이 폰에서 토큰과 받아 둔 문의를 지우고 예시로 돌아가요.${queue.length ? ` 보내지 못한 ${queue.length}건도 지워져요.` : ''}</div>
+        <div class="s">마지막 맞춤 ${live ? hhmm(live.at) : '아직 없음'}${queue.length + hqn ? ` · 보내지 못한 것 ${queue.length + hqn}건` : ''}</div>
+        ${confirmOff ? `<div class="s" style="color:var(--ink)">이 폰에서 토큰과 받아 둔 문의 · 본부 자료를 지우고 예시로 돌아가요.${queue.length + hqn ? ` 보내지 못한 ${queue.length + hqn}건도 지워져요.` : ''}</div>
         <div class="acts"><button class="btn p" data-a="coffok">끊고 예시로</button><button class="btn" data-a="coffno">취소</button></div>`
         : '<div class="acts"><button class="btn q" data-a="csync">지금 맞추기</button><button class="btn" data-a="coff">연결 끊고 예시로</button></div>'}</div>${pill}</div>${note}</div>`;
     return `<div class="sec"><span>본부 서버 연결</span><span>지금은 예시</span></div><div class="grp">
@@ -631,14 +1158,14 @@ window.__bigcPromoLayer = function (ctx) {
       conn = { url: t.url, token: t.token, at: Date.now() };
       if (!store.set(KEY.conn, JSON.stringify(conn))) { conn = null; draft.msg = '이 폰의 저장소가 막혀 저장하지 못했어요'; draft.tone = 'stop'; api.render(); return; }
       draft.url = ''; draft.token = ''; draft.msg = ''; draft.tested = null; live = null; queue = []; saveQueue(); store.del(KEY.live); net = 'idle';
-      api.render(); api.toast('연결했어요. 본부판 오늘 · 손님이 서버 값으로 바뀌어요.');
+      api.render(); api.toast('연결했어요. 본부판이 서버 값으로 바뀌어요.');
       sync();
     },
     csync: () => { if (conn) sync('manual'); },
     coff: () => { confirmOff = true; api.render(); },
     coffno: () => { confirmOff = false; api.render(); },
     coffok: () => {
-      confirmOff = false; conn = null; live = null; queue = []; net = 'idle';
+      confirmOff = false; conn = null; live = null; queue = []; net = 'idle'; if (hq) hq.wipe();
       for (const k of ['conn', 'live', 'queue']) store.del(KEY[k]);
       api.render(); api.toast('연결을 끊었어요. 본부판이 예시로 돌아갔어요.');
     },
@@ -661,8 +1188,20 @@ window.__bigcPromoLayer = function (ctx) {
 
   // ---------- 홍보자료 탭 (WO-034 · _홍보층.js) — 본부판에서만 보인다 ----------
   // api 는 init 뒤에 생기므로 대리 객체로 넘긴다. 쓴 기록은 KEY.promo 하나에(PIN 잊음 · 예시로 되돌리기에도 남는다 — 예시가 아니라 실제 기록)
-  const promo = window.__bigcPromoLayer ? window.__bigcPromoLayer({ api: new Proxy({}, { get: (_, k) => api[k] }), store, key: KEY.promo, stamp, S: () => S }) : null;
+  // 10판: 본부앱 화면에서는 홍보자료의 나눔 단추가 「게시 · 일정 / 홍보자료」로 바뀐다
+  const promo = window.__bigcPromoLayer ? window.__bigcPromoLayer({ api: new Proxy({}, { get: (_, k) => (k === 'gseg' && hqOn() ? () => hq.prSeg('promo') : api[k]) }), store, key: KEY.promo, stamp, S: () => S }) : null;
   const promoOn = () => !!promo && !!S && S.mode === 'hq';
+
+  // ---------- 본부앱 (10판 · WO-067 · _본부층.js) — 본부판의 탭 다섯. 설정에서 「예시 9판」을 고르면 옛 본부판 그대로 ----------
+  const hqOn = () => !!hq && !!S && S.mode === 'hq' && store.get(KEY.hqv) !== 'old';
+  const hq = window.__bigcHqLayer ? window.__bigcHqLayer({
+    api: new Proxy({}, { get: (_, k) => (k === 'skel' ? (n) => api.skel(n) : api[k]) }), store, KEY, call, S: () => S,
+    conn: () => conn, visible: () => !!api && !api.app.classList.contains('locked') && hqOn(),
+    gearBtn: () => `<button class="ib gear" data-a="tab" data-t="set" aria-label="설정">${IC_SET}</button>`,
+    theme: () => theme(), setTheme: (v) => { store.set(KEY.theme, v); applyTheme(v); },
+    liveInfo: () => (conn ? (live ? { at: live.at, all: items().length, wait: items().filter((x) => !x.ack).length } : { at: 0 }) : null),
+    hasPromo: () => !!promo,
+  }) : null;
 
   // ---------- 설정 화면 ----------
   const IC_BACK = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>';
@@ -683,10 +1222,11 @@ window.__bigcPromoLayer = function (ctx) {
     const canRows = CAN_ROWS.map(([f, pill, why, prep]) => `<div class="row"><div class="m"><div class="t">${f}</div><div class="s">${why}</div>${prep && prep !== '없음' ? `<div class="s">준비물 · ${prep}</div>` : ''}</div>${pill}</div>`).join('');
     const steps = own ? b.steps.map((s, i) => `<div class="row"><div class="m"><div class="kind">${i + 1}단계</div><div class="t">${api.esc(s.name)}</div><div class="s num">${api.esc(api.stepVal(s))}${s.mo ? ` · 선택 월 관리 ${api.esc(s.mo)}` : ''}</div><div class="s">${s.feats.map(([f, c]) => `${api.esc(f)} <span class="pill ${api.CAN[c][1]}">${api.CAN[c][0]}</span>`).join(' · ')}</div></div></div>`).join('') : '';
     // 사장님판은 아래 탭이 업종 다섯 칸이라 설정은 「오늘」 머리의 톱니로 들어오고, 왼쪽 위 화살표로 돌아간다 (WO-039 · WO-037 Q2)
-    return `<div class="pad set"><div class="hd">${own ? `<button class="ib back" data-a="tab" data-t="today" aria-label="오늘로 돌아가기">${IC_BACK}</button>` : ''}<h2 class="title" style="flex:1">설정</h2><span class="d">bigC company · ${VER}판</span></div>
+    return `<div class="pad set"><div class="hd">${own || hqOn() ? `<button class="ib back" data-a="tab" data-t="today" aria-label="오늘로 돌아가기">${IC_BACK}</button>` : ''}<h2 class="title" style="flex:1">설정</h2><span class="d">bigC company · ${VER}판</span></div>
       <p class="resp" style="margin-top:0">앱 안의 가게 이름 · 사람 이름 · 숫자 · 글은 모두 예시예요. 누른 것은 이 폰에만 남아요.</p>
       <div class="sec"><span>판</span></div>
       ${seg('', 'smode', [['owner', '사장님판'], ['hq', '본부판']], S.mode)}
+      ${!own && hq ? `<div class="sec"><span>본부판 화면</span><span>${hqOn() ? '오늘 · 영업 · 홍보 · 결정 · 사업' : '9판 예시 화면'}</span></div>${seg('', 'shqv', [['new', '본부앱 10판'], ['old', '예시 9판']], hqOn() ? 'new' : 'old')}` : ''}
       ${own ? `<div class="sec"><span>업종</span><span>${api.esc(b.label)}</span></div>
       <div class="sgrid" role="group" aria-label="업종">${BIZ_KEYS.map((k) => `<button class="chip" data-a="sbiz" data-v="${k}" aria-pressed="${S.biz === k}">${api.esc(api.BIZ[k].label)}</button>`).join('')}</div>
       ${S.biz === 'community' ? `<div class="sec"><span>커뮤니티 예시 · 단계와 값은 같아요</span></div>${seg('', 'scv', api.CV.map((v, i) => [i, v.label]), S.cv)}` : ''}
@@ -732,30 +1272,40 @@ window.__bigcPromoLayer = function (ctx) {
     sreset: () => { confirmReset = true; api.render(); },
     sresetno: () => { confirmReset = false; api.render(); },
     sresetok: () => { wiping = true; clearTimeout(saveT); store.del(KEY.state); try { sessionStorage.setItem(KEY.reset, '1'); } catch (e) { /* 알림만 빠진다 */ } location.reload(); },
+    shqv: (b) => { if (b.dataset.v === 'old') store.set(KEY.hqv, 'old'); else store.del(KEY.hqv); S.tab = 'set'; api.render(); if (hqOn() && conn && !hq.has()) sync(); },
     install: () => { if (!deferredInstall) return; const ev = deferredInstall; deferredInstall = null; ev.prompt(); ev.userChoice.finally(() => api.render()); },
     ...connActions,
     ...(promo ? promo.actions : {}),
+    ...(hq ? hq.actions : {}),
   };
-  { const sm = actions.smode; actions.smode = (b) => { sm(b); if (S.mode === 'hq' && conn && Date.now() - lastTry > 60000) sync(); }; }
+  { const sm = actions.smode; actions.smode = (b) => { sm(b); if (S.mode === 'hq' && conn && (Date.now() - lastTry > 60000 || (hqOn() && !hq.has()))) sync(); }; }
 
   window.__bigcHook = {
     views: {
       set: setView,
       // 연결돼 있으면 본부판 「오늘」 · 「손님」만 서버 값으로. 아니면 undefined → 시안의 예시 화면
-      get today() { return liveOn() ? vLiveToday : undefined; },
-      get clients() { return liveOn() ? vLiveClients : undefined; },
+      get today() { return hqOn() ? hq.views.today : liveOn() ? vLiveToday : undefined; },
+      get clients() { return hqOn() ? () => `<div class="pad" style="padding-bottom:0">${hq.salesSeg()}</div>` + (liveOn() ? vLiveClients() : noLive()) : liveOn() ? vLiveClients : undefined; },
+      // 10판 본부앱 탭 (본부판에서만. 사장님판 커뮤니티의 biz 탭과 이름이 같아도 본부판이 아니면 undefined → 시안 화면)
+      get sales() { return hqOn() ? hq.views.sales : undefined; },
+      get hpromo() { return hqOn() ? hq.views.hpromo : undefined; },
+      get decide() { return hqOn() ? hq.views.decide : undefined; },
+      get biz() { return hqOn() ? hq.views.biz : undefined; },
       // 홍보자료: 본부판에서만. 사장님판(업종 시안)에서는 탭도 화면도 없다
       get promo() { return promoOn() ? promo.view : undefined; },
     },
     actions,
     // WO-039: 아래 탭은 다섯 칸. 본부판 = 오늘 · 손님 · 보내기 · 홍보(홍보자료는 시안 쪽 「홍보」 묶음 안) · 설정.
     // 사장님판 = 업종 탭 다섯 → 설정은 탭이 아니라 「오늘」 머리 오른쪽 톱니(gear).
-    tab: () => (S.mode === 'hq' ? `<button class="tab" role="tab" data-a="tab" data-t="set" data-g="set" aria-selected="${S.tab === 'set'}" aria-label="설정">${IC_SET}<span>설정</span></button>` : ''),
+    tab: () => (S.mode === 'hq' && !hqOn() ? `<button class="tab" role="tab" data-a="tab" data-t="set" data-g="set" aria-selected="${S.tab === 'set'}" aria-label="설정">${IC_SET}<span>설정</span></button>` : ''),
     gear: () => (S.mode === 'hq' ? '' : `<button class="ib gear" data-a="tab" data-t="set" aria-label="설정">${IC_SET}</button>`),
+    // 10판: 본부앱이면 아래 탭 띠 · 화면 전환 차례를 본부앱 것으로 (빈 값이면 시안의 것)
+    tabs: () => (hqOn() ? hq.tabs() : ''),
+    order: () => (hqOn() ? hq.order() : null),
     // 당겨서 새로고침: 본부판이 서버에 이어져 있으면 서버와 맞춘다(약속). 아니면 null → 시안의 예시 맞춤
-    refresh: () => (liveOn() ? sync('manual') : null),
+    refresh: () => (liveOn() ? sync('manual') : hqOn() ? Promise.resolve().then(() => api.toast('본부 서버에 연결하면 맞출 수 있어요 · 설정 → 본부 서버 연결')) : null),
     key,
-    after: () => { saveSoon(); liveBand(); if (liveOn() && S.tab === 'clients') bindSwipe(); if (promoOn() && S.tab === 'promo') promo.after(); },
+    after: () => { api.app.classList.toggle('hqm', hqOn()); if (hqOn() && hq.hue()) api.app.dataset.hqtab = hq.hue(); else delete api.app.dataset.hqtab; saveSoon(); liveBand(); if (liveOn() && S.tab === 'clients') bindSwipe(); if (promoOn() && S.tab === 'promo') promo.after(); },
     onLock: () => { lockStep(!readPin() ? 'set1' : changing ? 'old' : 'enter'); },
     init(a) {
       api = a; S = a.S;
@@ -784,7 +1334,7 @@ window.__bigcPromoLayer = function (ctx) {
     else if ((S.tab === 'today' || S.tab === 'clients') && !document.querySelector('.sheet.on')) api.render();
   }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && conn && Date.now() - lastTry > 60000) sync(); });
-  addEventListener('online', () => { if (conn) sync(); });
+  addEventListener('online', () => { if (conn) sync('online'); });
   addEventListener('offline', () => { if (conn) { net = 'down'; redraw(); } });
 
   // 3분 넘게 다른 앱에 있다 오면 다시 잠근다 · 숨겨질 때 바로 저장
@@ -795,7 +1345,7 @@ window.__bigcPromoLayer = function (ctx) {
   });
   addEventListener('pagehide', saveNow);
   window.__bigcInstall = { sha256, saveNow, setHiddenAt: (t) => { hiddenAt = t; }, KEY, ITER, // 점검용 (토큰 값은 내놓지 않는다)
-    link: () => ({ on: !!conn, net, queued: queue.length, at: live && live.at, items: live ? live.items.length : 0 }), sync: () => sync() };
+    link: () => ({ on: !!conn, net, queued: queue.length, at: live && live.at, items: live ? live.items.length : 0, hq: hq ? hq.peek() : null }), sync: () => sync() };
 
   // 설치 · 오프라인
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; if (api && S.tab === 'set') api.render(); });
@@ -1140,42 +1690,42 @@ window.__bigcPromoLayer = function (ctx) {
   };
   const OHINT = {
     mart: {
-      today: ['고른 단계의 일만 「지금 누를 것」에 올라옵니다', '단계를 올리면 그 단계의 일이 더해지고 숫자가 늘어납니다. 끝낸 일은 아래에 남고, 알림의 「되돌리기」로 다시 꺼낼 수 있습니다.'],
+      today: ['고른 단계의 일만 「지금 할 일」에 올라옵니다', '단계를 올리면 그 단계의 일이 더해지고 숫자가 늘어납니다. 끝낸 일은 아래에 남고, 알림의 「되돌리기」로 다시 꺼낼 수 있습니다.'],
       orders: ['배달K · 그랩 · 메신저 · 매장 주문이 시각 순으로 한 목록에', '메신저 주문은 호수가 빠지면 빨간 꼬리표가 붙습니다. 눌러서 요청 글을 보내 보십시오.'],
       stock: ['네 경로에서 팔린 것이 한 재고에서 빠집니다', '1단계에서는 선반 순서대로 세는 실사표만 열립니다. 3단계부터 기준보다 적은 품목과 유통기한 임박이 나옵니다.'],
       settle: ['주문 합계와 통장 입금을 한 표에', '수수료 · 할인 · 환불을 빼서 받을 돈을 내고, 어긋난 주문 두 건을 찾습니다. 「확인 완료로 표시」로 끝냅니다.'],
       items: ['포스 · 배달K · 그랩 값을 한 줄에', '값이 다르거나 앱에 없는 품목에 꼬리표가 붙습니다. 위 카드는 한 품목의 경로별 마진입니다.'],
     },
     food: {
-      today: ['고른 단계의 일만 「지금 누를 것」에 올라옵니다', '2단계부터 퇴사 직원 청구를 서명 기록과 맞춰 보는 장면이 열립니다. 끝낸 일은 아래에 남고, 「되돌리기」로 다시 꺼낼 수 있습니다.'],
+      today: ['고른 단계의 일만 「지금 할 일」에 올라옵니다', '2단계부터 퇴사 직원 청구를 서명 기록과 맞춰 보는 장면이 열립니다. 끝낸 일은 아래에 남고, 「되돌리기」로 다시 꺼낼 수 있습니다.'],
       staff: ['퇴사한 직원이 청구해도 날마다 받은 서명으로 맞춰 봅니다', '「퇴사 직원 청구」를 눌러 「서명 기록과 맞춰 보기」를 누르십시오. 다섯 건이 차례로 지급함 · 휴무 · 더 줄 돈 · 기록 보완으로 나뉩니다.'],
       cost: ['팔린 메뉴만큼 재료를 빼고, 저울에 잰 양과 견줍니다', '메뉴마다 매장 · 배달K · 그랩 마진을 나란히 봅니다. 차이가 나면 이유를 남깁니다.'],
       settle: ['앱 주문과 통장 입금을 한 건씩', '어긋난 주문 두 건과 그랩에 보낼 문의 글이 나옵니다. 5단계부터 오늘 마감이 붙습니다.'],
       docs: ['감독관이 찾을 서류를 직원별로', '있음 · 일부 · 없음 · 만료 임박을 한 표에 둡니다. 빠진 종이 기록은 촬영하거나 「찾을 수 없음」으로 남깁니다.'],
     },
     golf: {
-      today: ['고른 단계의 일만 「지금 누를 것」에 올라옵니다', '2단계부터 메신저 문의를 견적으로 옮기는 장면이 열립니다. 캐디팁처럼 값이 빈 항목이 있으면 견적서가 나가지 않습니다.'],
+      today: ['고른 단계의 일만 「지금 할 일」에 올라옵니다', '2단계부터 메신저 문의를 견적으로 옮기는 장면이 열립니다. 캐디팁처럼 값이 빈 항목이 있으면 견적서가 나가지 않습니다.'],
       sched: ['직원 모두가 같은 달력을 봅니다', '3단계부터 한 차에 두 팀이 겹치면 막고 비어 있는 차를 보여 줍니다. 기사가 전달을 확인한 시각도 남습니다.'],
       quote: ['빠진 항목이 있는 견적은 나가지 않습니다', '「견적으로 옮기기」를 누르면 날짜 · 인원 · 골프가 채워지고, 값이 없는 캐디팁에서 멈춥니다. 캐디팁을 정해야 견적서가 만들어집니다.'],
       money: ['입금이 다 들어온 예약만 확정됩니다', '받을 돈과 들어온 돈을 나란히 놓고 차액을 바로 보여 줍니다. 4단계부터 통장 잔액과 실제 순수익을 나눠 봅니다.'],
       rates: ['골프장마다 다른 포함 항목을 한 장에', '카트 · 캐디 · 캐디팁이 그린피에 들었는지 골프장마다 표시합니다. 5단계부터 협력 골프장이 빈 티업을 직접 올립니다.'],
     },
     agent: {
-      today: ['고른 단계의 일만 「지금 누를 것」에 올라옵니다', '「비자 연장, 어디서 합니까」에서 「하나로 정리」를 누르십시오. 서로 다른 설명 네 가지가 안내 카드 하나로 모입니다.'],
+      today: ['고른 단계의 일만 「지금 할 일」에 올라옵니다', '「비자 연장, 어디서 합니까」에서 「하나로 정리」를 누르십시오. 서로 다른 설명 네 가지가 안내 카드 하나로 모입니다.'],
       guide: ['같은 질문에 보낸 설명을 하나로', '질문마다 받은 횟수와 지금까지 보낸 설명 수가 나옵니다. 3단계부터 확인일이 지난 안내는 다시 확인할 때까지 보낼 수 없습니다.'],
       page: ['상담 전에 고객의 상황을 질문으로 받습니다', '체류 기간을 고르면 그 고객에게 맞는 안내가 나옵니다. 고른 내용은 상담 예약과 함께 대표님께 정리돼 옵니다.'],
       clients: ['고객마다 빠진 서류와 다음 날짜', '빠진 서류만 남겨 보여 줍니다. 입주 첫 비용은 보증금 · 선납 월세 · 입주 청소를 더해 계산합니다.'],
       book: ['하루를 마칠 때 직접 응대할 문의만 남습니다', '받은 돈과 받을 돈, 들어올 날을 건별로 남깁니다. 메신저와 통장은 쓰던 대로 두면 됩니다.'],
     },
     factory: {
-      today: ['고른 단계의 일만 「지금 누를 것」에 올라옵니다', '2단계부터 늦어질 오더를 출고 전에 찾습니다. 「2일 늦어질 오더 1건」을 펼쳐 「끝나는 날 보기」를 누르십시오. 승인 전에는 배정이 바뀌지 않습니다.'],
+      today: ['고른 단계의 일만 「지금 할 일」에 올라옵니다', '2단계부터 늦어질 오더를 출고 전에 찾습니다. 「2일 늦어질 오더 1건」을 펼쳐 「끝나는 날 보기」를 누르십시오. 승인 전에는 배정이 바뀌지 않습니다.'],
       orders: ['어디서 온 오더든 한 화면에 출고일 순으로', '1단계는 오더가 들어오는 길과 품목 코드를 정리합니다. 2단계부터 남은 수량과 기계별 실적으로 끝나는 날을 계산해 출고일과 견줍니다.'],
       floor: ['사무실 TV와 같은 숫자를 대표님 휴대폰에서도', '작업자가 기계 앞에서 양품 · 불량 · 정지 이유를 넣습니다. 정전으로 끊겨도 휴대폰에 보관했다가 다시 보냅니다.'],
       stock: ['다음 2주 오더에 모자랄 자재를 먼저', '입고 · 투입 · 불량 · 스크랩 · 출고를 한 건씩 남깁니다. 반품 하나에서 같은 원자재 LOT를 쓴 오더까지 거슬러 찾습니다.'],
       close: ['공장을 나서기 전에 오늘 마감을 확인합니다', '오늘 생산 · 불량 · 늦어질 오더와 결정할 일을 한 화면에 모으고, 한국어 보고로 본사에 보냅니다. 누가 언제 배정을 바꿨는지 지워지지 않게 남깁니다.'],
     },
     community: {
-      today: ['고른 단계의 일만 「지금 누를 것」에 올라옵니다', '2단계부터 글이 게시판에 올라가기 전에 금지선과 대조합니다. 「선입금을 요구하는 글」을 펼쳐 「글 확인하기」를 누르십시오.'],
+      today: ['고른 단계의 일만 「지금 할 일」에 올라옵니다', '2단계부터 글이 게시판에 올라가기 전에 금지선과 대조합니다. 「선입금을 요구하는 글」을 펼쳐 「글 확인하기」를 누르십시오.'],
       faq: ['같은 질문에는 정리된 답 링크 하나로', '대화방과 카페에서 자주 나온 질문을 많이 나온 순서대로 정리합니다. AI 세 곳에 질문 10개를 물은 진단표도 함께 드립니다.'],
       board: ['누구나 읽고 회원이 쓰는 게시판', '주제를 누르면 그 주제 글만 남습니다. 선입금 요구 · 불법 광고 · 신분증 사진이 든 글은 올라가기 전에 운영자가 확인합니다.'],
       biz: ['질문 글을 읽은 회원이 맞는 업체에 바로 문의합니다', '업체가 서류를 올리면 운영자가 확인한 뒤 게시합니다. 등록비는 GCash 송금 안내와 영수증 확인으로 받습니다.'],
@@ -1259,8 +1809,9 @@ window.__bigcPromoLayer = function (ctx) {
     return 0;
   }
   // 탭 순서(화면 전환 방향을 정한다): 아래 탭 차례 → 설정은 맨 끝
-  const tabOrder = () => (S.mode === 'hq' ? TABS.hq.map((t) => t[0]) : B().tabs.map((t) => t[0])).concat('set');
+  const tabOrder = () => (HOOK.order && HOOK.order()) || (S.mode === 'hq' ? TABS.hq.map((t) => t[0]) : B().tabs.map((t) => t[0])).concat('set');
   function renderTabs() {
+    const ht = HOOK.tabs && HOOK.tabs(); if (ht) { tabsEl.innerHTML = ht; return; } // 설치형 10판 본부앱
     const list = S.mode === 'hq' ? TABS.hq.map(([g, l, ic]) => [tabOf(g), GROUPS[g] && members(g).length === 1 ? GLAB[members(g)[0]] : l, ic, 0, g]) : B().tabs.map(([k, l, ic, lv]) => [k, l, I[ic], lv, k]);
     tabsEl.innerHTML = list.map(([k, l, ic, lv, g]) => {
       const lk = S.mode !== 'hq' && lv > O().lv;

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>₱120, 어디 갔을까요? · bigC company</title>
+<meta name="description" content="30초 영상 · 마트 장부 예시 화면">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="bigC company">
+<meta property="og:url" content="https://bigc-company.github.io/v/mart/">
+<meta property="og:title" content="₱120, 어디 갔을까요?">
+<meta property="og:description" content="30초 영상 · 마트 장부 예시 화면">
+<meta property="og:image" content="https://bigc-company.github.io/v/mart/og.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1020">
+<style>
+:root{--bg:#0b1020;--card:#141b2f;--line:#232c45;--ink:#f3f5fa;--sub:#a9b3c7;--acc:#f5b82e;--btn:#fee500;--f:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);word-break:keep-all;line-height:1.55}
+main{max-width:440px;margin:0 auto;padding:0 0 calc(32px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:13px;color:var(--sub)}
+.top b{color:var(--ink);font-weight:700}
+.vid{position:relative;background:#000;aspect-ratio:9/16;max-height:82vh;margin:0 auto;overflow:hidden}
+@media (min-width:441px){.vid{border-radius:18px}}
+.vid video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.snd{position:absolute;right:12px;bottom:14px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#111;font:700 15px/1 var(--f);padding:12px 16px;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.snd svg{width:18px;height:18px}
+.snd[hidden]{display:none}
+section{padding:0 16px}
+h2{font-size:20px;line-height:1.35;margin:28px 0 12px;letter-spacing:-.01em}
+.pic{display:block;width:100%;border-radius:14px;border:1px solid var(--line)}
+.go{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0 0;min-height:54px;border-radius:14px;background:var(--btn);color:#191919;font-weight:800;font-size:17px;text-decoration:none}
+.go:active{transform:scale(.98)}
+.ask{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:16px}
+.ask b{color:var(--acc)}
+.ask p{margin:0}
+.ask small{display:block;margin-top:6px;color:var(--sub);font-size:14px}
+footer{padding:22px 16px 0;color:var(--sub);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span><b>마트 장부</b> · 30초 영상</span><span>bigC company</span></div>
+
+  <div class="vid">
+    <video id="v" src="short.mp4" poster="poster.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="마트 장부 30초 영상 — 120페소가 어디서 빠졌는지 찾는 이야기"></video>
+    <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>눌러서 소리 듣기</button>
+  </div>
+
+  <section>
+    <h2>주문이 들어오는 곳이 셋이라도,<br>한 목록에 모여요.</h2>
+    <img class="pic" src="before_after.jpg" width="1080" height="1350" loading="lazy" alt="왼쪽은 세 곳에서 들어온 주문을 옮겨 적은 노트, 오른쪽은 휴대폰 한 목록에 모인 주문 4건">
+    <a class="go" href="https://bigc-company.github.io/mart/#t0">가게 화면 직접 넘겨 보기 →</a>
+
+    <div class="ask">
+      <p><b>궁금한 게 있으면</b> 이 주소를 받은 대화방에 그대로 답장 주세요.</p>
+      <small>필요 없으시면 「그만」 한마디면 돼요.</small>
+    </div>
+  </section>
+
+  <footer>bigC company · 예시 화면 · 이름과 금액은 가상입니다</footer>
+</main>
+<script>
+(function () {
+  var v = document.getElementById('v'), b = document.getElementById('snd');
+  function sound() {
+    v.muted = false; v.loop = false; v.currentTime = 0;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    b.hidden = true;
+  }
+  b.addEventListener('click', sound);
+  v.addEventListener('click', function () {
+    if (v.muted) return sound();
+    if (v.paused) v.play(); else v.pause();
+  });
+  v.addEventListener('ended', function () { v.muted = true; v.loop = true; v.play(); b.hidden = false; });
+  var p = v.play(); if (p && p.catch) p.catch(function () {});
+})();
+</script>
+</body>
+</html>
