@@ -289,19 +289,23 @@ const MART={
   if(base)items.push(base);
   if(has('staff'))items.push(['근무 기록과 서명',base&&order&&settle?70:100]);
   if(has('review')){items.push(['리뷰 답글 도우미 + 품목 정비',50]);if(!mo)mo=5;}
+  
+  const NL={'통합 운영(주문·재고·정산)':800,'재고 + 정산 대조 묶음 — 쓰던 포스는 그대로':530,'재고 관리 + 주문 모으기':550,'재고 관리(유통기한 임박 목록 포함)':360,'정산 대조':210};
+  const old=items.reduce((a,b)=>a+b[1],0),pay=Math.round(old*.7);
+  items.forEach(it=>{if(NL[it[0]])it[1]=NL[it[0]];else if(it[0]==='근무 기록과 서명'&&it[1]===100)it[1]=210;});
   const sum=items.reduce((a,b)=>a+b[1],0);let bund=0;
-  if(base&&base[1]===250)bund+=30;
-  if(has('staff')&&base&&order&&settle)bund+=30;
-  return {items,sum,full:sum,pay:Math.round(sum*.7),bund,mo,tong:order&&settle,dl:'첫 다섯 곳 30%'};
+  if(base&&base[0].startsWith('재고 + 정산'))bund+=360+210-530;
+  if(has('staff')&&base&&order&&settle)bund+=210-70;
+  return {items,sum,full:sum,pay,bund,mo,tong:order&&settle,dl:'첫 다섯 곳 시범가'};
  },
  notes(q,st){const o=['시범가는 첫 다섯 곳에 사용 후기를 부탁드리는 조건입니다.'];
   if(q.bund)o.push(`묶음이라 따로 하실 때(${q.sum+q.bund}만 원)보다 ${q.bund}만 원 적습니다.`);
   if(st.pains.includes('review')&&q.mo===15)o.push('리뷰 도우미 월 값은 월 관리에 포함');
   if(st.pains.includes('exp'))o.push('입고 묶음(로트)마다 따로 보려면 +50만 원');
-  if(q.tong)o.push('통합 운영은 380만~490만 원. 채널·품목 수를 듣고 정합니다.');
+  if(q.tong)o.push('통합 운영은 정가 800만~1,030만 원. 채널·품목 수를 듣고 정합니다.');
   if(st.a1===2)o.push('<span class="r">입력하는 사람이 5명 이상이면 권한 화면이 늘어 값이 조금 오를 수 있습니다. 상담에서 확인해 드립니다.</span>');
   return o;},
- list:[['품목 정비 (300품목까지)',30,21],['정산 대조',100,70,15],['재고 관리(유통기한 임박 목록 포함)',180,126],['재고 관리 + 주문 모으기',260,182,15],['재고 + 정산 대조 묶음 — 쓰던 포스는 그대로',250,175,15],['통합 운영(주문·재고·정산)','380~490','266~343',15],['근무 기록과 서명 (통합에 더하면 70 → 49)',100,70],['리뷰 답글 도우미 + 품목 정비',50,35,5]],
+ list:[['품목 정비 (300품목까지)',30,21],['정산 대조',210,70,15],['재고 관리(유통기한 임박 목록 포함)',360,126],['재고 관리 + 주문 모으기',550,182,15],['재고 + 정산 대조 묶음 — 쓰던 포스는 그대로',530,175,15],['통합 운영(주문·재고·정산)','800~1,030','266~343',15],['근무 기록과 서명 (통합에 더하면 70 → 49)',210,70],['리뷰 답글 도우미 + 품목 정비',50,35,5]],
  more:[['하루 주문은 몇 건쯤 됩니까? (매장·배달 합쳐서)',['20건 이하','20~80건','80건 넘게'],'하루 주문'],
        ['주문·재고를 입력하는 사람은 몇 명입니까?',['1명','2~4명','5명 이상'],'입력하는 사람'],
        ['손님에게 보이는 말은 무엇이 좋겠습니까?',['한국어','영어','둘 다'],'손님에게 보이는 말']],
@@ -362,25 +366,27 @@ const FOOD={
    if(has('papers'))items.push(['서류 정비',30,'doc']);
   }
   const s=st.a0,b=st.a1,ap=st.a2,ADD={1:{wage:50,tot:70,doc:10},2:{wage:100,tot:140,doc:20}};let adj=false;
-  items=items.map(([n,v,t])=>{let x=v;
-   if(s>0&&ADD[s][t]){x+=ADD[s][t];adj=true;}
-   if(ap===1&&(t==='settle'||t==='tot')){x+=40;adj=true;}
-   if(b===1){x=Math.round(x*1.3);adj=true;}
-   return [n,x,t];});
+  const NL={'토탈 운영 — 근무·급여·원가·정산·서류':840,'근무 기록과 급여':530,'근무 기록과 서명':210,'재고와 원가':360,'주문과 정산':360};
+  let old=0;
+  items=items.map(([n,v,t])=>{let x=v,y=NL[n]||v;
+   if(s>0&&ADD[s][t]){x+=ADD[s][t];y+=ADD[s][t];adj=true;}
+   if(ap===1&&(t==='settle'||t==='tot')){x+=40;y+=40;adj=true;}
+   if(b===1){x=Math.round(x*1.3);y=Math.round(y*1.3);adj=true;}
+   old+=x;return [n,y,t];});
   if(b===1&&mo)mo=Math.round(mo*1.3);
   const sum=items.reduce((a,c)=>a+c[1],0);let bund=0;
-  if(tong){let f=640+(s>0?[0,60,120][s]:0)+(ap===1?40:0);if(b===1)f=Math.round(f*1.3);bund=f-sum;}
-  return {items,sum,full:sum,pay:Math.round(sum*.7),bund,mo,moFrom:n15>1,tong,adj,ask:b===2,dl:'첫 다섯 곳 30%'};
+  if(tong){let f=1280+(s>0?[0,60,120][s]:0)+(ap===1?40:0);if(b===1)f=Math.round(f*1.3);bund=f-sum;}
+  return {items,sum,full:sum,pay:Math.round(old*.7),bund,mo,moFrom:n15>1,tong,adj,ask:b===2,dl:'첫 다섯 곳 시범가'};
  },
  notes(q,st){const o=['시범가는 첫 다섯 곳에 사용 후기를 부탁드리는 조건입니다.'];
   if(q.bund>0)o.push(`토탈은 네 단계를 따로 하실 때(${q.sum+q.bund}만 원)보다 ${q.bund}만 원 적습니다.`);
   if(st.pains.includes('claim'))o.push('지난 기록(종이 타임카드·장부)을 넣어 드리려면 1년 +40만 원 · 3년 +100만 원');
   if(q.items.some(i=>i[2]==='wage'||i[2]==='tot'))o.push('급여 계산식은 계약 뒤 현지 회계사 확인을 받고 적용합니다.');
-  if(q.tong)o.push(q.adj?'토탈 운영은 메뉴 수·근무 형태를 듣고 정합니다.':'토탈 운영은 580만~750만 원. 메뉴 수·근무 형태를 듣고 정합니다.');
+  if(q.tong)o.push(q.adj?'토탈 운영은 메뉴 수·근무 형태를 듣고 정합니다.':'토탈 운영은 정가 840만~1,440만 원. 메뉴 수·근무 형태를 듣고 정합니다.');
   if(q.adj){const w=[];if(st.a0>0)w.push('직원 '+this.more[0][1][st.a0]);if(st.a1===1)w.push('지점 2~3곳');if(st.a2===1)w.push('배달 앱 3개 이상');o.push(w.join(' · ')+'을 반영한 값입니다.');}
   if(q.ask)o.push('<span class="r">지점이 4곳 이상이면 상담 견적입니다. 위 값은 한 지점 기준입니다.</span>');
   return o;},
- list:[['근무 기록과 서명',100,70,5],['서류 정비',30,21],['근무 기록과 급여',250,175,15],['재고와 원가',180,126],['주문과 정산',180,126,15],['토탈 운영 — 근무·급여·원가·정산·서류','580~750','406~525',25]],
+ list:[['근무 기록과 서명',210,70,5],['서류 정비',30,21],['근무 기록과 급여',530,175,15],['재고와 원가',360,126],['주문과 정산',360,126,15],['토탈 운영 — 근무·급여·원가·정산·서류','840~1,440','406~525',25]],
  more:[['직원은 모두 몇 명입니까? (홀·주방·배달 합쳐서)',['15명 이하','16~40명','41명 이상'],'직원'],
        ['지점은 몇 곳입니까?',['1곳','2~3곳','4곳 이상'],'지점'],
        ['배달 앱은 몇 개 쓰십니까? (배달K·그랩·푸드판다 등)',['2개 이하','3개 이상'],'배달 앱']],
@@ -439,8 +445,11 @@ const GOLF={
   let items,mo,tong=false,n10=0;
   if(has('profit')||s>=240){items=[['통합 운영 — 문의·견적·예약·배차·손익',240]];mo=15;tong=true;}
   else{items=parts.map(p=>[p[0],p[1]]);mo=Math.max(0,...parts.map(p=>p[2]));n10=parts.filter(p=>p[2]).length;}
+  const NL={'견적':90,'예약과 배차':230,'통합 운영 — 문의·견적·예약·배차·손익':360};
+  const pay=items.reduce((a,c)=>a+c[1],0)/2;
+  items.forEach(it=>{if(NL[it[0]])it[1]=NL[it[0]];});
   const sum=items.reduce((a,c)=>a+c[1],0);
-  return {items,sum,full:sum,pay:sum/2,mo,moFrom:n10>1,tong,dl:'첫 다섯 곳 50%'};
+  return {items,sum,full:sum,pay,mo,moFrom:n10>1,tong,dl:'첫 다섯 곳 시범가'};
  },
  notes(q,st){const o=['시범가는 첫 다섯 곳에 사용 후기를 부탁드리는 조건입니다.'];
   if(q.tong)o.push('통합 운영은 차량·골프장 수를 듣고 정합니다.');
@@ -448,7 +457,7 @@ const GOLF={
   if(big.includes(2))o.push('<span class="r">차량 11대 · 골프장 16곳 · 직원 6명 가운데 하나라도 넘으면 상담 견적입니다.</span>');
   else if(big.includes(1))o.push('차량 3대 · 골프장 6곳 · 직원 3명 이상이면 연결하는 일이 늘어 값이 조금 오릅니다. 상담에서 정해 드립니다.');
   return o;},
- list:[['업무 정비',30,15],['견적',60,30,10],['예약과 배차',150,75,10],['통합 운영 — 문의·견적·예약·배차·손익','240~500','120~250',15]],
+ list:[['업무 정비',30,15],['견적',90,30,10],['예약과 배차',230,75,10],['통합 운영 — 문의·견적·예약·배차·손익','360~750','120~250',15]],
  more:[['차량은 몇 대 쓰십니까? (직접·협력 업체 합쳐서)',['2대 이하','3~10대','11대 이상'],'차량'],
        ['거래하는 골프장·업체는 몇 곳입니까?',['5곳 이하','6~15곳','16곳 이상'],'골프장·업체'],
        ['예약·배차를 입력하는 직원은 몇 명입니까?',['1~2명','3~5명','6명 이상'],'직원']],
@@ -567,14 +576,14 @@ const REALTY={
  }},
  
  quote(pains){
-  const has=k=>pains.includes(k),none=!pains.length,S={ans:['답변 정비',50,25,0],page:['개인 페이지',80,60,0],keep:['답변 관리',220,110,5],doc:['고객과 서류',260,130,5]},need=[];
+  const has=k=>pains.includes(k),none=!pains.length,S={ans:['답변 정비',50,25,0],page:['개인 페이지',80,60,0],keep:['답변 관리',330,110,5],doc:['고객과 서류',360,130,5]},need=[];
   if(none||has('ask'))need.push('ans');
   if(has('prep'))need.push('page');
   if(has('stale'))need.push('keep');
   if(has('docs')||has('expiry'))need.push('doc');
   const parts=need.map(k=>S[k]);
   let items,pay,mo,tong=false,n5=0;
-  if(has('fee')||need.length===4){items=[['통합 운영 — 안내·상담·서류·만료·수수료',640]];pay=320;mo=10;tong=true;}
+  if(has('fee')||need.length===4){items=[['통합 운영 — 안내·상담·서류·만료·수수료',840]];pay=320;mo=10;tong=true;}
   else{items=parts.map(p=>[p[0],p[1]]);pay=parts.reduce((a,p)=>a+p[2],0);mo=Math.max(0,...parts.map(p=>p[3]));n5=parts.filter(p=>p[3]).length;}
   const sum=items.reduce((a,c)=>a+c[1],0);
   return {items,sum,full:sum,pay,mo,moFrom:n5>1,tong,dl:'첫 다섯 곳 시범가'};
@@ -584,7 +593,7 @@ const REALTY={
   if(q.tong)o.push('통합 운영은 손님 수와 업무 종류를 듣고 정합니다.');
   if(st.a0===2||st.a1===1)o.push('<span class="r">직원 4명 이상이거나 사무실이 두 곳 이상이면 상담 견적입니다.</span>');
   return o;},
- list:[['답변 정비',50,25],['개인 페이지',80,60],['답변 관리',220,110,5],['고객과 서류',260,130,5],['통합 운영 — 안내·상담·서류·만료·수수료','640~800','320~400',10]],
+ list:[['답변 정비',50,25],['개인 페이지',80,60],['답변 관리',330,110,5],['고객과 서류',360,130,5],['통합 운영 — 안내·상담·서류·만료·수수료','840~1,200','320~400',10]],
  more:[['손님 응대를 하는 사람은 몇 명입니까? (대표님 포함)',['혼자','2~3명','4명 이상'],'직원'],
        ['사무실은 몇 곳입니까?',['한 곳','두 곳 이상'],'사무실'],
        ['주로 어떤 일을 하십니까?',['임대·매매','비자','둘 다'],'주 업무']],

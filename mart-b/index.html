@@ -259,11 +259,11 @@ footer{padding-block:28px 40px;font-size:.8em;color:var(--mute);border-top:1px s
 <div class="sg"><div><ol class="shelf"><li class="item" id="i-items"><p class="no">1</p><h3>품목 정비</h3><p class="loss">앱마다 값이 달라 그랩에서 밑지고 파는 품목</p>
 <p class="tag"><b data-tag="items">30만 원</b><small>기본 30만</small></p>
 <div class="ib"><button type="button" class="add" data-add="items" aria-pressed="false">담기</button><button type="button" class="see" data-see="items" aria-pressed="false">화면</button></div></li><li class="item" id="i-settle"><p class="no">2</p><h3>정산 대조</h3><p class="loss">수수료·환불 뒤 덜 들어온 앱 입금</p>
-<p class="tag"><b data-tag="settle">100만 원</b><small>기본 100만 · 월 관리 15만</small></p>
+<p class="tag"><b data-tag="settle">210만 원</b><small>기본 210만 · 월 관리 15만</small></p>
 <div class="ib"><button type="button" class="add" data-add="settle" aria-pressed="false">담기</button><button type="button" class="see" data-see="settle" aria-pressed="false">화면</button></div></li><li class="item" id="i-stock"><p class="no">3</p><h3>재고 관리</h3><p class="loss">앱에는 있는데 선반에는 없는 품목</p>
-<p class="tag"><b data-tag="stock">180만 원</b><small>기본 180만</small></p>
+<p class="tag"><b data-tag="stock">360만 원</b><small>기본 360만</small></p>
 <div class="ib"><button type="button" class="add" data-add="stock" aria-pressed="false">담기</button><button type="button" class="see" data-see="stock" aria-pressed="false">화면</button></div></li><li class="item" id="i-total"><p class="no">4</p><h3>통합 운영</h3><p class="loss">메신저 주문 누락, 콘도 오배송, 섞여 들어오는 돈</p>
-<p class="tag"><b data-tag="total">380만 원</b><small>기본 380만 · 월 관리 15만</small></p>
+<p class="tag"><b data-tag="total">800만 원</b><small>기본 800만 · 월 관리 15만</small></p>
 <div class="ib"><button type="button" class="add" data-add="total" aria-pressed="false">담기</button><button type="button" class="see" data-see="total" aria-pressed="true">화면</button></div></li><li class="item" id="i-app"><p class="no">5</p><h3>고객 앱</h3><p class="loss">단골이 매번 메신저로 다시 적는 주소와 품목</p>
 <p class="tag"><b data-tag="app">별도 견적</b></p>
 <div class="ib"><button type="button" class="see" data-see="app" aria-pressed="false">화면</button></div></li><li class="item" id="i-ext"><p class="no">6</p><h3>확장 구상</h3><p class="loss">품절이 난 뒤에야 하는 발주</p>
@@ -280,10 +280,10 @@ footer{padding-block:28px 40px;font-size:.8em;color:var(--mute);border-top:1px s
 <div class="msgw"><label for="msg">문의 내용</label><textarea id="msg" rows="9"></textarea><button type="button" class="cta" id="copy">문의 내용 복사</button><p class="note" id="copied">문의 내용이 복사됩니다. <a href="https://open.kakao.com/o/sb4IQUYi" style="display:inline-block;padding-block:12px;margin-block:-12px">카카오톡 상담방</a>에 붙여 넣어 보내 주십시오.</p></div></div></section>
 
 </main>
-<footer><div class="w">화면의 상호, 콘도, 품목, 금액, 수수료는 모두 예시입니다. 배달K, 그랩, 랄라무브는 각 회사의 서비스이며 당사와 제휴 관계가 아닙니다. 표시된 금액은 제작비이며 서버, 도메인, 외부 서비스와 AI 이용 비용은 계약 전에 별도로 안내해 드립니다. 처음 세 곳은 견적에서 10%를 빼 드리고, 사용 후기와 사례 공개(상호 익명 가능)를 부탁드립니다.</div></footer>
+<footer><div class="w">화면의 상호, 콘도, 품목, 금액, 수수료는 모두 예시입니다. 배달K, 그랩, 랄라무브는 각 회사의 서비스이며 당사와 제휴 관계가 아닙니다. 표시된 금액은 제작비이며 서버, 도메인, 외부 서비스와 AI 이용 비용은 계약 전에 별도로 안내해 드립니다. 첫 다섯 곳은 사용 후기를 남겨 주시는 조건으로 시범가를 적용합니다. 정가는 필리핀 현지 개발사 견적의 하단을 기준으로 정했습니다.</div></footer>
 <script>
 (() => {
-  const D = {"steps": [{"k": "items", "name": "품목 정비", "base": 30, "mo": 0}, {"k": "settle", "name": "정산 대조", "base": 100, "mo": 15}, {"k": "stock", "name": "재고 관리", "base": 180, "mo": 0}, {"k": "total", "name": "통합 운영", "base": 380, "mo": 15}, {"k": "app", "name": "고객 앱", "base": null, "mo": 0}, {"k": "ext", "name": "확장 구상", "base": null, "mo": 0}], "cond": [{"k": "branch", "label": "지점", "opts": ["1곳", "2곳", "3곳 이상"], "mul": [1, 1.3, null]}, {"k": "sku", "label": "품목 수", "opts": ["300개까지", "301~1,500개", "1,500개 넘음"], "add": [{}, {"items": 30, "stock": 30, "total": 30}, {"items": 70, "stock": 60, "total": 60}]}, {"k": "chan", "label": "주문 채널", "opts": ["2개까지", "3~4개", "5개 이상"], "add": [{}, {"settle": 30, "ord": 30, "total": 30}, {}], "ask": [0, 0, 1]}, {"k": "rider", "label": "직원 기사", "opts": ["1명 이하", "2명 이상"], "add": [{}, {"total": 30}]}], "addon": [{"k": "ord", "label": "주문 모으기 (메신저·앱 주문 한 화면)", "add": {"stock": 80}, "mo": 15}, {"k": "credit", "label": "외상 거래처 관리", "add": {"settle": 30, "total": 30}}, {"k": "lot", "label": "유통기한 로트 추적", "add": {"stock": 50, "total": 50}}, {"k": "lala", "label": "랄라무브 연동 (협의 후)", "add": {"total": 60}}]};
+  const D = {"steps": [{"k": "items", "name": "품목 정비", "base": 30, "old": 30, "mo": 0}, {"k": "settle", "name": "정산 대조", "base": 210, "old": 100, "mo": 15}, {"k": "stock", "name": "재고 관리", "base": 360, "old": 180, "mo": 0}, {"k": "total", "name": "통합 운영", "base": 800, "old": 380, "mo": 15}, {"k": "app", "name": "고객 앱", "base": null, "old": null, "mo": 0}, {"k": "ext", "name": "확장 구상", "base": null, "old": null, "mo": 0}], "cond": [{"k": "branch", "label": "지점", "opts": ["1곳", "2곳", "3곳 이상"], "mul": [1, 1.3, null]}, {"k": "sku", "label": "품목 수", "opts": ["300개까지", "301~1,500개", "1,500개 넘음"], "add": [{}, {"items": 30, "stock": 30, "total": 30}, {"items": 70, "stock": 60, "total": 60}]}, {"k": "chan", "label": "주문 채널", "opts": ["2개까지", "3~4개", "5개 이상"], "add": [{}, {"settle": 30, "ord": 30, "total": 30}, {}], "ask": [0, 0, 1]}, {"k": "rider", "label": "직원 기사", "opts": ["1명 이하", "2명 이상"], "add": [{}, {"total": 30}]}], "addon": [{"k": "ord", "label": "주문 모으기 (메신저·앱 주문 한 화면)", "add": {}, "swap": {"stock": {"name": "재고 관리 + 주문 모으기", "base": 550, "old": 260, "mo": 15}}}, {"k": "credit", "label": "외상 거래처 관리", "add": {"settle": 30, "total": 30}}, {"k": "lot", "label": "유통기한 로트 추적", "add": {"stock": 50, "total": 50}}, {"k": "lala", "label": "랄라무브 연동 (협의 후)", "add": {"total": 60}}]};
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const st = { cart: new Set(['settle']), c: {}, a: {}, co: '', col: '초록' };
   D.cond.forEach((c) => { st.c[c.k] = 0; });
@@ -307,8 +307,9 @@ footer{padding-block:28px 40px;font-size:.8em;color:var(--mute);border-top:1px s
 
   // one step under current conditions -> {total, lines, ask, mo}
   function price(k) {
-    const s = D.steps.find((x) => x.k === k); if (!s || s.base == null) return null;
-    const lines = []; let sum = s.base, ask = false, mo = s.mo || 0;
+    let s = D.steps.find((x) => x.k === k); if (!s || s.base == null) return null;
+    D.addon.forEach((a) => { if (st.a[a.k] && a.swap && a.swap[k]) s = Object.assign({}, s, a.swap[k]); });
+    const lines = []; let sum = s.base, old = s.old, ask = false, mo = s.mo || 0;
     D.cond.forEach((c) => {
       const v = st.c[c.k];
       if (c.ask && c.ask[v]) ask = true;
@@ -316,15 +317,16 @@ footer{padding-block:28px 40px;font-size:.8em;color:var(--mute);border-top:1px s
       const m = c.add[v] || {};
       let a = m[k] || 0;
       if (k === 'stock' && st.a.ord && m.ord) a += m.ord;
-      if (a) { lines.push([`${c.label} ${c.opts[v]}`, a]); sum += a; }
+      if (a) { lines.push([`${c.label} ${c.opts[v]}`, a]); sum += a; old += a; }
     });
     D.addon.forEach((a) => {
-      if (st.a[a.k] && a.add[k]) { lines.push([a.label.replace(/ \(.*\)/, ''), a.add[k]]); sum += a.add[k]; if (a.mo) mo = Math.max(mo, a.mo); }
+      if (st.a[a.k] && a.add[k]) { lines.push([a.label.replace(/ \(.*\)/, ''), a.add[k]]); sum += a.add[k]; old += a.add[k]; if (a.mo) mo = Math.max(mo, a.mo); }
     });
     const m = branch.mul[st.c[branch.k]];
     if (m == null) ask = true;
-    else if (m !== 1) { const t = r5(sum * m); lines.push([`${branch.label} ${branch.opts[st.c[branch.k]]} ×${m}`, t - sum]); sum = t; mo = Math.round(mo * m); }
-    return { total: sum, lines, ask, mo, base: s.base, name: s.name };
+    else if (m !== 1) { const t = r5(sum * m); lines.push([`${branch.label} ${branch.opts[st.c[branch.k]]} ×${m}`, t - sum]); sum = t; old = r5(old * m); mo = Math.round(mo * m); }
+    // 첫 다섯 곳 시범가 (B13): 옛 정가 x 0.7 그대로
+    return { total: sum, pilot: Math.round(old * 0.7), lines, ask, mo, base: s.base, name: s.name };
   }
 
   function render() {
@@ -340,20 +342,20 @@ footer{padding-block:28px 40px;font-size:.8em;color:var(--mute);border-top:1px s
     });
     const items = hasTotal ? ['total'] : D.steps.filter((s) => st.cart.has(s.k)).map((s) => s.k);
     let h = `<p class="rh">${esc(st.co || '대표님 마트')}</p><p class="rs">bigC company · 예시 견적</p><hr>`;
-    let sum = 0, mo = 0, ask = false;
+    let sum = 0, pil = 0, mo = 0, ask = false;
     if (!items.length) h += '<span class="empty">위에서 단계를 담아 주십시오.</span>';
     items.forEach((k) => {
       const p = price(k); if (p.ask) ask = true;
       h += `<p><span>${p.name}</span><b>${won(p.base)}</b></p>` + p.lines.map(([l, v]) => `<p class="sub"><span>${l}</span><b>+${won(v)}</b></p>`).join('');
-      sum += p.total; mo = Math.max(mo, p.mo);
+      sum += p.total; pil += p.pilot; mo = Math.max(mo, p.mo);
     });
     if (items.length) {
       h += '<hr>';
       if (ask) h += '<span class="ask">지점 3곳 이상이나 주문 채널 5개 이상은 상담 뒤 견적을 드립니다.</span>';
       else {
-        h += `<p class="tot"><span>합계</span><b>${won(sum)}</b></p>`;
+        h += `<p class="tot"><span>정가 합계</span><b>${won(sum)}</b></p>`;
+        h += `<p class="first"><span>첫 다섯 곳 시범가</span><b>${won(pil)}</b></p>`;
         if (mo) h += `<p><span>월 관리</span><b>${won(mo)}</b></p>`;
-        h += `<p class="first"><span>처음 세 곳 10%</span><b>${won(Math.round(sum * 0.9))}</b></p>`;
         const t = price('total');
         if (!hasTotal && !t.ask && sum > t.total) h += `<hr><span class="hint">통합 운영을 고르시면 ${won(t.total)}입니다.</span>`;
       }
@@ -362,17 +364,17 @@ footer{padding-block:28px 40px;font-size:.8em;color:var(--mute);border-top:1px s
     h += '<hr><p class="sub"><span>실제 값은 업무 진단 뒤 견적서로</span></p>';
     $('#receipt').innerHTML = h;
     $$('[data-co]').forEach((e) => { e.textContent = st.co || '대표님 마트'; });
-    msg(items, sum, ask);
+    msg(items, sum, pil, ask);
   }
 
   let typed = false;
-  function msg(items, sum, ask) {
+  function msg(items, sum, pil, ask) {
     if (typed) return;
     const names = items.map((k) => D.steps.find((s) => s.k === k).name).join(', ') || '(아직 고르지 않음)';
     const cond = D.cond.map((c) => `${c.label} ${c.opts[st.c[c.k]]}`).join(', ');
     const add = D.addon.filter((a) => st.a[a.k]).map((a) => a.label).join(', ');
     $('#msg').value = ['[마트 · 맞춤 시안 문의]', `상호: ${st.co || '(입력 전)'}`, `담은 단계: ${names}`, `매장 조건: ${cond}`, `추가: ${add || '없음'}`,
-      `예시 견적: ${ask ? '상담 견적' : items.length ? won(sum) : '-'}`, `대표 색상: ${st.col}`, '', '가장 먼저 해결하고 싶은 일:'].join('\n');
+      `예시 견적: ${ask ? '상담 견적' : items.length ? `정가 ${won(sum)} · 첫 다섯 곳 시범가 ${won(pil)}` : '-'}`, `대표 색상: ${st.col}`, '', '가장 먼저 해결하고 싶은 일:'].join('\n');
   }
   $('#msg').addEventListener('input', () => { typed = true; });
 
