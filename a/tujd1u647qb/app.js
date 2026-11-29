@@ -1,4 +1,4 @@
-// bigC company 사장님 앱 · 설치형 10판 · b4959c57d3 · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
+// bigC company 사장님 앱 · 설치형 10판 · e7540ed133 · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
 // bigC company 사장님 앱 · 「홍보자료」 탭 (WO-034). 본부판에서만 보인다. _설치층.js 가 init 때 이 층을 부른다.
 // 자료는 앱 폴더 안 홍보자료\ 의 사본: 자료목록.json(WO-032 형식) · 미리보기.json(_홍보자료.mjs 가 만듦) · 방목록.json(05_카톡방_목록 사본).
 // 쓴 기록(썼어요)은 이 폰에만(localStorage, 키 앞에 배포 경로). 방목록.json 의 「기록」은 본부 기록 사본으로 함께 읽는다(지우지 못함).
@@ -240,7 +240,7 @@ window.__bigcPromoLayer = function (ctx) {
   return { view, actions, after, load, debug: () => ({ data, mine, ch, biz, next: (r, b) => { const n = data && nextFor(r, b); return n ? { id: n.x.id, an: n.an } : null; } }) };
 };
 
-// bigC company 사장님 앱 · 본부앱 층 (WO-067 · 10판). 본부판의 탭 다섯(오늘 · 영업 · 홍보 · 결정 · 사업)을 WO-066 시안(홍보\시안\본부앱\index.html) 그대로 그린다.
+// bigC company 사장님 앱 · 본부앱 층 (WO-067 · 10판 → WO-074-2). 본부판의 탭 다섯(오늘 · 진행 · 마케팅 · 결정 · 구성)을 승인 시안 2판(홍보/시안/본부앱/2판/index.html) 모양으로 그린다.
 // 자료: 접수 서버 GET /app/hq (WO-065 · 기기 토큰 · ETag → 304). 앱 파일에는 자료가 없다 — 받은 묶음은 이 폰에만(localStorage) 두고 「몇 시 묶음」을 보인다.
 // 누른 것: POST /app/hq/act {id, kind: done|status|choice|note, value, cid}. 되돌리기 시간(4.5초)이 지난 뒤 보내고, 끊겨 있으면 폰에 모았다가 다시 연결되면 차례로 보낸다
 //   (기존 /app/ack 대기열과 같은 방식 · 같은 cid 로 다시 보내면 서버가 한 줄만 남긴다).
@@ -287,7 +287,7 @@ window.__bigcHqLayer = (ctx) => {
         mes: { target: 0, sent: 0, ...obj(Sa.mes), rows: arr(obj(Sa.mes).rows) }, deliveryK: obj(Sa.deliveryK) },
       promo: { calendar: arr(P.calendar).map((c) => ({ ...c, text: String(c.text || ''), time: String(c.time || '') })), postLog: arr(P.postLog), youtube: arr(P.youtube), shorts: arr(P.shorts), draftUrls: arr(P.draftUrls) },
       decide: { questions: arr(D.questions).map((q) => ({ ...q, text: String(q.text || '') })), recent: arr(D.recent), inbox: arr(D.inbox).slice(0, 12), recommendations: arr(D.recommendations) },
-      business: { numbers: { customers: 0, delivered: 0, revenue: 0, ...obj(B.numbers) }, products: arr(B.products).map((p) => ({ ...p, columns: arr(p.columns), rows: arr(p.rows) })), factSheets: arr(B.factSheets), jobs: obj(B.jobs) },
+      business: { numbers: { customers: 0, delivered: 0, revenue: 0, ...obj(B.numbers) }, products: arr(B.products).map((p) => ({ ...p, columns: arr(p.columns), rows: arr(p.rows) })), factSheets: arr(B.factSheets), jobs: obj(B.jobs), ideas: arr(B.ideas) },
     };
   }
   let saved = readJ(KEY.hq);
@@ -300,7 +300,7 @@ window.__bigcHqLayer = (ctx) => {
   let net = 'idle';                      // idle · ok · down · denied · none(서버에 묶음 없음)
   const saveActs = () => store.set(KEY.hqa, JSON.stringify(acts));
   const saveQueue = () => store.set(KEY.hqq, JSON.stringify(queue));
-  const V = { leadF: 'all', day: null, prodCol: {}, more: {}, anim: null };
+  const V = { leadF: 'all', day: null, prodCol: {}, more: {}, anim: null, bseg: 0 };
 
   // ---------- 누름 → 대기열 → 서버 ----------
   let flTimer = null, flushing = null;
@@ -385,7 +385,7 @@ window.__bigcHqLayer = (ctx) => {
     const cid = enqueue(id, send.kind, send.value);
     acts[id] = { id, kind, value, title, at: hhmm(), seq: ++seq, ts: Date.now(), cid, sent: false }; saveActs();
     api.render(); api.haptic();
-    api.toast(msg || `「${value}」 — 본부가 다음 세션에 받아요`, () => {
+    api.toast(msg || `「${lab(value)}」 본부에 보낼게요`, () => {
       drop(cid); if (prev) acts[id] = prev; else delete acts[id]; saveActs(); V.anim = null; api.render(); api.toast('되돌렸어요');
     });
   }
@@ -408,13 +408,19 @@ window.__bigcHqLayer = (ctx) => {
     return { kind: 'choice', value: String(a.value).slice(0, 80) };
   }
 
-  // ---------- 질문 ----------
+  // ---------- 질문 · 할 일 ----------
+  // 2판(WO-074-2): 「오너님이 할 일」(HANDOFF 오너 요청 · ownerTodos) = 오늘 탭, 그 밖의 질문 = 결정 탭. 같은 질문을 두 곳에 내지 않는다 (WO-073 #9)
+  // 화면 글은 해요체로 바꿔 보이고, 서버로 가는 값(됨 · 아직 · A · B …)은 그대로 둔다
+  const LAB = { '됨': '했어요', '아직': '아직이에요', '메모로 남기기': '메모 남기기' };
+  const lab = (v) => { const s = String(v ?? ''); if (/^메모 · /.test(s)) return '메모 · ' + s.slice(4); return LAB[s] || s.replace(/\(권고\)/g, '(추천)').replace(/권고/g, '추천'); };
+  // say = plain + 받은함 번호(#142) · 파일 이름(…md) · 검사 도구 이름 · 화살표 문장까지 지운다 (앱문구기준 4 · 6)
+  const say = (s) => plain(String(s ?? '').replace(/#\d{2,3}\b/g, '').replace(/[^\s「」()]+\.(?:md|txt|csv|json|mjs|ps1)\b/g, '').replace(/copy_check(?:\.mjs)?/g, '문구 검사')).replace(/\s*(?:→|->|=>)\s*/g, ', ').replace(/\(권고\)/g, '(추천)').replace(/권고/g, '추천');
   function norm(q) {
     const out = arr(q.choices).map((c, i) => {
       if (c && typeof c === 'object') {
-        const k = String(c.key || ''), lab = String(c.label || c.text || '');
+        const k = String(c.key || ''), lab0 = String(c.label || c.text || '');
         // 글자 열쇠(A · B · C)만 앞에 보인다. 기본값의 열쇠(done · notyet · memo)는 화면에 안 낸다
-        return { key: /^[A-Z]$/.test(k) ? k : null, label: lab, rec: !!(c.rec || c.recommended), memo: k === 'memo' || /메모/.test(lab) };
+        return { key: /^[A-Z]$/.test(k) ? k : null, label: lab0, rec: !!(c.rec || c.recommended), memo: k === 'memo' || /메모/.test(lab0) };
       }
       let s = String(c), rec = false, key = null;
       if (/★|\(권고\)/.test(s)) { rec = true; s = s.replace(/★|\(권고\)/g, '').trim(); }
@@ -424,68 +430,92 @@ window.__bigcHqLayer = (ctx) => {
     const list = out.length ? out : [{ key: null, label: '됨', rec: false }, { key: null, label: '아직', rec: false }, { key: null, label: '메모로 남기기', rec: false, memo: true }];
     return list.filter((c) => c.rec).concat(list.filter((c) => !c.rec));
   }
-  const qList = () => (H ? H.decide.questions : []);
-  function ownerQueue() {
+  const isTask = (q) => !!q.todo || /^q-ho-/.test(String(q.id || '')) || /HANDOFF/.test(String(q.from || ''));
+  const allQ = () => (H ? H.decide.questions : []);
+  const qList = () => allQ().filter((q) => !isTask(q));            // 결정 탭
+  function ownerQueue() {                                           // 오늘 탭 「오너님이 할 일」
     if (!H) return [];
-    const qs = H.decide.questions; const texts = new Set(qs.map((q) => q.text));
+    const qs = allQ(); const texts = new Set(qs.map((q) => q.text));
     const todos = H.today.ownerTodos.filter((t) => !texts.has(t.text)).map((t) => ({ id: t.id, from: t.source, text: String(t.text || ''), choices: ['됨', '아직'], todo: true }));
-    return qs.concat(todos);
+    return qs.filter(isTask).concat(todos);
   }
-  const findQ = (id) => qList().concat(ownerQueue()).find((q) => q.id === id);
+  const findQ = (id) => allQ().concat(ownerQueue()).find((q) => q.id === id);
+  const fromWord = (q) => q.label || (isTask(q) ? '본부가 부탁드린 일' : /받은함/.test(q.from || '') ? '남기신 말' : '본부 질문');
+  // 할 일 한 장 (시안 .task: 먹 바탕 카드 · 「했어요」 「다음에」)
+  function taskCard(q, i, n) {
+    const ch = norm(q); const memo = ch.find((c) => c.memo);
+    const yes = ch.find((c) => c.label === '됨') || ch[0]; const no = ch.find((c) => c.label === '아직');
+    const text = say(q.text); const items = text.split(/\s+·\s+/).filter(Boolean);
+    const head = items.length > 1 ? items[0] : text;
+    const rest = items.length > 1 ? `그 밖에 ${items.length - 1}건: ${items.slice(1).join(', ')}` : (q.where ? say(q.where) : '');
+    const b = (c, cls) => { const v = c.key ? `${c.key} · ${c.label}` : c.label; return `<button class="ch ${cls}" data-a="hqchoose" data-id="${esc(q.id)}" data-v="${esc(v)}" data-memo="${c.memo ? 1 : ''}">${c.memo ? '메모' : esc(c.label === '아직' ? '다음에' : lab(c.label))}</button>`; };
+    return `<article class="task ${V.anim === 'next' ? 'in' : ''}"><div class="top"><span class="num">${i + 1} / ${n}</span><span>${esc(fromWord(q))}${q.at ? ' · ' + esc(q.at) : ''}</span></div>
+      <h3 class="clamp3">${esc(head)}</h3>${rest ? `<p class="clamp3">${esc(rest)}</p>` : ''}
+      ${text.length > 60 || q.where ? `<button class="more" data-a="hqqfull" data-id="${esc(q.id)}">전체 보기</button>` : ''}
+      <div class="chs">${b(yes, 'p')}${no ? b(no, '') : ''}${memo ? b(memo, 'memo') : ''}</div>
+      <div class="steps" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div></article>`;
+  }
+  // 질문 한 장 (시안 .q · .ch: 추천 = 강조 테두리)
   function qCard(q, hero) {
     const a = acts[q.id]; const ch = norm(q); const abc = ch.some((c) => c.key);
-    const meta1 = [q.label || (/HANDOFF/.test(q.from || '') ? '본부 질문' : /받은함/.test(q.from || '') ? '남기신 말' : q.from), q.at].filter(Boolean).map(esc).join(' · ');
+    const meta1 = [fromWord(q), q.at].filter(Boolean).map(esc).join(' · ');
     let body;
     if (a) {
-      body = `<div class="got">${IC.check}<div class="m"><b>${esc(a.value)}</b><span>${esc(a.at)} · ${sentWord(a)}</span></div><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`;
+      body = `<div class="got">${IC.check}<div class="m"><b>${esc(lab(a.value))}</b><span>${esc(a.at)} · ${sentWord(a)}</span></div><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`;
     } else {
-      body = `<div class="chs ${!abc && ch.length <= 3 && ch.every((c) => c.label.length <= 6) ? 'row3' : ''}">` + ch.map((c, i) => {
+      body = `<div class="chs ${!abc && ch.length <= 3 && ch.every((c) => lab(c.label).length <= 4) ? 'row3' : ''}">` + ch.map((c, i) => {
         const v = c.key ? `${c.key} · ${c.label}` : c.label;
-        return `<button class="ch ${hero && i === 0 ? 'p' : ''} ${c.rec ? 'rec' : ''}" data-a="hqchoose" data-id="${esc(q.id)}" data-v="${esc(v)}" data-memo="${c.memo ? 1 : ''}">${c.key ? `<b class="k">${esc(c.key)}</b>` : ''}<span>${esc(c.label)}</span>${c.rec ? '<span class="pill acc">권고</span>' : ''}</button>`;
+        return `<button class="ch ${hero && i === 0 ? 'p' : ''} ${c.rec ? 'rec' : ''}" data-a="hqchoose" data-id="${esc(q.id)}" data-v="${esc(v)}" data-memo="${c.memo ? 1 : ''}">${c.key ? `<b class="k">${esc(c.key)}</b>` : ''}<span>${esc(lab(c.label))}</span>${c.rec ? '<span class="tag a">추천</span>' : ''}</button>`;
       }).join('') + '</div>';
     }
+    const st = q.status ? say(q.status).split(/\s+—\s+/)[0] : '';
     return `<article class="card ${hero && V.anim === 'next' ? 'in' : ''}" ${hero ? '' : 'style="margin-top:10px"'}>
-    <p class="meta">${q.status ? `<span class="pill wait">${esc(q.status)}</span>` : ''}<span>${meta1}</span></p>
-    <h3 class="${hero ? 'clamp4' : 'clamp3'}">${esc(plain(q.text))}</h3>
-    ${q.where ? `<p class="ctx clamp2">${esc(q.where)}</p>` : ''}
+    <p class="meta">${st ? `<span class="tag">${esc(stWord(st))}</span>` : ''}<span>${meta1}</span></p>
+    <h3 class="${hero ? 'clamp4' : 'clamp3'}">${esc(say(q.text))}</h3>
+    ${q.where ? `<p class="ctx clamp2">${esc(say(q.where))}</p>` : ''}
     ${q.text.length > 60 || q.where ? `<button class="more" data-a="hqqfull" data-id="${esc(q.id)}">전체 보기</button>` : ''}
     ${body}</article>`;
   }
-  const sentWord = (a) => (a.sent === 'bad' ? '서버가 받지 않았어요 · 다시 골라 주세요' : a.sent ? '본부가 다음 세션에 받음' : '폰에 모아 둠 · 연결되면 보내요');
+  const stWord = (s) => (/^진행/.test(s) ? '하는 중' : /^대기/.test(s) ? '기다리는 중' : /^보류/.test(s) ? '미뤄 둠' : /^끝/.test(s) ? '끝' : s.slice(0, 12));
+  const sentWord = (a) => (a.sent === 'bad' ? '서버가 받지 않았어요 · 다시 골라 주세요' : a.sent ? '본부에 보냈어요' : '휴대폰에 모아 뒀어요 · 연결되면 보내요');
 
   // ---------- 공통 조각 ----------
+  const SV = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC = {
-    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.6L16 9.5"/></svg>',
-    sales: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="4" height="16" rx="2"/><rect x="10" y="4" width="4" height="11" rx="2"/><rect x="16" y="4" width="4" height="7" rx="2"/></svg>',
-    hpromo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
-    decide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 6h11l3 2.5L16 11H5z"/><path d="M19 13H9l-3 2.5L9 18h10z"/></svg>',
-    biz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 16v-4M11 16V8M16 16v-6"/><path d="m5 9 5-4 4 3 5-4"/></svg>',
+    // 아래 탭 아이콘 = 시안 2판 그대로 (오늘 · 진행 · 마케팅 · 결정 · 구성)
+    today: SV('<path d="M5 12.5l4.2 4.2L19 7"/>'),
+    sales: SV('<path d="M3 18c4-9 8-12 9-12s5 3 9 12"/><circle cx="12" cy="6" r="1.6"/>'),
+    hpromo: SV('<path d="M4 6h16l-6 7v5l-4 2v-7z"/>'),
+    decide: SV('<path d="M6 4h9l4 4v12H6z"/><path d="M9 13l2 2 4-4"/>'),
+    biz: SV('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
     chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
     check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   };
-  const G4 = {
-    yes: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><path d="m6.5 11.3 3 3 6-6.3" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    partial: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 2a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
-    no: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-    missing: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M7.5 11h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  };
-  const F4V = { yes: '됨', partial: '일부', no: '아직', missing: '기록 없음' };
-  const F4S = [['built', '만들었다'], ['tested', '시험했다'], ['fieldUsed', '현장에서 썼다'], ['customerApproved', '고객이 승인했다']];
+  const F4K = ['built', 'tested', 'fieldUsed', 'customerApproved'];
+  const F4N = ['만들었어요', '시험했어요', '현장에서 썼어요', '고객이 승인했어요'];
   const LEAD_ST = ['연락 전', '보냄', '회신 옴', '상담', '그만'];
-  const TABS = [['today', '오늘'], ['sales', '영업'], ['hpromo', '홍보'], ['decide', '결정'], ['biz', '사업']];
-  const GROUP = { clients: 'sales', promo: 'hpromo' };
-  const ORDER = ['today', 'sales', 'clients', 'hpromo', 'promo', 'decide', 'biz', 'set'];
-  const sec = (t, n) => `<h2 class="sec"><span>${t}</span>${n !== undefined ? `<span class="num">${n}</span>` : ''}</h2>`;
-  const segs = (n, on) => `<div class="segs" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</div>`;
+  // 탭 열쇠는 그대로 두고 이름만 2판으로: today=오늘 · sales=진행 · hpromo=마케팅 · decide=결정 · biz=구성
+  const TABS = [['today', '오늘'], ['sales', '진행'], ['hpromo', '마케팅'], ['decide', '결정'], ['biz', '구성']];
+  const GROUP = { clients: 'hpromo', promo: 'hpromo' };
+  const ORDER = ['today', 'sales', 'hpromo', 'promo', 'clients', 'decide', 'biz', 'set'];
+  const sec = (t, n) => `<h2 class="sec"><span>${t}</span>${n !== undefined && n !== '' ? `<span class="num">${n}</span>` : ''}</h2>`;
   const leadSt = (l) => (acts[l.id] ? acts[l.id].value : (l.status || '연락 전'));
-  const stPill = (s) => `<span class="pill ${s === '연락 전' ? '' : s === '그만' ? 'stop' : s === '보냄' ? 'wait' : 'acc'}">${esc(s)}</span>`;
+  const stTag = (s) => `<span class="tag ${s === '회신 옴' || s === '상담' ? 'i' : ''}">${esc(s)}</span>`;
   const moreBtn = (key, n, shown) => (n > shown ? `<button class="more" data-a="hqmore" data-k="${key}">${V.more[key] ? '접기' : `${n - shown}건 더 보기`}</button>` : '');
   const take = (a, key, n) => (V.more[key] ? a : a.slice(0, n));
-  const doneCard = (t, p) => `<div class="card doneCard"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" stroke-opacity=".3"/><path d="m7 12.5 3.3 3.3L17 9"/></svg><h3>${t}</h3><p>${p}</p></div>`;
+  const doneCard = (t, p) => `<div class="card doneCard"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><h3>${t}</h3><p>${p}</p></div>`;
+  const hero = (k, n, unit, lead) => `<p class="k">${k}</p><div class="big"><span class="num">${esc(n)}</span><small>${unit}</small></div>${lead ? `<p class="lead">${lead}</p>` : ''}`;
+  const C22 = 2 * Math.PI * 22;
+  const ring = (k, v, of, t, hot) => { const r = of ? Math.min(1, v / of) : 0; return `<button class="hring ${hot ? 'hot' : ''}" data-a="tab" data-t="${t}" aria-label="${k} ${v} / ${of}"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" stroke-dasharray="${C22}" stroke-dashoffset="${C22 * (1 - r)}"/></svg><b>${k}</b><span class="num">${v} / ${of}</span></button>`; };
+  const goRow = (t, s, to) => `<div class="grp"><button class="row go" data-a="tab" data-t="${to}"><span class="m"><span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</span><span class="chev">${IC.chev}</span></button></div>`;
+  const nowHM = () => hhmm();
+  // 이번 주(오늘 포함 7일) 날짜들
+  const week = (d0) => { const [y, m, d] = String(d0).split('-').map(Number); return Array.from({ length: 7 }, (_, i) => dayOf(new Date(y, m - 1, d - 6 + i).getTime())); };
+  const sentDm = (x, byId) => !!x.sent || leadSt(byId[x.leadId] || { id: x.leadId }) === '보냄';
 
   // 머리: 날짜 · 「가상 자료 · 05:28 묶음」(몇 시 자료) · 본부로 n · 설정 톱니
   function bundleWord() {
-    if (!H) return net === 'none' ? '서버에 아직 묶음이 없어요' : ctx.conn() ? '본부 자료를 받는 중' : '본부 서버 연결 전';
+    if (!H) return net === 'none' ? '서버에 아직 자료가 없어요' : ctx.conn() ? '본부 자료를 받는 중' : '본부 서버 연결 전';
     const g = H.generatedAt, d = g.slice(0, 10), t = g.slice(11, 16) || (meta && meta.got ? hhmm(meta.got) : '');
     return `${H.variant === 'fake' ? '가상 자료' : '본부 자료'} · ${d && d !== dayOf(Date.now()) ? mdShort(d) + ' ' : ''}${t} 묶음`;
   }
@@ -498,11 +528,11 @@ window.__bigcHqLayer = (ctx) => {
   // 묶음이 아직 없을 때(연결 전 · 받는 중 · 서버에 없음 · 거절)
   function noBundle() {
     const c = ctx.conn();
-    if (c && (net === 'idle' || (net === 'ok' && !H))) return `<section class="hero"><p class="k"><span>본부 자료를 받는 중이에요</span></p>${api.skel(3)}</section>`;
-    const msg = !c ? ['본부 서버에 연결하면 채워져요', '설정 → 본부 서버 연결에서 본부가 드린 주소와 토큰을 붙여 넣어 주세요. 앱 파일에는 자료가 없고, 받은 묶음은 이 폰에만 남아요.']
-      : net === 'none' ? ['서버에 아직 묶음이 없어요', '본부가 묶음을 올리면 다음 맞춤 때 여기 보여요.']
-        : net === 'denied' ? ['서버가 이 폰의 토큰을 받지 않아요', '설정에서 본부가 드린 새 토큰으로 다시 연결해 주세요.']
-          : ['서버에 닿지 않아요', '인터넷이 잡히면 다시 받아요. 한 번 받은 뒤에는 끊겨도 마지막 묶음이 보여요.'];
+    if (c && (net === 'idle' || (net === 'ok' && !H))) return `<section class="hero"><p class="k">본부 자료를 받는 중이에요</p>${api.skel(3)}</section>`;
+    const msg = !c ? ['본부 서버에 연결하면 채워져요', '설정의 「본부 서버 연결」에 본부가 드린 주소와 토큰을 넣어 주세요. 앱에는 자료가 들어 있지 않고, 받은 자료는 이 휴대폰에만 남아요.']
+      : net === 'none' ? ['서버에 아직 자료가 없어요', '본부가 자료를 올리면 다음에 맞출 때 여기 보여요.']
+        : net === 'denied' ? ['서버가 이 휴대폰의 토큰을 받지 않아요', '설정에서 본부가 드린 새 토큰으로 다시 연결해 주세요.']
+          : ['서버에 닿지 않아요', '인터넷이 잡히면 다시 받아요. 한 번 받은 뒤에는 끊겨도 마지막 자료가 보여요.'];
     return `<section class="hero"><div class="card"><h3>${msg[0]}</h3><p class="ctx">${msg[1]}</p>
       <div class="acts">${c ? '<button class="btn p w" data-a="csync">다시 맞추기</button>' : ''}<button class="btn w ${c ? '' : 'p'}" data-a="tab" data-t="set">설정</button></div></div></section>`;
   }
@@ -511,89 +541,123 @@ window.__bigcHqLayer = (ctx) => {
   function vToday() {
     if (!H) return wrap(noBundle());
     const T = H.today; const Q = ownerQueue(); const pend = Q.filter((q) => !acts[q.id]);
-    let h = `<section class="hero"><p class="k"><span>지금 할 일 · 오너 몫</span><b class="num">${Q.length - pend.length} / ${Q.length}</b></p>${segs(Q.length, Q.length - pend.length)}`;
-    h += pend.length ? qCard(pend[0], true) : doneCard('오너 몫 끝', '누른 것은 본부가 다음 세션에 받아요. 새 질문이 오면 여기 하나만 떠요.');
+    const D = qList(); const dPend = D.filter((q) => !acts[q.id]);
+    const byId = Object.fromEntries(H.sales.adLeads.map((l) => [l.id, l]));
+    const todayPosts = H.promo.calendar.filter((c) => c.date === T.date && !c.skipped);
+    const upPosts = arr(T.postResults).filter((r) => /보냄|올라감/.test(String(r.result || '보냄'))).length;
+    const dmSent = T.dmToday.filter((x) => sentDm(x, byId)).length;
+    const inq = H.sales.inquiries.length;
+    let h = '<section class="hero">' + hero('받은 문의', inq, '건', inq ? `상담 <b>${esc(H.sales.funnel.consult)}건</b> · 견적 <b>${esc(H.sales.funnel.quote)}건</b>이에요.` : '아직 손님 문의는 없어요.');
+    h += `<div class="rings">${ring('할 일', Q.length - pend.length, Q.length, 'today', pend.length)}${ring('고를 것', D.length - dPend.length, D.length, 'decide', dPend.length)}${ring('게시', upPosts, todayPosts.length, 'hpromo')}${ring('1:1', dmSent, T.dmToday.length, 'sales')}</div>`;
+    h += sec('오너님이 할 일', pend.length ? pend.length + '건' : '없음');
+    h += pend.length ? taskCard(pend[0], Q.length - pend.length, Q.length) : doneCard('오늘 할 일을 다 끝냈어요', '새로 생기면 여기에 보여 드릴게요.');
     h += '</section>';
-    const todayPosts = H.promo.calendar.filter((c) => c.date === T.date);
-    const live = todayPosts.filter((c) => !c.skipped);
-    h += sec('오늘 숫자') + `<div class="nums">
-    <div class="nb"><div class="l">오늘 게시</div><div class="v num">${live.length}<small>글</small></div><div class="l">뺀 글 ${todayPosts.length - live.length}</div></div>
-    <div class="nb"><div class="l">MES 메일</div><div class="v num">${esc(T.mail.sentTotal)}<small>통</small></div><div class="l">오늘 ${esc(T.mail.sentToday)}통 보냄</div></div>
-    <div class="nb"><div class="l">업체 1:1</div><div class="v num">${T.dmToday.filter((x) => x.sent).length}<small>/ ${T.dmToday.length}곳</small></div><div class="l">보냄 / 보낼 곳</div></div></div>`;
-    h += sec('본부가 하는 일', T.hqNext.length) + '<div class="grp">' + T.hqNext.map((x) => `<button class="row" data-a="hqtext" data-t="본부 다음 일 ${esc(x.n)}" data-src="hq" data-id="${esc(x.id)}"><span class="n num">${esc(x.n)}</span><span class="m"><span class="t clamp1">${esc(plain(x.text))}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>';
-    const runs = T.runs.slice().reverse();
-    h += sec('자동 게시 회차', runs.length) + '<div class="grp">' + take(runs, 'runs', 3).map((r) => {
-      const stop = /멈춤/.test(r.end);
-      return `<div class="row"><span class="n num">${esc(r.time)}</span><span class="m"><span class="t">${r.slot === 'am' ? '오전' : '저녁'} · ${r.mode === 'check' ? '점검' : '보내기'}</span><span class="s clamp2">${esc(r.kakao)}</span></span><span class="r">${stop ? '<span class="pill stop">멈춤</span>' : '<span class="pill acc">통과</span>'}</span></div>`;
-    }).join('') + '</div>' + moreBtn('runs', runs.length, 3);
-    const bl = arr(T.blocked.items);
-    if (bl.length) h += sec('막힌 것') + (bl.length ? '<div class="grp">' + bl.map((b) => `<div class="row"><span class="m"><span class="t">${esc(b.text || b.title || b)}</span>${b.source ? `<span class="s">${esc(b.source)}</span>` : ''}</span></div>`).join('') + '</div>'
-      : '<div class="grp"><div class="row"><span class="m"><span class="t">한곳에 적는 원천이 아직 없어요</span><span class="s">지시서 보고에 적힌 막힘은 아래 지시서 목록으로만 보여요.</span></span><span class="r"><span class="pill">원천 없음</span></span></div></div>');
-    h += T.workOrders.length ? '<div class="grp"><div class="row"><span class="m"><span class="t">본부가 맡겨 둔 일 ' + T.workOrders.length + '건</span><span class="s">끝나면 여기 숫자가 줄어요</span></span></div></div>' : '';
-    h += sec('먼저 알려드림') + `<div class="card"><p class="clamp4" style="margin:0">${esc(plain(T.heads))}</p><button class="more" data-a="hqtext" data-t="먼저 알려드림" data-src="heads">전체 보기</button></div>`;
+    // 끝낸 일: 잘못 눌렀으면 여기서 다시 고른다
+    const done = Q.filter((q) => acts[q.id]);
+    if (done.length) h += sec('끝낸 일', done.length + '건') + '<div class="grp">' + done.map((q) => { const a = acts[q.id]; return `<div class="row"><span class="m"><span class="t clamp1">${esc(say(q.text))}</span><span class="s">${esc(a.at)} · ${esc(lab(a.value))} · ${sentWord(a)}</span></span><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`; }).join('') + '</div>';
+    if (dPend.length) h += '<div style="margin-top:10px">' + goRow(`골라 주실 것 ${dPend.length}건`, '결정 탭에서 볼 수 있어요', 'decide') + '</div>';
+    // 오늘 일정 (시안 시간표): 게시 · 유튜브
+    const items = todayPosts.map((c) => ({ tm: c.time, t: `${c.room}에 글 올리기`, s: c.trade || '', who: '자동', past: !!acts[c.id] || arr(T.postResults).some((r) => r.room === c.room && String(r.at || '').slice(11, 16) === c.time) }))
+      .concat(H.promo.youtube.filter((y) => y.date === T.date).map((y) => ({ tm: y.time, t: '유튜브 영상 올리기', s: y.title, who: '본부', past: false })))
+      .sort((a, b) => String(a.tm).localeCompare(String(b.tm)));
+    if (items.length) {
+      const isToday = T.date === dayOf(Date.now()); const now = nowHM(); let line = false;
+      h += sec('오늘 일정', `자동 ${items.filter((x) => x.who === '자동').length} · 본부 ${items.filter((x) => x.who === '본부').length}`) + '<div class="tl">' + items.map((x) => {
+        let nl = ''; if (isToday && !line && String(x.tm) > now) { line = true; nl = '<div class="nowline"><span>지금</span></div>'; }
+        return nl + `<div class="it ${x.past || (isToday && String(x.tm) <= now) ? 'past' : ''}"><span class="tm num">${esc(x.tm)}</span><div class="t clamp2">${esc(x.t)}</div><div class="s"><span class="tag ${x.who === '본부' ? 'i' : ''}">${x.who}</span>${esc(x.s)}${x.past ? ' · 올라감' : ''}</div></div>`;
+      }).join('') + '</div>';
+    }
+    h += sec('메일 · 1:1') + `<div class="grp"><div class="row"><span class="m"><span class="t">MES 첫 메일</span><span class="s">오늘 ${esc(T.mail.sentToday)}통 보냈어요</span></span><span class="r"><b class="num">${esc(T.mail.sentTotal)}통</b></span></div>
+      <div class="row"><span class="m"><span class="t">업체 1:1</span><span class="s">보냄 / 보낼 곳</span></span><span class="r"><b class="num">${dmSent} / ${T.dmToday.length}곳</b></span></div></div>`;
+    if (T.heads) h += sec('먼저 알려드림') + `<div class="card"><p class="clamp4" style="margin:0">${esc(say(T.heads))}</p><button class="more" data-a="hqtext" data-t="먼저 알려드림" data-src="heads">전체 보기</button></div>`;
     return wrap(h);
   }
 
-  // ---------- 탭: 영업 ----------
+  // ---------- 탭: 진행 (열쇠 sales) ----------
   function vSales() {
     if (!H) return wrap(noBundle());
-    const L = H.sales.adLeads; const byId = Object.fromEntries(L.map((l) => [l.id, l]));
-    const dm = H.today.dmToday; const pend = dm.filter((x) => leadSt(byId[x.leadId] || { id: x.leadId }) === '연락 전');
-    let h = `<section class="hero"><p class="k"><span>오늘 1:1 · 본부가 보내는 곳</span><b class="num">${dm.length - pend.length} / ${dm.length}</b></p>${segs(dm.length, dm.length - pend.length)}`;
+    const T = H.today; const L = H.sales.adLeads; const byId = Object.fromEntries(L.map((l) => [l.id, l]));
+    const dm = T.dmToday; const pend = dm.filter((x) => !sentDm(x, byId) && leadSt(byId[x.leadId] || { id: x.leadId }) === '연락 전');
+    const sent = dm.filter((x) => sentDm(x, byId)).length;
+    let h = '<section class="hero">' + hero('본부가 하는 일', T.hqNext.length, '개', dm.length ? `업체 1:1은 <b>${sent}곳 보냄</b>, 보낼 곳은 ${dm.length}곳이에요.` : '오늘 보낼 업체 1:1은 없어요.');
+    h += sec('업체 1:1', `${sent} / ${dm.length}곳`);
     if (pend.length) {
       const x = pend[0]; const l = byId[x.leadId] || {};
-      h += `<article class="card ${V.anim === 'next' ? 'in' : ''}"><p class="meta"><span class="pill">${esc(x.channel)}</span><span>${esc(l.area || '')} · ${esc(l.code || '')}</span></p>
-      <h3>${esc(x.name)}</h3><p class="ctx clamp2">${esc(l.weak || '')}</p>
-      <p class="ctx clamp3" style="color:var(--ink)">${esc(x.draft)}</p><button class="more" data-a="hqlead" data-id="${esc(x.leadId)}">문안 전체 · 상태</button>
-      <div class="acts"><button class="btn w" data-a="hqcopy" data-src="dm" data-id="${esc(x.leadId)}">문안 복사</button><button class="btn p w" data-a="hqstatus" data-id="${esc(x.leadId)}" data-v="보냄">보냄으로 표시</button></div></article>`;
-    } else h += doneCard(dm.length ? '오늘 1:1 끝' : '오늘 1:1 없음', '회신이 오면 업체 줄을 눌러 「회신 옴」으로 바꿔 주세요.');
+      h += `<article class="card ${V.anim === 'next' ? 'in' : ''}"><p class="meta"><span class="tag">${esc(x.channel)}</span><span>${esc(l.area || '')}</span></p>
+      <h3>${esc(x.name)}</h3>${l.weak ? `<p class="ctx clamp2">${esc(say(l.weak))}</p>` : ''}
+      <p class="ctx ink clamp3">${esc(x.draft)}</p><button class="more" data-a="hqlead" data-id="${esc(x.leadId)}">문안 전체 보기</button>
+      <div class="acts"><button class="btn w" data-a="hqcopy" data-src="dm" data-id="${esc(x.leadId)}">문안 복사</button><button class="btn p w" data-a="hqstatus" data-id="${esc(x.leadId)}" data-v="보냄">보냈어요</button></div></article>`;
+    } else h += doneCard(dm.length ? '오늘 1:1을 다 보냈어요' : '오늘 1:1은 없어요', '회신이 오면 마케팅 탭 업체 목록에서 「회신 옴」으로 바꿔 주세요.');
     h += '</section>';
-    const f = H.sales.funnel;
-    const fz = (v) => `<div class="v num ${+v ? '' : 'z'}">${esc(v)}</div>`;
-    h += sec('영업 흐름') + `<div class="funnel"><div><div class="l">연락</div>${fz(f.contacted)}</div><div><div class="l">회신</div>${fz(f.replied)}</div><div><div class="l">상담</div>${fz(f.consult)}</div><div><div class="l">견적</div>${fz(f.quote)}</div><div><div class="l">선금</div>${fz(f.deposit)}</div><div><div class="l">납품</div>${fz(f.delivered)}</div></div><p class="note">연락 = MES 첫 메일 보낸 수 + 광고 업체 중 「연락 전」이 아닌 곳. 아래에서 바꾼 상태는 본부가 표에 옮긴 뒤 숫자에 들어가요.</p>`;
-    const cnt = (s) => L.filter((l) => leadSt(l) === s).length;
-    h += sec('광고 업체', L.length) + '<div class="chips" role="group" aria-label="상태로 거르기">' + [['all', '전체', L.length]].concat(LEAD_ST.map((s) => [s, s, cnt(s)])).map(([k, n, c]) => `<button class="chip" data-a="hqleadF" data-v="${k}" aria-pressed="${V.leadF === k}">${n} <b class="num">${c}</b></button>`).join('') + '</div>';
-    const shown = L.filter((l) => V.leadF === 'all' || leadSt(l) === V.leadF);
-    h += shown.length ? '<div class="grp">' + take(shown, 'leads', 8).map((l) => `<button class="row" data-a="hqlead" data-id="${esc(l.id)}"><span class="n num">${esc(l.order)}</span><span class="m"><span class="t">${esc(l.name)}</span><span class="s">${esc(l.area)} · ${esc(l.channel)}</span></span><span class="r">${stPill(leadSt(l))}</span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>' + moreBtn('leads', shown.length, 8)
-      : '<div class="grp"><div class="row"><span class="m"><span class="t">이 상태인 업체 0곳</span><span class="s">업체 줄을 눌러 상태를 바꾸면 여기 모여요.</span></span></div></div>';
-    const M = H.sales.mes;
-    h += sec('MES 첫 메일', `${esc(M.sent)} / ${esc(M.target)}`) + '<div class="grp">' + take(M.rows.slice().reverse(), 'mes', 4).map((r) => `<div class="row"><span class="m"><span class="t">${esc(r.company)}</span><span class="s">${esc(r.at)} · ${esc(r.kind)}</span></span><span class="r"><span class="pill acc">${esc(String(r.result || '').replace(/\(.*\)/, ''))}</span></span></div>`).join('') + '</div>' + moreBtn('mes', M.rows.length, 4);
-    h += sec('제휴 문의') + `<div class="grp"><div class="row"><span class="m"><span class="t clamp2">${esc(H.sales.deliveryK.subject)}</span><span class="s">${esc(H.sales.deliveryK.state)}</span></span></div></div>`;
-    h += sec('문의 접수', H.sales.inquiries.length) + (H.sales.inquiries.length ? '<div class="grp">' + H.sales.inquiries.map((r) => `<div class="row"><span class="m"><span class="t clamp2">${esc(r.text || r.trade || r.who || '문의')}</span><span class="s">${esc([r.at || r.date, r.channel || r.via, r.stage || r.status].filter(Boolean).join(' · '))}</span></span></div>`).join('') + '</div>'
-      : '<div class="grp"><div class="row"><span class="m"><span class="t">접수표 줄 0</span><span class="s">문의가 오면 여기 첫 줄이 생기고, 영업 흐름 숫자가 함께 바뀌어요.</span></span></div></div>');
-    // 9판 「손님」(쇼룸 문의 창 · 서버 값)은 이 아래 한 줄로 들어간다
-    const lv = ctx.liveInfo();
-    if (lv) h += `<div class="grp" style="margin-top:10px"><button class="row" data-a="tab" data-t="clients"><span class="m"><span class="t">쇼룸 문의 창</span><span class="s">${lv.at ? `기다리는 문의 ${lv.wait} · 전체 ${lv.all}` : '서버에서 받아 오는 중'}</span></span>${lv.wait ? `<span class="r"><span class="pill wait">${lv.wait}</span></span>` : ''}<span class="chev">${IC.chev}</span></button></div>`;
+    h += sec('다음에 할 일', T.hqNext.length) + '<div class="grp">' + T.hqNext.map((x) => `<button class="row" data-a="hqtext" data-t="본부가 하는 일" data-src="hq" data-id="${esc(x.id)}"><span class="m"><span class="t clamp2">${esc(say(x.text))}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>';
+    if (T.workOrders.length) h += `<div class="grp" style="margin-top:10px"><div class="row"><span class="m"><span class="t">본부가 맡겨 둔 일 ${T.workOrders.length}건</span><span class="s">끝나면 여기 숫자가 줄어요</span></span><span class="r"><span class="tag i">하는 중</span></span></div></div>`;
+    const bl = arr(T.blocked.items);
+    if (bl.length) h += sec('막힌 것', bl.length) + '<div class="grp">' + bl.map((b) => `<div class="row"><span class="m"><span class="t">${esc(say(b.text || b.title || b))}</span></span><span class="r"><span class="tag a">막힘</span></span></div>`).join('') + '</div>';
+    const runs = T.runs.slice().reverse();
+    if (runs.length) h += sec('자동 게시', runs.length + '번') + '<div class="grp">' + take(runs, 'runs', 3).map((r) => {
+      const stop = /멈춤/.test(r.end);
+      return `<div class="row"><span class="n num">${esc(r.time)}</span><span class="m"><span class="t">${r.slot === 'am' ? '오전' : '저녁'} ${r.mode === 'check' ? '점검' : '보내기'}</span><span class="s clamp2">${esc(say(r.kakao))}</span></span><span class="r">${stop ? '<span class="tag a">멈춤</span>' : '<span class="tag">통과</span>'}</span></div>`;
+    }).join('') + '</div>' + moreBtn('runs', runs.length, 3);
     return wrap(h);
   }
 
-  // ---------- 탭: 홍보 ----------
-  // 9판 「홍보자료」(WO-034)는 같은 탭 안 나눔 단추로
-  const prSeg = (cur) => (ctx.hasPromo() ? `<div class="seg gseg" role="group" aria-label="홍보 나눔"><button data-a="tab" data-t="hpromo" aria-pressed="${cur === 'hpromo'}">게시 · 일정</button><button data-a="tab" data-t="promo" aria-pressed="${cur === 'promo'}">홍보자료</button></div>` : '');
-  const salesSeg = () => '<div class="seg gseg" role="group" aria-label="영업 나눔"><button data-a="tab" data-t="sales" aria-pressed="false">영업</button><button data-a="tab" data-t="clients" aria-pressed="true">쇼룸 문의</button></div>';
+  // ---------- 탭: 마케팅 (열쇠 hpromo · 안에 홍보자료 · 쇼룸 문의) ----------
+  const prSeg = (cur) => `<div class="seg gseg" role="group" aria-label="마케팅 나눔"><button data-a="tab" data-t="hpromo" aria-pressed="${cur === 'hpromo'}">마케팅</button>${ctx.hasPromo() ? `<button data-a="tab" data-t="promo" aria-pressed="${cur === 'promo'}">홍보자료</button>` : ''}<button data-a="tab" data-t="clients" aria-pressed="${cur === 'clients'}">쇼룸 문의</button></div>`;
+  const salesSeg = () => prSeg('clients');
   function vPromo() {
     if (!H) return wrap(prSeg('hpromo') + noBundle());
-    const C = H.promo.calendar; const today = C.filter((c) => c.date === H.today.date && !c.skipped).sort((a, b) => a.time.localeCompare(b.time));
+    const T = H.today; const C = H.promo.calendar; const F = H.sales.funnel;
+    const today = C.filter((c) => c.date === T.date && !c.skipped).sort((a, b) => a.time.localeCompare(b.time));
     const pend = today.filter((c) => !acts[c.id]);
-    let h = prSeg('hpromo') + `<section class="hero"><p class="k"><span>오늘 게시 · 올라간 것 확인</span><b class="num">${today.length - pend.length} / ${today.length}</b></p>${segs(today.length, today.length - pend.length)}`;
+    const W = week(T.date); const PL = H.promo.postLog;
+    const wk = PL.filter((p) => W.includes(p.date)).length;
+    let h = prSeg('hpromo') + '<section class="hero">' + hero('이번 주 올린 글', wk, '개', `문의 <b>${esc(H.sales.inquiries.length)}건</b> · 회신 ${esc(F.replied)}건이에요.`);
+    h += sec('오늘 게시 확인', `${today.length - pend.length} / ${today.length}`);
     if (pend.length) {
       const p = pend[0];
-      h += `<article class="card ${V.anim === 'next' ? 'in' : ''}"><p class="meta"><span class="pill acc">${esc(p.trade || '')}</span><span class="num">${esc(p.time)}</span><span>${p.reviewed ? '검수 끝' : ''}</span></p>
-      <h3 class="clamp2">${esc(p.room)}</h3><p class="ctx clamp3" style="color:var(--ink)">${esc(p.text.split('\n').slice(5).join('\n') || p.text)}</p><button class="more" data-a="hqpost" data-id="${esc(p.id)}">글 전체</button>
-      <div class="acts"><button class="btn w" data-a="hqcopy" data-src="post" data-id="${esc(p.id)}">글 복사</button><button class="btn p w" data-a="hqpostok" data-id="${esc(p.id)}" data-v="올라감">올라감 확인</button></div></article>`;
-    } else h += doneCard(today.length ? '오늘 게시 확인 끝' : '오늘 게시 없음', '저녁 회차 결과는 오늘 탭 「자동 게시 회차」에 이어서 붙어요.');
+      h += `<article class="card ${V.anim === 'next' ? 'in' : ''}"><p class="meta"><span class="num">${esc(p.time)}</span>${p.trade ? `<span class="tag">${esc(p.trade)}</span>` : ''}${p.reviewed ? '<span>검수 끝</span>' : ''}</p>
+      <h3 class="clamp2">${esc(p.room)}</h3><p class="ctx ink clamp3">${esc(p.text.split('\n').slice(5).join('\n') || p.text)}</p><button class="more" data-a="hqpost" data-id="${esc(p.id)}">글 전체 보기</button>
+      <div class="acts"><button class="btn w" data-a="hqcopy" data-src="post" data-id="${esc(p.id)}">글 복사</button><button class="btn p w" data-a="hqpostok" data-id="${esc(p.id)}" data-v="올라감">올라갔어요</button></div></article>`;
+    } else h += doneCard(today.length ? '오늘 글을 다 확인했어요' : '오늘 올릴 글은 없어요', '자동 게시 결과는 진행 탭에서 볼 수 있어요.');
     h += '</section>';
+    // 글에서 계약까지 (시안 깔때기)
+    const fun = [['올린 글', wk], ['연락', F.contacted], ['회신', F.replied], ['상담', F.consult], ['견적', F.quote], ['선금', F.deposit]];
+    const mx = Math.max(1, ...fun.map((f) => +f[1] || 0));
+    h += sec('글에서 계약까지', '이번 주') + '<div class="fun">' + fun.map(([k, v]) => `<div class="f ${+v ? '' : 'z'}"><span>${k}</span><div class="b">${+v ? `<i style="width:${Math.max(8, (+v / mx) * 100)}%"></i>` : ''}</div><b class="num">${esc(v)}</b></div>`).join('') + '</div>';
+    // 홍보 방법별
+    const byId = Object.fromEntries(H.sales.adLeads.map((l) => [l.id, l]));
+    const dots = (dates) => '<div class="dots" aria-hidden="true">' + W.map((d) => `<i class="${dates.includes(d) ? 'on' : ''}"></i>`).join('') + '</div>';
+    const Y = H.promo.youtube; const M = H.sales.mes;
+    h += sec('홍보 방법별', '최근 7일') + `<div class="grp">
+      <div class="row"><span class="m"><span class="t">카톡 광고방</span><span class="s">이번 주 올린 글</span>${dots(PL.map((p) => p.date))}</span><span class="r"><b class="num">${wk}개</b></span></div>
+      <div class="row"><span class="m"><span class="t">업체 1:1</span><span class="s">오늘 보냄 / 보낼 곳</span></span><span class="r"><b class="num">${T.dmToday.filter((x) => sentDm(x, byId)).length} / ${T.dmToday.length}</b></span></div>
+      <div class="row"><span class="m"><span class="t">MES 첫 메일</span><span class="s">오늘 ${esc(T.mail.sentToday)}통</span>${dots(M.rows.map((r) => String(r.at || '').slice(0, 10)))}</span><span class="r"><b class="num">${esc(M.sent)}통</b></span></div>
+      <div class="row"><span class="m"><span class="t">유튜브</span><span class="s">${Y.length ? `첫 영상 ${mdShort(Y[0].date)} · 계획 ${Y.length}편` : '계획 없음'}</span></span><span class="r"><b class="num">${Y.length}편</b></span></div></div>`;
+    // 게시 달력
     const days = [...new Set(C.map((c) => c.date))].sort();
-    if (!V.day || !days.includes(V.day)) V.day = days.includes(H.today.date) ? H.today.date : days[0];
-    h += sec('게시 달력', C.length) + '<div class="chips" role="group" aria-label="날짜">' + days.map((d) => { const n = C.filter((c) => c.date === d && !c.skipped).length; return `<button class="chip" data-a="hqday" data-v="${esc(d)}" aria-pressed="${V.day === d}">${mdShort(d)} <b class="num">${n}</b></button>`; }).join('') + '</div>';
+    if (!V.day || !days.includes(V.day)) V.day = days.includes(T.date) ? T.date : days[0];
+    h += sec('게시 일정', C.filter((c) => !c.skipped).length + '개') + '<div class="chips" role="group" aria-label="날짜">' + days.map((d) => { const n = C.filter((c) => c.date === d && !c.skipped).length; return `<button class="chip" data-a="hqday" data-v="${esc(d)}" aria-pressed="${V.day === d}">${mdShort(d)} <b class="num">${n}</b></button>`; }).join('') + '</div>';
     const list = C.filter((c) => c.date === V.day).sort((a, b) => (!!a.skipped - !!b.skipped) || a.time.localeCompare(b.time));
-    h += '<div class="grp">' + list.map((c) => { const a = acts[c.id]; return `<button class="row ${c.skipped ? 'gone' : ''}" data-a="hqpost" data-id="${esc(c.id)}"><span class="n num">${esc(c.time)}</span><span class="m"><span class="t clamp2">${esc(c.room)}</span><span class="s">${c.skipped ? '뺀 글 · 이유 보기' : esc(c.trade || '')}</span></span><span class="r">${c.skipped ? '<span class="pill">뺀 글</span>' : a ? `<span class="pill acc">${esc(a.value)}</span>` : '<span class="pill">예정</span>'}</span></button>`; }).join('') + '</div>';
-    const Y = H.promo.youtube;
-    h += sec('유튜브 첫 4주', Y.length) + '<div class="grp">' + take(Y, 'yt', 3).map((y) => `<div class="row"><span class="n num">${esc(y.no)}</span><span class="m"><span class="t clamp2">${esc(y.title)}</span><span class="s">${mdShort(y.date)} (${esc(y.dow)}) ${esc(y.time)} · ${esc(y.format)}</span></span><span class="r"><span class="pill ${y.visibility === '공개' ? 'acc' : ''}">${esc(y.visibility)}</span></span></div>`).join('') + '</div>' + moreBtn('yt', Y.length, 3);
-    h += sec('쇼츠', H.promo.shorts.length) + '<div class="grp">' + H.promo.shorts.map((s) => `<div class="row"><span class="m"><span class="t">${esc(s.name)}</span><span class="s">${esc(s.latest)}</span></span><span class="r"><span class="pill">${esc(s.versions)}판</span></span></div>`).join('') + '</div>';
+    h += '<div class="grp">' + list.map((c) => { const a = acts[c.id]; return `<button class="row ${c.skipped ? 'gone' : ''}" data-a="hqpost" data-id="${esc(c.id)}"><span class="n num">${esc(c.time)}</span><span class="m"><span class="t clamp2">${esc(c.room)}</span><span class="s">${c.skipped ? '뺀 글 · 이유 보기' : esc(c.trade || '')}</span></span><span class="r">${c.skipped ? '<span class="tag">뺀 글</span>' : a ? `<span class="tag i">${esc(a.value)}</span>` : '<span class="tag">예정</span>'}</span></button>`; }).join('') + '</div>';
+    // 광고 업체
+    const L = H.sales.adLeads; const cnt = (s) => L.filter((l) => leadSt(l) === s).length;
+    h += sec('광고 업체', L.length + '곳') + '<div class="chips" role="group" aria-label="상태로 거르기">' + [['all', '전체', L.length]].concat(LEAD_ST.map((s) => [s, s, cnt(s)])).map(([k, n, c]) => `<button class="chip" data-a="hqleadF" data-v="${k}" aria-pressed="${V.leadF === k}">${n} <b class="num">${c}</b></button>`).join('') + '</div>';
+    const shown = L.filter((l) => V.leadF === 'all' || leadSt(l) === V.leadF);
+    h += shown.length ? '<div class="grp">' + take(shown, 'leads', 8).map((l) => `<button class="row" data-a="hqlead" data-id="${esc(l.id)}"><span class="m"><span class="t">${esc(l.name)}</span><span class="s">${esc(l.area)} · ${esc(l.channel)}</span></span><span class="r">${stTag(leadSt(l))}</span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>' + moreBtn('leads', shown.length, 8)
+      : '<div class="grp"><div class="row"><span class="m"><span class="t">이 상태인 업체는 없어요</span><span class="s">업체를 눌러 상태를 바꾸면 여기 모여요.</span></span></div></div>';
+    // MES 첫 메일
+    h += sec('MES 첫 메일', esc(M.sent) + '통 보냄') + '<div class="grp">' + take(M.rows.slice().reverse(), 'mes', 4).map((r) => `<div class="row"><span class="m"><span class="t">${esc(r.company)}</span><span class="s">${esc(r.at)} · ${esc(r.kind)}</span></span><span class="r"><span class="tag">${esc(String(r.result || '').replace(/\(.*\)/, ''))}</span></span></div>`).join('') + '</div>' + moreBtn('mes', M.rows.length, 4);
+    // 유튜브 · 쇼츠 · 예시 주소 · 지난 글
+    h += sec('유튜브 첫 4주', Y.length + '편') + '<div class="grp">' + take(Y, 'yt', 3).map((y) => `<div class="row"><span class="n num">${esc(y.no)}</span><span class="m"><span class="t clamp2">${esc(y.title)}</span><span class="s">${mdShort(y.date)} (${esc(y.dow)}) ${esc(y.time)} · ${esc(y.format)}</span></span><span class="r"><span class="tag">${esc(y.visibility)}</span></span></div>`).join('') + '</div>' + moreBtn('yt', Y.length, 3);
+    h += sec('쇼츠', H.promo.shorts.length + '편') + '<div class="grp">' + H.promo.shorts.map((s) => `<div class="row"><span class="m"><span class="t">${esc(s.name)}</span><span class="s">${esc(say(s.latest))}</span></span><span class="r"><span class="tag">${esc(s.versions)}판</span></span></div>`).join('') + '</div>';
     const U = H.promo.draftUrls;
-    h += sec('시안 주소', U.length) + '<div class="grp">' + take(U, 'urls', 4).map((u) => (/^https:\/\//.test(u.url || '') ? `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">` : '<div class="row">') + `<span class="m"><span class="t clamp2">${esc(u.title)}</span><span class="s clamp2">${esc(u.state)}</span></span><span class="chev">${IC.chev}</span>${/^https:\/\//.test(u.url || '') ? '</a>' : '</div>'}`).join('') + '</div>' + moreBtn('urls', U.length, 4);
-    h += sec('지난 게시 기록', H.promo.postLog.length) + '<div class="grp">' + H.promo.postLog.slice().reverse().map((p) => `<div class="row"><span class="m"><span class="t clamp2">${esc(p.room)}</span><span class="s">${esc(p.at)} · ${esc(p.version)}판</span></span></div>`).join('') + '</div>';
+    h += sec('시안 주소', U.length + '개') + '<div class="grp">' + take(U, 'urls', 4).map((u) => (/^https:\/\//.test(u.url || '') ? `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">` : '<div class="row">') + `<span class="m"><span class="t clamp2">${esc(say(u.title))}</span><span class="s clamp2">${esc(say(u.state))}</span></span><span class="chev">${IC.chev}</span>${/^https:\/\//.test(u.url || '') ? '</a>' : '</div>'}`).join('') + '</div>' + moreBtn('urls', U.length, 4);
+    h += sec('지난 게시', PL.length + '개') + '<div class="grp">' + take(PL.slice().reverse(), 'plog', 5).map((p) => `<div class="row"><span class="m"><span class="t clamp2">${esc(p.room)}</span><span class="s">${esc(p.at)} · ${esc(p.version)}판</span></span></div>`).join('') + '</div>' + moreBtn('plog', PL.length, 5);
+    h += sec('문의 접수', H.sales.inquiries.length + '건') + (H.sales.inquiries.length ? '<div class="grp">' + H.sales.inquiries.map((r) => `<div class="row"><span class="m"><span class="t clamp2">${esc(r.text || r.trade || r.who || '문의')}</span><span class="s">${esc([r.at || r.date, r.channel || r.via, r.stage || r.status].filter(Boolean).join(' · '))}</span></span></div>`).join('') + '</div>'
+      : '<div class="grp"><div class="row"><span class="m"><span class="t">아직 문의가 없어요</span><span class="s">문의가 오면 여기 첫 줄이 생기고, 위 숫자도 함께 바뀌어요.</span></span></div></div>');
+    if (H.sales.deliveryK.subject) h += sec('제휴 문의') + `<div class="grp"><div class="row"><span class="m"><span class="t clamp2">${esc(say(H.sales.deliveryK.subject))}</span><span class="s">${esc(say(H.sales.deliveryK.state))}</span></span></div></div>`;
+    const lv = ctx.liveInfo();
+    if (lv) h += '<div style="margin-top:10px">' + goRow('쇼룸 문의 창', lv.at ? `기다리는 문의 ${lv.wait} · 전체 ${lv.all}` : '서버에서 받아 오는 중', 'clients') + '</div>';
     return wrap(h);
   }
 
@@ -601,67 +665,71 @@ window.__bigcHqLayer = (ctx) => {
   function vDecide() {
     if (!H) return wrap(noBundle());
     const Q = qList(); const pend = Q.filter((q) => !acts[q.id]);
-    let h = `<section class="hero"><p class="k"><span>고를 것</span><b class="num">${Q.length - pend.length} / ${Q.length}</b></p>${segs(Q.length, Q.length - pend.length)}`;
-    h += pend.length ? qCard(pend[0], true) : doneCard('고를 것 끝', '본부가 다음 세션에 받아 결정 번호로 적어요.');
+    let h = '<section class="hero">' + hero('골라 주세요', pend.length, '건', pend.length ? '고르시면 본부가 이어서 진행해요. <b>추천</b>은 테두리로 표시했어요.' : '지금은 고를 것이 없어요.');
+    if (pend.length) h += sec('지금 고를 것', `1 / ${pend.length}`) + qCard(pend[0], true);
+    else if (!Q.length) h += doneCard('고를 것이 없어요', '본부 질문이 생기면 여기에 보여 드릴게요.');
     h += '</section>';
     const rest = Q.filter((q) => q !== pend[0]);
-    h += sec('질문 전체', Q.length) + rest.map((q) => qCard(q, false)).join('');
-    const def = Q.filter((q) => q.choicesSource === 'default').length;
-    h += `<p class="note">${def === Q.length ? '지금 질문은 모두 기본값 셋이에요(원천 줄에 선택지가 없어요). 본부가 줄 끝에 [선택: A … / ★B …]를 적으면 A · B · C와 권고로 보여요.' : `질문 ${Q.length}건 중 ${Q.length - def}건은 원천에 적힌 선택지, ${def}건은 기본값 셋이에요.`}</p>`;
+    if (rest.length) h += sec('다른 질문', rest.length + '건') + rest.map((q) => qCard(q, false)).join('');
     const R = H.decide.recent;
-    h += sec('최근 결정', R.length) + '<div class="grp">' + take(R, 'dec', 5).map((r) => `<button class="row" data-a="hqtext" data-t="결정 ${esc(r.no)}" data-src="dec" data-id="${esc(r.id)}"><span class="n num">${esc(String(r.no || '').replace(/[()]/g, ''))}</span><span class="m"><span class="t clamp2">${esc(r.text)}</span><span class="s">${mdShort(r.date)}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>' + moreBtn('dec', R.length, 5);
+    h += sec('최근에 정한 것', R.length + '개') + '<div class="grp">' + take(R, 'dec', 5).map((r) => `<button class="row" data-a="hqtext" data-t="정한 것" data-src="dec" data-id="${esc(r.id)}"><span class="n num">${mdShort(r.date)}</span><span class="m"><span class="t clamp2">${esc(say(r.text))}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>' + moreBtn('dec', R.length, 5);
     const C = H.decide.recommendations;
-    h += sec('Claude 권고 · 미확정', C.length) + '<div class="grp">' + take(C, 'rec', 4).map((r) => `<div class="row"><span class="n num">${esc(r.no)}</span><span class="m"><span class="t">${esc(r.text)}</span><span class="s">${esc(r.basis)}</span></span></div>`).join('') + '</div>' + moreBtn('rec', C.length, 4);
+    if (C.length) h += sec('본부 추천 · 아직 안 정한 것', C.length + '개') + '<div class="grp">' + take(C, 'rec', 4).map((r) => `<div class="row"><span class="m"><span class="t">${esc(say(r.text))}</span></span></div>`).join('') + '</div>' + moreBtn('rec', C.length, 4);
     const I = H.decide.inbox;
-    h += sec('받은함 최근', I.length) + '<div class="grp">' + take(I, 'inb', 4).map((r) => `<div class="row"><span class="n num">${esc(r.no)}</span><span class="m"><span class="t clamp2">${esc(r.text)}</span><span class="s clamp2">${esc(r.status)}</span></span></div>`).join('') + '</div>' + moreBtn('inb', I.length, 4);
+    h += sec('보내신 요청', I.length + '개') + '<div class="grp">' + take(I, 'inb', 4).map((r) => { const s = stWord(say(r.status).split(/\s+—\s+/)[0]); return `<div class="row"><span class="m"><span class="t clamp2">${esc(say(r.text))}</span>${r.at ? `<span class="s">${esc(String(r.at).slice(5))}</span>` : ''}</span><span class="r"><span class="tag ${s === '하는 중' ? 'i' : ''}">${esc(s)}</span></span></div>`; }).join('') + '</div>' + moreBtn('inb', I.length, 4);
     return wrap(h);
   }
 
-  // ---------- 탭: 사업 ----------
+  // ---------- 탭: 구성 (열쇠 biz · 상품 · 현황 · 아이디어) ----------
   function vBiz() {
     const view = () => `${sec('보기 설정')}<div class="card"><p class="meta">밝기</p><div class="seg" data-g="theme">${[['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(([v, l]) => `<button data-a="hqtheme" data-v="${v}" aria-pressed="${ctx.theme() === v}">${l}</button>`).join('')}</div>
     <div class="acts"><button class="btn w" data-a="tab" data-t="set">설정 · 연결 · PIN</button></div></div>`;
     if (!H) return wrap(noBundle() + view());
-    const N = H.business.numbers; const F = H.business.factSheets;
+    const N = H.business.numbers; const F = H.business.factSheets; const P = H.business.products; const I = arr(H.business.ideas);
     const empty = F.filter((f) => f.fourSource === 'missing').length;
     const ask = acts['ask-fact-four'];
-    let h = `<section class="hero"><p class="k"><span>사업 숫자 · 원천 그대로</span><b>${esc(H.today.date)}</b></p>
-    <div class="card"><div class="nums" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-      <div><div class="l" style="font-size:15px;color:var(--sub)">손님</div><div class="big num">${esc(N.customers)}</div></div>
-      <div><div class="l" style="font-size:15px;color:var(--sub)">납품</div><div class="big num">${esc(N.delivered)}</div></div>
-      <div><div class="l" style="font-size:15px;color:var(--sub)">매출</div><div class="big num">${esc(N.revenue)}</div></div></div>
-      <p class="ctx">${H.business.jobs.missing ? '수주 폴더 없음 · ' : ''}${+N.customers || +N.delivered || +N.revenue ? '' : '선금 0건이라 셋 다 0이에요. '}사실표 ${F.length}장 중 ${empty}장은 상태 넷이 비어 있어요.</p>
-      ${ask ? `<div class="got">${IC.check}<div class="m"><b>${esc(ask.value)}</b><span>${esc(ask.at)} · ${sentWord(ask)}</span></div><button class="lnk" data-a="hqunact" data-id="ask-fact-four">취소</button></div>`
-      : empty ? `<div class="acts"><button class="btn p w" data-a="hqask" data-id="ask-fact-four" data-v="사실표 ${empty}장 상태 넷 채우기">본부에 사실표 채우기 부탁</button></div>` : ''}</div></section>`;
-    h += sec('사실표', F.length) + `<div class="legend" aria-label="표시 읽는 법">${['yes', 'partial', 'no', 'missing'].map((k) => `<span class="v-${k}" style="color:${k === 'yes' ? 'var(--acc)' : k === 'partial' ? 'var(--wait)' : 'var(--sub)'}">${G4[k]}<span style="color:var(--sub)">${F4V[k]}</span></span>`).join('')}</div>`;
-    h += F.map((f) => `<article class="card" style="margin-top:10px"><p class="meta"><span class="num">${esc(f.asOf)}</span><span>${esc(f.id)}</span></p><h3 style="font-size:16px">${esc(f.title)}</h3>
-    ${f.oneLine ? `<p class="ctx clamp2">${esc(f.oneLine)}</p>` : ''}
-    ${f.fourSource === 'missing' ? `<div class="f4none">${G4.missing}<span>상태 넷 모두 기록 없음 — 사실표에 ●/○ 줄이 없어요</span></div>`
-    : `<div class="f4">${F4S.map(([k, n]) => { const v = f.four && Object.prototype.hasOwnProperty.call(F4V, f.four[k]) ? f.four[k] : 'missing'; return `<div class="v-${v}">${G4[v]}<b>${F4V[v]}</b><span class="st">${n}</span></div>`; }).join('')}</div>`}</article>`).join('');
-    h += sec('상품표', H.business.products.length) + H.business.products.map((p) => {
-      const cols = p.columns.slice(1); const sel = Math.min(V.prodCol[p.id] ?? 0, Math.max(0, cols.length - 1)); const c = cols[sel]; const lab = p.columns[0];
-      return `<article class="card" style="margin-top:10px;padding-bottom:8px"><h3 style="font-size:16px" class="clamp2">${esc(p.heading)}</h3>
-      ${cols.length > 1 ? `<div class="chips" style="margin:8px -18px 0;padding-top:4px">${cols.map((cn, j) => `<button class="chip" data-a="hqpcol" data-id="${esc(p.id)}" data-v="${j}" aria-pressed="${j === sel}">${esc(String(cn).replace(/\s*\(.*$/, ''))}</button>`).join('')}</div>` : ''}
-      <div class="pt">${p.rows.map((r) => `<div class="row"><span class="t">${esc(r[lab])}</span><span class="s">${esc(r[c] ?? '—')}</span></div>`).join('')}</div></article>`;
-    }).join('');
-    const J = arr(H.business.jobs.jobs);
-    h += sec('수주', J.length) + (J.length ? '<div class="grp">' + J.map((j) => `<div class="row"><span class="m"><span class="t">${esc(j.name || j.id || j.folder || j)}</span>${j.state ? `<span class="s">${esc(j.state)}</span>` : ''}</span></div>`).join('') + '</div>'
-      : '<div class="grp"><div class="row"><span class="m"><span class="t">수주 폴더 없음</span><span class="s">첫 선금이 들어오면 건마다 폴더가 생기고 여기 한 줄씩 보여요.</span></span></div></div>');
+    let h = '<section class="hero">' + hero('파는 상품', P.length, '가지', '가격은 <b>정해진 것만</b> 보여요.');
+    if (ask) h += `<div class="got">${IC.check}<div class="m"><b>사실표 채우기를 부탁했어요</b><span>${esc(ask.at)} · ${sentWord(ask)}</span></div><button class="lnk" data-a="hqunact" data-id="ask-fact-four">취소</button></div>`;
+    else if (empty) h += `<div class="card" style="margin-top:16px"><p class="ctx" style="margin:0">해 온 일 ${F.length}개 중 ${empty}개는 어디까지 했는지 적혀 있지 않아요.</p><div class="acts"><button class="btn p w" data-a="hqask" data-id="ask-fact-four" data-v="사실표 ${empty}장 상태 넷 채우기">본부에 채워 달라고 하기</button></div></div>`;
+    const segN = ['상품', '현황', '아이디어'];
+    h += `<div class="bsegs" role="group" aria-label="구성 나눔">${segN.map((s, i) => `<button data-a="hqbseg" data-v="${i}" aria-pressed="${V.bseg === i}">${s}</button>`).join('')}</div></section>`;
+    if (V.bseg === 0) {
+      h += sec('상품별 가격', P.length + '가지') + P.map((p) => {
+        const cols = p.columns.slice(1); const sel = Math.min(V.prodCol[p.id] ?? 0, Math.max(0, cols.length - 1)); const c = cols[sel]; const lb = p.columns[0];
+        return `<article class="card" style="margin-top:10px;padding-bottom:8px"><h3 style="font-size:16px" class="clamp2">${esc(say(p.heading).replace(/^\d+\.\s*/, ''))}</h3>
+        ${cols.length > 1 ? `<div class="chips" style="margin:8px -18px 0;padding:4px 18px 10px">${cols.map((cn, j) => `<button class="chip" data-a="hqpcol" data-id="${esc(p.id)}" data-v="${j}" aria-pressed="${j === sel}">${esc(say(String(cn).replace(/\s*\(.*$/, '')))}</button>`).join('')}</div>` : ''}
+        <div class="pt">${p.rows.map((r) => `<div class="row"><span class="t">${esc(say(r[lb]))}</span><span class="s">${esc(say(r[c] ?? '—'))}</span></div>`).join('')}</div></article>`;
+      }).join('');
+    } else if (V.bseg === 1) {
+      h += sec('지금까지 한 것') + `<div class="facts"><div><b class="num">${esc(N.customers)}</b><span>손님</span></div><div><b class="num">${esc(N.delivered)}</b><span>납품</span></div><div><b class="num">${esc(N.revenue)}</b><span>매출</span></div></div>
+        <p class="note">${+N.customers || +N.delivered || +N.revenue ? '' : '선금을 받은 곳이 아직 없어서 셋 다 0이에요.'}</p>`;
+      h += sec('해 온 일', F.length + '개') + '<div class="grp">' + F.map((f) => {
+        const miss = f.fourSource === 'missing'; const v = (k) => (f.four ? f.four[k] : 'missing');
+        const top = miss ? -1 : F4K.reduce((m, k, i) => (v(k) === 'yes' ? i : m), -1);
+        return `<div class="row"><span class="m"><span class="t clamp2">${esc(say(f.title))}</span><span class="st4" aria-hidden="true">${F4K.map((k) => `<i class="${v(k) === 'yes' ? 'on' : v(k) === 'partial' ? 'half' : ''}"></i>`).join('')}</span></span><span class="r"><span class="tag">${miss ? '기록 없음' : top < 0 ? '아직' : F4N[top]}</span></span></div>`;
+      }).join('') + '</div><p class="note">막대 4칸은 만들었어요 · 시험했어요 · 현장에서 썼어요 · 고객이 승인했어요 순서예요. 반만 찬 칸은 일부만 했다는 뜻이에요.</p>';
+      const J = arr(H.business.jobs.jobs);
+      h += sec('맡은 일', J.length + '건') + (J.length ? '<div class="grp">' + J.map((j) => `<div class="row"><span class="m"><span class="t">${esc(j.name || j.id || j.folder || j)}</span>${j.state ? `<span class="s">${esc(j.state)}</span>` : ''}</span></div>`).join('') + '</div>'
+        : '<div class="grp"><div class="row"><span class="m"><span class="t">아직 맡은 일이 없어요</span><span class="s">첫 선금이 들어오면 여기 한 줄씩 보여요.</span></span></div></div>');
+    } else {
+      h += sec('해 볼 아이디어', I.length + '개') + (I.length ? '<div class="grp">' + I.map((d) => `<div class="row"><span class="m"><span class="t">${esc(say(d.text))}</span><span class="s">드는 비용: ${esc(d.cost)}${d.owner && !/^없음/.test(d.owner) ? ' · 오너님이 할 일: ' + esc(say(d.owner)) : ''}</span></span><span class="r"><span class="stars" aria-label="가치 ${d.value} / 3">${'★'.repeat(d.value)}${'☆'.repeat(Math.max(0, 3 - d.value))}</span></span></div>`).join('') + '</div>'
+        : '<div class="grp"><div class="row"><span class="m"><span class="t">아직 적어 둔 아이디어가 없어요</span></span></div></div>');
+    }
     return wrap(h + view());
   }
 
   // ---------- 시트 ----------
   const sheet = (html) => { api.openSheet(`<div class="hqs">${html}<button class="btn closeb" data-a="hqclose">닫기</button></div>`); };
-  const logRows = (L) => (L.length ? '<div class="grp" style="background:none">' + L.map((e) => `<div class="row"><span class="n num">${esc(e.at)}</span><span class="m"><span class="t">${esc(KIND[e.kind] || e.kind)} · ${esc(e.value)}</span><span class="s clamp2">${esc(e.title || '')}</span><span class="s">${e.sent === 'bad' ? '서버가 받지 않음' : e.sent ? '보냄' + (typeof e.sent === 'number' ? ` · ${e.sent}번` : '') : '폰에 모아 둠'}</span></span></div>`).join('') + '</div>'
-    : '<div class="row"><span class="m"><span class="t">아직 누른 것이 없어요</span><span class="s">「됨」이나 선택지를 누르면 한 줄씩 쌓여요.</span></span></div>');
+  const logRows = (L) => (L.length ? '<div class="grp" style="background:none">' + L.map((e) => `<div class="row"><span class="n num">${esc(e.at)}</span><span class="m"><span class="t">${esc(KIND[e.kind] || e.kind)} · ${esc(lab(e.value))}</span><span class="s clamp2">${esc(say(e.title || ''))}</span><span class="s">${e.sent === 'bad' ? '서버가 받지 않았어요' : e.sent ? '보냄' + (typeof e.sent === 'number' ? ` · ${e.sent}번` : '') : '휴대폰에 모아 뒀어요'}</span></span></div>`).join('') + '</div>'
+    : '<div class="row"><span class="m"><span class="t">아직 누른 것이 없어요</span><span class="s">「했어요」나 선택지를 누르면 한 줄씩 쌓여요.</span></span></div>');
   function leadSheet(id) {
     const l = H.sales.adLeads.find((x) => x.id === id); if (!l) return;
     const dm = H.today.dmToday.find((x) => x.leadId === id); const draft = (dm && dm.draft) || l.draft || '';
     const st = leadSt(l);
-    sheet(`<h4>${esc(l.name)}</h4><p class="sub">${esc(l.area)} · ${esc(l.channel)} · ${esc(l.code)}${l.statusSource === 'missing' && !acts[id] ? ' · 표에 상태 칸이 없어 「연락 전」으로 보여요' : ''}</p>
-    <dl class="kv"><dt>빈 곳</dt><dd>${esc(l.weak)}</dd></dl>
+    sheet(`<h4>${esc(l.name)}</h4><p class="sub">${esc(l.area)} · ${esc(l.channel)}</p>
+    ${l.weak ? `<dl class="kv"><dt>아쉬운 점</dt><dd>${esc(say(l.weak))}</dd></dl>` : ''}
     <p class="sub" style="margin-bottom:6px">상태</p><div class="stseg">${LEAD_ST.map((s) => `<button data-a="hqstatus" data-id="${esc(id)}" data-v="${s}" aria-pressed="${s === st}">${s}</button>`).join('')}</div>
-    <p class="sub" style="margin-bottom:6px">첫 연락 문안</p><div class="txt">${esc(draft)}</div>
+    <p class="sub" style="margin-bottom:6px">처음 보낼 글</p><div class="txt">${esc(draft)}</div>
     <div class="acts"><button class="btn w" data-a="hqcopy" data-src="lead" data-id="${esc(id)}">문안 복사</button>${/^https:\/\//.test(l.sample || '') ? `<a class="btn w" href="${esc(l.sample)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">예시 화면 열기</a>` : ''}</div>`);
   }
   function postSheet(id) {
@@ -674,7 +742,7 @@ window.__bigcHqLayer = (ctx) => {
   }
   function memoSheet(id) {
     const q = findQ(id);
-    sheet(`<h4>메모로 남기기</h4><p class="sub clamp2">${esc(q ? q.text : '')}</p><textarea id="hqMemo" maxlength="500" placeholder="본부에 남길 말 (예: 내일 오전에 확인)"></textarea>
+    sheet(`<h4>메모로 남기기</h4><p class="sub clamp2">${esc(q ? say(q.text) : '')}</p><textarea id="hqMemo" maxlength="500" placeholder="본부에 남길 말 (예: 내일 오전에 볼게요)"></textarea>
     <div class="acts"><button class="btn p w" data-a="hqmemoSave" data-id="${esc(id)}">메모 남기기</button></div>`);
     setTimeout(() => { const m = document.querySelector('#hqMemo'); if (m) m.focus(); }, 300);
   }
@@ -689,7 +757,7 @@ window.__bigcHqLayer = (ctx) => {
   const need = (f) => (b, e) => { if (H) f(b, e); };
   const actions = {
     hqclose: () => api.closeSheet(),
-    hqlog: () => sheet(`<h4>본부로 갈 기록 ${log().length}건</h4><p class="sub">${ctx.conn() ? `누른 것은 서버에 한 줄씩 올라가고, 본부가 다음 세션에 받아요.${queue.length ? ` 아직 폰에 ${queue.length}건이 있어요.` : ''}` : '본부 서버에 연결하면 보내요. 그때까지 폰에 모아 둬요.'}</p>${logRows(log())}`),
+    hqlog: () => sheet(`<h4>본부로 갈 기록 ${log().length}건</h4><p class="sub">${ctx.conn() ? `누른 것은 본부 서버로 하나씩 가요.${queue.length ? ` 아직 휴대폰에 ${queue.length}건이 있어요.` : ''}` : '본부 서버에 연결하면 보내요. 그때까지 휴대폰에 모아 둬요.'}</p>${logRows(log())}`),
     hqchoose: need((b) => {
       const id = b.dataset.id, v = b.dataset.v;
       if (b.dataset.memo) return memoSheet(id);
@@ -704,10 +772,10 @@ window.__bigcHqLayer = (ctx) => {
       act(id, 'answer', '메모 · ' + t, q ? q.text : '', null, { kind: 'note', value: t.slice(0, 500) });
     }),
     hqunact: need((b) => unact(b.dataset.id)),
-    hqqfull: need((b) => { const q = findQ(b.dataset.id); if (q) sheet(`<h4>${esc(q.text)}</h4><p class="sub">${esc([q.from, q.at, q.status].filter(Boolean).join(' · '))}</p>${q.where ? `<div class="txt">${esc(q.where)}</div>` : ''}<p class="sub">선택지: ${norm(q).map((c) => esc((c.key ? c.key + ' · ' : '') + c.label + (c.rec ? ' (권고)' : ''))).join(' / ')}${q.choicesSource === 'default' ? ' — 원천에 선택지가 없어 기본값' : ''}</p>`); }),
-    hqstatus: need((b) => { const id = b.dataset.id, v = b.dataset.v; const l = H.sales.adLeads.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'status', v, l ? l.name : '', `${l ? l.name : ''} → 「${v}」`, { kind: 'status', value: v }); }),
-    hqpostok: need((b) => { const id = b.dataset.id, v = b.dataset.v; const c = H.promo.calendar.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'post', v, c ? `${c.time} ${c.room}` : '', `${c ? c.time : ''} 게시 → 「${v}」`, { kind: 'status', value: v }); }),
-    hqask: need((b) => act(b.dataset.id, 'ask', b.dataset.v, '사업 탭', '부탁을 남겼어요 — 본부가 다음 세션에 받아요', { kind: 'note', value: b.dataset.v })),
+    hqqfull: need((b) => { const q = findQ(b.dataset.id); if (q) sheet(`<h4>${esc(say(q.text))}</h4><p class="sub">${esc([fromWord(q), q.at].filter(Boolean).join(' · '))}</p>${q.where ? `<div class="txt">${esc(say(q.where))}</div>` : ''}<p class="sub">고를 수 있는 것: ${norm(q).map((c) => esc((c.key ? c.key + ' · ' : '') + lab(c.label) + (c.rec ? ' (추천)' : ''))).join(', ')}</p>`); }),
+    hqstatus: need((b) => { const id = b.dataset.id, v = b.dataset.v; const l = H.sales.adLeads.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'status', v, l ? l.name : '', `${l ? l.name : ''}: 「${v}」로 바꿨어요`, { kind: 'status', value: v }); }),
+    hqpostok: need((b) => { const id = b.dataset.id, v = b.dataset.v; const c = H.promo.calendar.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'post', v, c ? `${c.time} ${c.room}` : '', `${c ? c.time + ' 글: ' : ''}「${v}」로 적었어요`, { kind: 'status', value: v }); }),
+    hqask: need((b) => act(b.dataset.id, 'ask', b.dataset.v, '사업 탭', '부탁을 본부에 보낼게요', { kind: 'note', value: b.dataset.v })),
     hqcopy: need((b) => {
       const id = b.dataset.id; let t = '';
       if (b.dataset.src === 'dm' || b.dataset.src === 'lead') { const dm = H.today.dmToday.find((x) => x.leadId === id); const l = H.sales.adLeads.find((x) => x.id === id); t = (dm && dm.draft) || (l && l.draft) || ''; }
@@ -720,13 +788,15 @@ window.__bigcHqLayer = (ctx) => {
     hqday: (b) => { V.day = b.dataset.v; api.render(); },
     hqpcol: (b) => { V.prodCol[b.dataset.id] = +b.dataset.v; api.render(); },
     hqmore: (b) => { V.more[b.dataset.k] = !V.more[b.dataset.k]; api.render(); },
+    hqbseg: (b) => { V.bseg = +b.dataset.v || 0; api.render(); },
     hqtheme: (b) => { ctx.setTheme(b.dataset.v); api.render(); },
     hqtext: need((b) => {
       const id = b.dataset.id; let t = '';
       if (b.dataset.src === 'hq') t = (H.today.hqNext.find((x) => x.id === id) || {}).text;
       if (b.dataset.src === 'heads') t = H.today.heads;
-      if (b.dataset.src === 'dec') { const r = H.decide.recent.find((x) => x.id === id) || {}; t = r.text + (r.from ? '\n\n— ' + r.from : ''); }
-      sheet(`<h4>${esc(b.dataset.t)}</h4><div class="txt">${esc(t)}</div>`);
+      let sub = '';
+      if (b.dataset.src === 'dec') { const r = H.decide.recent.find((x) => x.id === id) || {}; t = r.text; sub = r.date ? md(r.date) : ''; }
+      sheet(`<h4>${esc(b.dataset.t)}</h4>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="txt">${esc(say(t))}</div>`);
     }),
   };
 
@@ -735,7 +805,7 @@ window.__bigcHqLayer = (ctx) => {
   let lastPr = 'hpromo';
   function tabs() {
     const st = S(); const g = groupOf(st.tab);
-    if (st.tab === 'promo' || st.tab === 'hpromo') lastPr = st.tab;
+    if (st.tab === 'promo' || st.tab === 'hpromo' || st.tab === 'clients') lastPr = st.tab;
     const pendQ = ownerQueue().filter((q) => !acts[q.id]).length;
     const pendD = qList().filter((q) => !acts[q.id]).length;
     const badge = { today: pendQ, decide: pendD };
@@ -745,14 +815,14 @@ window.__bigcHqLayer = (ctx) => {
     const b = document.querySelector('#band'); if (!b) return;
     const c = ctx.conn(), q = queue.length;
     let html = '';
-    if (!c && H) html = `<b>연결 없음</b><span>마지막으로 받은 ${esc(bundleWord())}이 보여요.${q ? ` 누른 것 ${q}건은 폰에 모아 뒀어요.` : ''} 설정에서 연결해 주세요.</span>`;
-    else if (c && (net === 'down' || net === 'denied') && H) html = `<b>${net === 'denied' ? '거절' : '끊김'}</b><span>${meta && meta.got ? hhmm(meta.got) + '에 받은 ' : '마지막으로 받은 '}${esc(bundleWord())}이 보여요.${q ? ` 누른 것 ${q}건은 폰에 모아 뒀어요. 연결되면 보내요.` : ''}</span>`;
+    if (!c && H) html = `<b>연결 없음</b><span>마지막으로 받은 ${esc(bundleWord())}이 보여요.${q ? ` 누른 것 ${q}건은 휴대폰에 모아 뒀어요.` : ''} 설정에서 연결해 주세요.</span>`;
+    else if (c && (net === 'down' || net === 'denied') && H) html = `<b>${net === 'denied' ? '거절' : '끊김'}</b><span>${meta && meta.got ? hhmm(meta.got) + '에 받은 ' : '마지막으로 받은 '}${esc(bundleWord())}이 보여요.${q ? ` 누른 것 ${q}건은 휴대폰에 모아 뒀어요. 연결되면 보내요.` : ''}</span>`;
     b.hidden = !html; if (html) b.innerHTML = html;
   }
   function msg() {
     if (net === 'ok') return `맞췄어요 · ${bundleWord()}`;
-    if (net === 'none') return '서버에 아직 묶음이 없어요. 본부가 올리면 보여요.';
-    if (net === 'denied') return '서버가 이 폰의 토큰을 받지 않아요. 설정에서 다시 연결해 주세요.';
+    if (net === 'none') return '서버에 아직 자료가 없어요. 본부가 올리면 보여요.';
+    if (net === 'denied') return '서버가 이 휴대폰의 토큰을 받지 않아요. 설정에서 다시 연결해 주세요.';
     return H ? `서버에 닿지 않아요. ${bundleWord()}이 그대로 보여요.` : '서버에 닿지 않아요.';
   }
 
@@ -760,8 +830,7 @@ window.__bigcHqLayer = (ctx) => {
     views: { today: vToday, sales: vSales, hpromo: vPromo, decide: vDecide, biz: vBiz },
     prSeg, salesSeg, actions, tabs, band, msg, pull, flush, wipe, kick,
     order: () => ORDER,
-    // 색감(받은함 #140): 탭마다 은은한 색 하나 — #app[data-hqtab] (설정 화면은 없음 = 기본색)
-    hue: () => { const g = groupOf(S().tab); return g === 'hpromo' ? 'promo' : ['today', 'sales', 'decide', 'biz'].includes(g) ? g : ''; },
+    hue: () => '', // 2판: 탭마다 바뀌던 바탕색은 없앴다 (WO-073 #5)
     pending: () => queue.length,
     net: () => net,
     has: () => !!H,
