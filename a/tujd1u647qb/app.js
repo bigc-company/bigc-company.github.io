@@ -1,4 +1,4 @@
-// bigC company 사장님 앱 · 설치형 10판 · 33273478d9 · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
+// bigC company 사장님 앱 · 설치형 10판 · b4959c57d3 · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
 // bigC company 사장님 앱 · 「홍보자료」 탭 (WO-034). 본부판에서만 보인다. _설치층.js 가 init 때 이 층을 부른다.
 // 자료는 앱 폴더 안 홍보자료\ 의 사본: 자료목록.json(WO-032 형식) · 미리보기.json(_홍보자료.mjs 가 만듦) · 방목록.json(05_카톡방_목록 사본).
 // 쓴 기록(썼어요)은 이 폰에만(localStorage, 키 앞에 배포 경로). 방목록.json 의 「기록」은 본부 기록 사본으로 함께 읽는다(지우지 못함).
@@ -251,6 +251,15 @@ window.__bigcHqLayer = (ctx) => {
   const S = () => ctx.S();
   const HOLD = 4500; // 되돌리기 알림(4초)보다 길게 — 그 안에 되돌리면 서버에 아무것도 안 간다
   const readJ = (k) => { try { return JSON.parse(store.get(k)); } catch (e) { return null; } };
+  // WO-074: 오너 화면에는 결정 번호 · 지시서 번호 · 파일 경로 · 받은함 번호를 내지 않는다 (WO-073 #4)
+  const plain = (s) => String(s ?? '')
+    .replace(/`[^`]*`/g, '')
+    .replace(/(?:운영|홍보|영업|벤치마크|사실표|기획|수주)[\\/][^\s,·)」]*/g, '')
+    .replace(/\(?\s*WO-\d+[^\s,·)]*\s*\)?/g, '')
+    .replace(/\(\d{2,3}\)(?:\s*[~·,]\s*\(\d{2,3}\))*/g, '')
+    .replace(/받은함\s*#\d+/g, '').replace(/HANDOFF\s*(「[^」]*」)?/g, '').replace(/fact-\d+/g, '')
+    .replace(/\(\s*,\s*/g, '(').replace(/\(\s*(열림|진행|끝)\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ').replace(/\s+([,.)])/g, '$1').replace(/\(\s*\)/g, '').replace(/^\s*[—–-]\s*/, '').trim();
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
   // 날짜 모양(YYYY-MM-DD)이 아니면 서버 값을 그대로 쓰지 않고 esc 로 감싼 원문을 돌려준다(보안 검토 지적 — 결과는 HTML 에 바로 들어간다)
@@ -425,7 +434,7 @@ window.__bigcHqLayer = (ctx) => {
   const findQ = (id) => qList().concat(ownerQueue()).find((q) => q.id === id);
   function qCard(q, hero) {
     const a = acts[q.id]; const ch = norm(q); const abc = ch.some((c) => c.key);
-    const meta1 = [q.from, q.at].filter(Boolean).map(esc).join(' · ');
+    const meta1 = [q.label || (/HANDOFF/.test(q.from || '') ? '본부 질문' : /받은함/.test(q.from || '') ? '남기신 말' : q.from), q.at].filter(Boolean).map(esc).join(' · ');
     let body;
     if (a) {
       body = `<div class="got">${IC.check}<div class="m"><b>${esc(a.value)}</b><span>${esc(a.at)} · ${sentWord(a)}</span></div><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`;
@@ -437,7 +446,7 @@ window.__bigcHqLayer = (ctx) => {
     }
     return `<article class="card ${hero && V.anim === 'next' ? 'in' : ''}" ${hero ? '' : 'style="margin-top:10px"'}>
     <p class="meta">${q.status ? `<span class="pill wait">${esc(q.status)}</span>` : ''}<span>${meta1}</span></p>
-    <h3 class="${hero ? 'clamp4' : 'clamp3'}">${esc(q.text)}</h3>
+    <h3 class="${hero ? 'clamp4' : 'clamp3'}">${esc(plain(q.text))}</h3>
     ${q.where ? `<p class="ctx clamp2">${esc(q.where)}</p>` : ''}
     ${q.text.length > 60 || q.where ? `<button class="more" data-a="hqqfull" data-id="${esc(q.id)}">전체 보기</button>` : ''}
     ${body}</article>`;
@@ -509,19 +518,19 @@ window.__bigcHqLayer = (ctx) => {
     const live = todayPosts.filter((c) => !c.skipped);
     h += sec('오늘 숫자') + `<div class="nums">
     <div class="nb"><div class="l">오늘 게시</div><div class="v num">${live.length}<small>글</small></div><div class="l">뺀 글 ${todayPosts.length - live.length}</div></div>
-    <div class="nb"><div class="l">MES 메일</div><div class="v num">${esc(T.mail.sentTotal)}<small>/ ${esc(T.mail.target)}</small></div><div class="l">오늘 ${esc(T.mail.sentToday)}</div></div>
-    <div class="nb"><div class="l">업체 1:1</div><div class="v num">${T.dmToday.length}<small>곳</small></div><div class="l">본부가 보냄</div></div></div>`;
-    h += sec('본부가 하는 일', T.hqNext.length) + '<div class="grp">' + T.hqNext.map((x) => `<button class="row" data-a="hqtext" data-t="본부 다음 일 ${esc(x.n)}" data-src="hq" data-id="${esc(x.id)}"><span class="n num">${esc(x.n)}</span><span class="m"><span class="t clamp1">${esc(x.text)}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>';
+    <div class="nb"><div class="l">MES 메일</div><div class="v num">${esc(T.mail.sentTotal)}<small>통</small></div><div class="l">오늘 ${esc(T.mail.sentToday)}통 보냄</div></div>
+    <div class="nb"><div class="l">업체 1:1</div><div class="v num">${T.dmToday.filter((x) => x.sent).length}<small>/ ${T.dmToday.length}곳</small></div><div class="l">보냄 / 보낼 곳</div></div></div>`;
+    h += sec('본부가 하는 일', T.hqNext.length) + '<div class="grp">' + T.hqNext.map((x) => `<button class="row" data-a="hqtext" data-t="본부 다음 일 ${esc(x.n)}" data-src="hq" data-id="${esc(x.id)}"><span class="n num">${esc(x.n)}</span><span class="m"><span class="t clamp1">${esc(plain(x.text))}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>';
     const runs = T.runs.slice().reverse();
     h += sec('자동 게시 회차', runs.length) + '<div class="grp">' + take(runs, 'runs', 3).map((r) => {
       const stop = /멈춤/.test(r.end);
       return `<div class="row"><span class="n num">${esc(r.time)}</span><span class="m"><span class="t">${r.slot === 'am' ? '오전' : '저녁'} · ${r.mode === 'check' ? '점검' : '보내기'}</span><span class="s clamp2">${esc(r.kakao)}</span></span><span class="r">${stop ? '<span class="pill stop">멈춤</span>' : '<span class="pill acc">통과</span>'}</span></div>`;
     }).join('') + '</div>' + moreBtn('runs', runs.length, 3);
     const bl = arr(T.blocked.items);
-    h += sec('막힌 것') + (bl.length ? '<div class="grp">' + bl.map((b) => `<div class="row"><span class="m"><span class="t">${esc(b.text || b.title || b)}</span>${b.source ? `<span class="s">${esc(b.source)}</span>` : ''}</span></div>`).join('') + '</div>'
+    if (bl.length) h += sec('막힌 것') + (bl.length ? '<div class="grp">' + bl.map((b) => `<div class="row"><span class="m"><span class="t">${esc(b.text || b.title || b)}</span>${b.source ? `<span class="s">${esc(b.source)}</span>` : ''}</span></div>`).join('') + '</div>'
       : '<div class="grp"><div class="row"><span class="m"><span class="t">한곳에 적는 원천이 아직 없어요</span><span class="s">지시서 보고에 적힌 막힘은 아래 지시서 목록으로만 보여요.</span></span><span class="r"><span class="pill">원천 없음</span></span></div></div>');
-    h += sec('지시서', T.workOrders.length) + '<div class="grp">' + T.workOrders.map((w) => `<div class="row"><span class="m"><span class="t">${esc(w.id)}</span><span class="s clamp2">${esc(String(w.title || '').replace(/^WO-\d+ — /, ''))}</span></span><span class="r"><span class="pill ${w.state === '진행' ? 'acc' : ''}">${esc(w.state)}</span></span></div>`).join('') + '</div>';
-    h += sec('먼저 알려드림') + `<div class="card"><p class="clamp4" style="margin:0">${esc(T.heads)}</p><button class="more" data-a="hqtext" data-t="먼저 알려드림" data-src="heads">전체 보기</button></div>`;
+    h += T.workOrders.length ? '<div class="grp"><div class="row"><span class="m"><span class="t">본부가 맡겨 둔 일 ' + T.workOrders.length + '건</span><span class="s">끝나면 여기 숫자가 줄어요</span></span></div></div>' : '';
+    h += sec('먼저 알려드림') + `<div class="card"><p class="clamp4" style="margin:0">${esc(plain(T.heads))}</p><button class="more" data-a="hqtext" data-t="먼저 알려드림" data-src="heads">전체 보기</button></div>`;
     return wrap(h);
   }
 
