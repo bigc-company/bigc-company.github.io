@@ -1,4 +1,5 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style><style>/* WO-045 실제 운영 화면 */
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* (WO-084) before the page paints: a phone that chose 「PC 화면」 lays the page out 1280 wide (devview.js does the rest) */
+(function(){try{if(window.name!=='bigc-phone'&&localStorage.getItem('bigc-view')==='pc'&&screen.width<1000){var m=document.querySelector('meta[name=viewport]'),w=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.setAttribute('content','width=1280,initial-scale='+(w/1280).toFixed(4)+',viewport-fit=cover');document.documentElement.classList.add('dv-pc')}}catch(e){}})();</script><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style><style>/* WO-045 실제 운영 화면 */
 #real .rl{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:32px;align-items:start}
 #real .rv{position:sticky;top:96px;margin:0}
 #real video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:12px;background:#0b1424}
@@ -16,7 +17,201 @@
   #real .rc li{flex:0 0 78%;scroll-snap-align:center}
   #real .hint{display:block}
 }
-</style><meta property="og:type" content="website"><meta property="og:site_name" content="bigC company"><meta property="og:url" content="https://bigclab.com/mes/"><link rel="canonical" href="https://bigclab.com/mes/"><meta property="og:title" content="작업지시, 아직도 종이와 메신저로 내리고 계십니까?"><meta property="og:description" content="오더 등록부터 출고까지 한 화면으로. 쓰시던 ERP는 그대로 두고, 공장 밖에서도 휴대폰 앱으로 생산라인을 실시간으로 봅니다. 3분 데모는 로그인 없이 바로."><meta name="description" content="오더 등록부터 출고까지 한 화면으로. 쓰시던 ERP는 그대로 두고, 공장 밖에서도 휴대폰 앱으로 생산라인을 실시간으로 봅니다. 3분 데모는 로그인 없이 바로."><meta property="og:image" content="https://bigclab.com/mes/og.jpg?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" sizes="32x32" href="../_s/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../_s/favicon-16.png"><link rel="apple-touch-icon" href="../_s/apple-touch-icon-180.png"></head><body><title>bigC company 공장 생산관리</title>
+</style><meta property="og:type" content="website"><meta property="og:site_name" content="bigC company"><meta property="og:url" content="https://bigclab.com/mes/"><link rel="canonical" href="https://bigclab.com/mes/"><meta property="og:title" content="작업지시, 아직도 종이와 메신저로 내리고 계십니까?"><meta property="og:description" content="오더 등록부터 출고까지 한 화면으로. 쓰시던 ERP는 그대로 두고, 공장 밖에서도 휴대폰 앱으로 생산라인을 실시간으로 봅니다. 3분 데모는 로그인 없이 바로."><meta name="description" content="오더 등록부터 출고까지 한 화면으로. 쓰시던 ERP는 그대로 두고, 공장 밖에서도 휴대폰 앱으로 생산라인을 실시간으로 봅니다. 3분 데모는 로그인 없이 바로."><meta property="og:image" content="https://bigclab.com/mes/og.jpg?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>/* ===== (WO-084) showroom 「PC 화면 · 휴대폰 화면」 + trade screens (PC · 휴대폰 · 나란히 · 벽 TV) — from draft 「쇼룸 PC판」 2판.
+   One file for the first page, the landings and the MES page. Class prefix dv- so the pages' own css never meets it;
+   the screens themselves live in a shadow root (devview.js) and only read the --a-* / --bad / --warn tokens set here. ===== */
+:root{
+  --dv-bg:#ffffff;--dv-tint:#f3f5f5;--dv-ink:#0f1416;--dv-mu:#56616a;--dv-ln:#e1e6e8;--dv-acc:#0b7a6e;--dv-acc-soft:#e5f1ef;
+  --dv-stage:#e8eded;--dv-stage2:#dfe6e6;--dv-frame:#11171a;--dv-shadow:0 40px 80px -40px rgba(15,20,22,.45),0 12px 24px -16px rgba(15,20,22,.25);
+  --dv-cad:#0b7a6e;--dv-cad-ln:rgba(11,122,110,.10);--dv-cad-ln2:rgba(11,122,110,.2);
+  --dv-f:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--dv-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --dv-bg:#0e1214;--dv-tint:#161b1e;--dv-ink:#e9eef0;--dv-mu:#9aa6ab;--dv-ln:#262d31;--dv-acc:#4fc1ae;--dv-acc-soft:#123029;
+  --dv-stage:#151b1e;--dv-stage2:#1b2226;--dv-frame:#05080a;--dv-shadow:0 40px 80px -40px rgba(0,0,0,.9);--dv-cad:#4fc1ae;--dv-cad-ln:rgba(79,193,174,.09);--dv-cad-ln2:rgba(79,193,174,.18)}}
+:root[data-theme="dark"]{
+  --dv-bg:#0e1214;--dv-tint:#161b1e;--dv-ink:#e9eef0;--dv-mu:#9aa6ab;--dv-ln:#262d31;--dv-acc:#4fc1ae;--dv-acc-soft:#123029;
+  --dv-stage:#151b1e;--dv-stage2:#1b2226;--dv-frame:#05080a;--dv-shadow:0 40px 80px -40px rgba(0,0,0,.9);--dv-cad:#4fc1ae;--dv-cad-ln:rgba(79,193,174,.09);--dv-cad-ln2:rgba(79,193,174,.18)}
+/* tokens the screens read (customer screen standard (261): grey ground, white cards, one accent) — set on the screen roots so a page's own --bad never leaks in */
+.dv-tok{--a-bg:#f2f4f6;--a-card:#ffffff;--a-ink:#191f28;--a-mu:#6b7684;--a-ln:#e5e8eb;--a-side:#ffffff;--a-acc:#0b7a6e;--a-acc-soft:#e5f1ef;
+  --bad:#c62828;--bad-soft:#fdecec;--warn:#c2410c;--warn-soft:#fdeee6;--app-f:Pretendard,"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:var(--dv-mono)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dv-tok{
+  --a-bg:#15191d;--a-card:#1e2328;--a-ink:#e9edf0;--a-mu:#98a2ad;--a-ln:#2c333a;--a-side:#1a1f23;--a-acc:#4fc1ae;--a-acc-soft:#16332d;--bad:#f08080;--bad-soft:#3a1d1d;--warn:#f59e6b;--warn-soft:#3a2317}}
+:root[data-theme="dark"] .dv-tok{--a-bg:#15191d;--a-card:#1e2328;--a-ink:#e9edf0;--a-mu:#98a2ad;--a-ln:#2c333a;--a-side:#1a1f23;--a-acc:#4fc1ae;--a-acc-soft:#16332d;--bad:#f08080;--bad-soft:#3a1d1d;--warn:#f59e6b;--warn-soft:#3a2317}
+
+/* ---------- header switch 「PC 화면 · 휴대폰 화면」 ---------- */
+.dv-vw{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:var(--dv-tint);border:1px solid var(--dv-ln);flex:none;font-family:var(--dv-f)}
+.dv-vw button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:9px;font-size:14px;font-weight:500;line-height:1;color:var(--dv-mu);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.dv-vw button svg{width:18px;height:18px;flex:none}
+.dv-vw button:hover{color:var(--dv-ink)}
+.dv-vw button[aria-pressed="true"]{background:var(--dv-bg);color:var(--dv-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--dv-ln)}
+.dv-vw button:focus-visible{outline:2px solid var(--dv-acc);outline-offset:2px}
+html.dv-inframe .dv-vw{display:none}
+@media (max-width:1080px){
+  .dv-vw .dv-lt{display:none}
+  /* landing / MES header on tablets: logo + trade name + switch + 문의 — the page links come back on wider screens */
+  .b-nav:has(.dv-vw){gap:16px!important}
+  .b-nav:has(.dv-vw) a.n{display:none}
+}
+@media (max-width:400px){
+  .dv-vw button{padding:0 9px;gap:5px}
+  header .logo .lk,.b-hd .b-lk{height:38px}
+  header .wrap,.b-hd .b-wrap{gap:12px}
+}
+@media (max-width:760px){
+  .dv-vw button{padding:0 11px}
+  .dv-vw .dv-lt{display:none}
+  /* the landing / MES header hides its menu on phones; keep the switch */
+  .b-nav{display:flex!important;gap:0!important}
+  .b-nav>:not(.dv-vw){display:none!important}
+  /* the trade name is the hero's first line right below — give the switch the room */
+  .b-hd:has(.dv-vw) .b-crumb{display:none}
+}
+
+/* forced PC view on a phone: the return pill sits on the visual viewport (devview.js places it) */
+.dv-back{position:fixed;left:0;top:0;z-index:2147483000;transform-origin:0 0;display:none;font-family:var(--dv-f)}
+html.dv-pc .dv-back{display:block}
+.dv-back button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;height:50px;padding:0 22px 0 18px;border-radius:999px;background:var(--dv-ink);color:var(--dv-bg);font-size:15px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 14px 30px -12px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--dv-bg) 18%,transparent)}
+.dv-back button svg{width:18px;height:18px;flex:none}
+.dv-back button:focus-visible{outline:3px solid var(--dv-acc);outline-offset:3px}
+.dv-backsp{display:none}
+html.dv-pc .dv-backsp{display:block}
+
+/* PC screen choosing 「휴대폰 화면」: the same page in a phone-width frame */
+.dv-ov{position:fixed;inset:0;z-index:2147482000;background:var(--dv-stage);display:flex;flex-direction:column;font-family:var(--dv-f);color:var(--dv-ink)}
+.dv-ovb{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(24px,env(safe-area-inset-right,0px)) 12px max(24px,env(safe-area-inset-left,0px));background:var(--dv-bg);border-bottom:1px solid var(--dv-ln)}
+.dv-ovb b{display:block;font-size:16px}
+.dv-ovb span{display:block;font-size:14px;color:var(--dv-mu)}
+.dv-ovx{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--dv-ink);font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dv-ovx svg{width:18px;height:18px}
+.dv-ovx:focus-visible{outline:3px solid var(--dv-acc);outline-offset:3px}
+.dv-ovs{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:20px}
+.dv-ovp{height:100%;max-height:844px;aspect-ratio:auto;width:414px;border-radius:44px;background:var(--dv-frame);padding:12px;box-shadow:var(--dv-shadow)}
+.dv-ovp iframe{display:block;width:390px;height:100%;border:0;border-radius:33px;background:var(--dv-bg)}
+
+/* ---------- trade screens: board ---------- */
+.dv-sec{padding-block:96px 8px}
+.dv-gal{font-family:var(--dv-f);color:var(--dv-ink)}
+.dv-board{background:var(--dv-stage);border-radius:22px;padding:22px 26px 24px;min-width:0;position:relative}
+.dv-bh{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.dv-tt{font-size:16px;font-weight:600;line-height:1.4}
+.dv-tt span{color:var(--dv-mu);font-weight:500;margin-left:8px}
+.dv-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--dv-bg) 60%,var(--dv-stage));border:1px solid var(--dv-ln)}
+.dv-seg button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:500;color:var(--dv-mu);cursor:pointer;white-space:nowrap}
+.dv-seg button svg{width:17px;height:17px;flex:none}
+.dv-seg button:hover{color:var(--dv-ink)}
+.dv-seg button[aria-pressed="true"]{background:var(--dv-bg);color:var(--dv-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--dv-ln)}
+.dv-seg button:focus-visible{outline:2px solid var(--dv-acc);outline-offset:2px}
+.dv-show{margin-top:20px;min-height:200px;position:relative}
+.dv-show .dv-pcw{width:100%}
+.dv-show .dv-tvw{display:none}
+.dv-show.v-pc .dv-phw,.dv-show.v-ph .dv-pcw{display:none}
+.dv-show.v-ph{display:flex;justify-content:center}
+.dv-show.v-ph .dv-phw{width:340px;max-width:100%}
+.dv-show.v-both{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:end}
+.dv-show.v-tv .dv-pcw,.dv-show.v-tv .dv-phw{display:none}
+.dv-show.v-tv .dv-tvw{display:block}
+.dv-zoom{all:unset;box-sizing:border-box;display:none;width:100%;margin-top:16px;min-height:48px;padding:10px 18px;border-radius:10px;background:var(--dv-ink);color:var(--dv-bg);font-size:15px;font-weight:600;text-align:center;cursor:pointer}
+.dv-zoom:focus-visible{outline:3px solid var(--dv-acc);outline-offset:3px}
+.dv-notes{list-style:none;margin:24px 0 0;padding:20px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;border-top:1px solid color-mix(in srgb,var(--dv-ln) 70%,var(--dv-stage2))}
+.dv-notes b{display:block;font-size:14px;font-weight:600;color:var(--dv-acc)}
+.dv-notes p{margin:6px 0 0;font-size:15px;line-height:1.6}
+.dv-bf{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:20px;flex-wrap:wrap;font-size:14px;color:var(--dv-mu)}
+.dv-bf a{font-weight:600;font-size:15px;color:var(--dv-acc);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.dv-bf a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* device frames (the screen inside is drawn at real size and scaled to the frame) */
+.dv-win{border-radius:12px;overflow:hidden;box-shadow:var(--dv-shadow);background:var(--a-bg);border:1px solid color-mix(in srgb,var(--dv-ln) 60%,transparent)}
+.dv-wb{height:34px;background:color-mix(in srgb,var(--a-card) 88%,var(--a-bg));border-bottom:1px solid var(--a-ln);display:flex;align-items:center;gap:7px;padding:0 12px}
+.dv-wb i{width:10px;height:10px;border-radius:50%;background:var(--a-ln);display:block;flex:none}
+.dv-url{margin:0 auto;font-family:var(--dv-f);font-size:13px;color:var(--a-mu);background:var(--a-bg);border-radius:6px;padding:1px 14px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-fit{position:relative;overflow:hidden}
+.dv-host{position:absolute;left:0;top:0;transform-origin:0 0}
+.dv-ph{border-radius:13.5% / 6.6%;background:var(--dv-frame);padding:3.4%;box-shadow:var(--dv-shadow)}
+.dv-scr{border-radius:10% / 4.8%;background:var(--a-bg)}
+.dv-tv{border:14px solid #07090a;border-bottom-width:18px;border-radius:12px;background:#07090a;box-shadow:var(--dv-shadow)}
+.dv-stand{width:22%;height:14px;margin:0 auto;background:linear-gradient(#1a1f22,#0c0f11);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+
+/* kick 2 — the phone button sends a signal to the PC screen (나란히) */
+.dv-sig{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:visible;width:100%;height:100%}
+.dv-sig .tr{fill:none;stroke:var(--dv-acc);stroke-width:2;stroke-linecap:round;stroke-dasharray:3 7}
+.dv-sig .hd{fill:var(--dv-acc)}
+.dv-sig .gl{fill:var(--dv-acc);opacity:.25}
+.dv-tap{all:unset;position:absolute;z-index:5;border-radius:14px;cursor:pointer;display:none}
+.dv-show.v-both .dv-tap{display:block}
+.dv-tap::after{content:"";position:absolute;inset:-4px;border-radius:16px;border:2px solid var(--dv-acc);opacity:0}
+.dv-tap:focus-visible{outline:3px solid var(--dv-acc);outline-offset:3px}
+.dv-hint{position:absolute;z-index:5;font-size:13px;font-weight:600;color:var(--dv-acc);background:var(--dv-bg);border:1px solid var(--dv-ln);border-radius:999px;padding:4px 10px;white-space:nowrap;display:none;box-shadow:0 6px 16px -10px rgba(0,0,0,.4);transform:translate(-50%,-100%);pointer-events:none}
+.dv-show.v-both .dv-hint{display:block}
+.dv-show .dv-hint[hidden]{display:none}
+.dv-rip{position:absolute;z-index:4;pointer-events:none;border-radius:10px}
+
+/* the real-size view on phones */
+.dv-lens{position:fixed;inset:0;z-index:2147482500;background:var(--dv-stage);display:flex;flex-direction:column;font-family:var(--dv-f);color:var(--dv-ink)}
+.dv-lens[hidden]{display:none}
+.dv-lh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--dv-bg);border-bottom:1px solid var(--dv-ln)}
+.dv-lh b{display:block;font-size:15px}
+.dv-lh small{display:block;color:var(--dv-mu);font-size:13px;line-height:1.45}
+.dv-lx{all:unset;box-sizing:border-box;flex:none;height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--dv-ink);font-size:15px;font-weight:600;cursor:pointer}
+.dv-lx:focus-visible{outline:3px solid var(--dv-acc);outline-offset:3px}
+.dv-lb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+
+/* kick 1 — 「설계도에서 화면으로」 (first page hero): drawn over the PC screen, in the screen's own 1200 x 760 units */
+.dv-bpw{position:absolute;inset:0;z-index:3;pointer-events:none;background-color:var(--a-bg);background-image:linear-gradient(var(--dv-cad-ln) 1px,transparent 1px),linear-gradient(90deg,var(--dv-cad-ln) 1px,transparent 1px),linear-gradient(var(--dv-cad-ln2) 1px,transparent 1px),linear-gradient(90deg,var(--dv-cad-ln2) 1px,transparent 1px);background-size:12px 12px,12px 12px,60px 60px,60px 60px;transition:opacity .6s ease}
+.dv-bpw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dv-bpw .bl{fill:none;stroke:var(--dv-cad);stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;animation:dvdraw .55s cubic-bezier(.65,0,.35,1) forwards;animation-delay:var(--d)}
+.dv-bpw .sn{fill:var(--a-bg);stroke:var(--dv-cad);stroke-width:2;opacity:0;animation:dvin .2s forwards;animation-delay:var(--d)}
+.dv-bpw .dm{stroke:var(--dv-cad);stroke-width:1.6;fill:none}
+.dv-bpw .dmg,.dv-bpw .an{opacity:0;animation:dvin .35s forwards;animation-delay:var(--d)}
+.dv-bpw text{font-family:var(--dv-f);fill:var(--dv-cad);font-size:22px;font-weight:500}
+.dv-bpw .lb{fill:var(--a-card);stroke:var(--dv-cad);stroke-width:1.6}
+.dv-bpw .ch line{stroke:var(--dv-cad);stroke-width:1.2;stroke-dasharray:6 6;opacity:.7}
+.dv-bpw .ch{transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .3s}
+.dv-bpw .ch circle{fill:none;stroke:var(--dv-cad);stroke-width:2}
+.dv-bpw .rd{font-family:var(--dv-mono);fill:var(--dv-cad);font-size:20px}
+.dv-host.bp-hide{clip-path:inset(0 100% 0 0)}
+.dv-host.bp-wipe{clip-path:inset(0 0 0 0);transition:clip-path .8s cubic-bezier(.65,0,.35,1)}
+.dv-duo .dv-phw{transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.dv-duo .dv-phw.bp-off{opacity:0;transform:translateY(40px)}
+@keyframes dvdraw{to{stroke-dashoffset:0}}
+@keyframes dvin{to{opacity:1}}
+
+/* first page hero: PC window with the phone over its lower right corner */
+.dv-duo{position:relative;padding:0 0 64px}
+.dv-duo .dv-pcw{width:100%}
+.dv-duo .dv-phw{position:absolute;right:0;bottom:0;width:27%}
+
+@media (prefers-reduced-motion:no-preference){
+  .dv-show .dv-pcw,.dv-show .dv-phw,.dv-show .dv-tvw{animation:dvrise .45s cubic-bezier(.2,.7,.2,1) both}
+  .dv-show .dv-phw{animation-delay:.06s}
+  .dv-tap::after{animation:dvring 1.8s ease-out infinite}
+  .dv-tap.done::after{animation:none}
+  .dv-rip{animation:dvrip .9s ease-out forwards}
+}
+@keyframes dvrise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dvring{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
+@keyframes dvrip{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--dv-acc) 55%,transparent);background:color-mix(in srgb,var(--dv-acc) 14%,transparent)}100%{box-shadow:0 0 0 22px transparent;background:transparent}}
+@media (prefers-reduced-motion:reduce){.dv-vw button,.dv-bpw,.dv-bpw .ch,.dv-host.bp-wipe,.dv-duo .dv-phw{transition:none}}
+
+@media (max-width:760px){
+  .dv-sec{padding-block:72px 8px}
+  .dv-board{padding:16px 14px 18px;border-radius:18px}
+  .dv-tt{width:100%}
+  .dv-tt span{display:block;margin:2px 0 0}
+  .dv-seg{width:100%}
+  .dv-seg button{flex:1;padding:0 6px;gap:5px}
+  .dv-show.v-both{grid-template-columns:1fr;justify-items:center;gap:18px}
+  .dv-show.v-both .dv-pcw{width:100%}
+  .dv-show.v-both .dv-phw{width:62%}
+  .dv-show.v-ph .dv-phw{width:78%}
+  .dv-zoom{display:block}
+  .dv-zoom[hidden]{display:none}
+  .dv-notes{grid-template-columns:1fr;gap:14px}
+  .dv-duo{padding-bottom:40px}
+  .dv-duo .dv-phw{width:34%}
+  .dv-ovb{padding-inline:16px}
+}
+
+.dv-mes .dv-board{margin-top:4px}@media (max-width:1599px){.b-nav:has(.dv-vw) a.n.m:not([href="#demo"]):not([href="#price"]){display:none}.b-nav .dv-vw .dv-lt{display:none}}</style><link rel="icon" type="image/png" sizes="32x32" href="../_s/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../_s/favicon-16.png"><link rel="apple-touch-icon" href="../_s/apple-touch-icon-180.png"></head><body><title>bigC company 공장 생산관리</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -568,6 +763,8 @@ html{scroll-padding-top:88px}
   </div>
   <figure><img src="photo/floor.jpg" alt="웨빙 직기가 줄지어 선 공장 통로"><figcaption>웨빙 직기 줄. 예시 사진입니다.</figcaption></figure>
 </div></section>
+
+<section class="blk dv-mes" id="screens" aria-label="PC와 휴대폰 화면"><div class="w"><div class="sh"><h2>사무실 PC · 현장 휴대폰 · 벽 TV, 세 화면으로 보십시오</h2><p>현장에서 누른 입력 하나가 사무실 화면과 공장 벽 TV를 같이 바꿉니다. PC · 휴대폰 · 나란히 · 벽 TV 가운데 골라 보시고, 나란히에서는 휴대폰의 「보내기」를 눌러 보십시오.</p></div><div data-dv-gal="factory" data-dv-go="#demo" data-dv-go-t="3분 데모 눌러 보기"></div></div></section>
 
 <section class="blk alt" id="voice"><div class="w">
   <div class="sh"><h2>현장에서는 이렇게 말합니다</h2><p>베트남·필리핀의 한국계 공장에서 들은 말을 옮겼습니다. 이름과 회사는 밝히지 않습니다. 모든 공장이 이렇지는 않습니다. 다만 이 가운데 두세 가지가 겹치면 현장에서는 한마디로 부릅니다.</p></div>
@@ -1123,4 +1320,565 @@ X=fresh();draw();
 window.__trace={run,adv,state:()=>({k,j,X})};
 })();
 </script>
-<script src="../_s/config.js"></script><script src="../_s/shell.js" data-root="../" data-page="mes" data-trade="공장 생산관리(MES)" data-region="vn" defer></script></body></html>
+<script>/* (WO-084) bigC showroom — header 「PC 화면 · 휴대폰 화면」 + trade screens as a real PC window, a phone and (factory) a wall TV.
+   From draft 「쇼룸 PC판」 2판: kick 1 설계도 (first page hero) · 2 나란히 신호 · 3 대조 스캔 (mart, restaurant) · 4 LED + 벽 TV (factory).
+   One file for the first page, the landings and the MES page (kit.py · build_site.py · devview_sync.py put it inline).
+   - phones: 「PC 화면」 sets the viewport meta to width=1280 (a real desktop layout), remembered in localStorage 'bigc-view',
+     with a 「휴대폰 화면으로 돌아가기」 pill kept on the visual viewport.
+   - PC screens: 「휴대폰 화면」 opens the same page in a 390-wide frame (an iframe named bigc-phone).
+   Screens are drawn at real size (PC 1200x760 · phone 360x760 · TV 1600x900) inside a shadow root and scaled to their frame.
+   Names and numbers on the screens are examples. */
+(function () {
+  'use strict';
+  if (window.__bigcDV) return; window.__bigcDV = 1;
+  var D = document, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, KEY = 'bigc-view';
+  var inFrame = window.name === 'bigc-phone';
+  var narrow = function () { return D.documentElement.clientWidth < 761; };
+  var raf = function (f) { return requestAnimationFrame(f); };
+  function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  /* ====================== screens (examples) ====================== */
+  var P = function (s) { return '<span class="pl ' + s[0] + '">' + s[1] + '</span>'; };
+  var side = function (brand, sub, items, me) {
+    return '<aside class="sd"><div class="bn"><i></i><div>' + brand + '<small>' + sub + '</small></div></div>' +
+      items.map(function (x) { return x[0] === '#' ? '<div class="gp">' + x.slice(1) + '</div>' : '<a class="' + (x.on ? 'on' : '') + '">' + (x.t || x) + (x.n ? '<em>' + x.n + '</em>' : '') + '</a>'; }).join('') +
+      '<div class="me"><i></i><div>' + me[0] + '<small>' + me[1] + '</small></div></div></aside>';
+  };
+  var top = function (h, d, ch, pb) { return '<div class="tb"><h4>' + h + '</h4><span class="d">' + d + '</span><span class="sp"></span>' + (ch || []).map(function (c) { return '<span class="ch">' + c + '</span>'; }).join('') + (pb ? '<span class="pb">' + pb + '</span>' : '') + '</div>'; };
+  var kpis = function (a) { return '<div class="kp">' + a.map(function (k) { return '<div class="k ' + (k.c || '') + '"><div class="l">' + k.l + '</div><div class="v">' + k.v + '</div><div class="s">' + k.s + '</div></div>'; }).join('') + '</div>'; };
+  var acts = function (a) { return a.map(function (x) { return '<div class="act ' + (x.c || '') + '"><div class="t">' + x.t + '</div><div class="x">' + x.x + '</div>' + (x.b ? '<span class="bt ' + (x.bo ? 'o' : '') + '">' + x.b + '</span>' : '') + '</div>'; }).join(''); };
+  var card = function (h, sp, body) { return '<div class="cd"><div class="ch2">' + h + '<span>' + (sp || '') + '</span></div>' + body + '</div>'; };
+  var tbl = function (cols, rows) {
+    return '<table><thead><tr>' + cols.map(function (c) { return '<th class="' + (c[1] || '') + '">' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr class="' + (r.hl ? 'hl' : '') + '">' + r.c.map(function (v, i) { return '<td class="' + (cols[i][1] || '') + '">' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  };
+  var phone = function (title, wk, body, cta, cta2, tabs, on) {
+    return '<div class="stt">9:41<span>●●● ▮</span></div><div class="hd"><h4>' + title + '</h4><span class="wk">' + wk + '</span></div><div class="bd">' + body + '</div>' +
+      (cta ? '<div class="cta">' + cta + '</div>' : '') + (cta2 ? '<div class="cta2">' + cta2 + '</div>' : '') +
+      '<div class="tbb">' + tabs.map(function (t, i) { return '<div class="' + (i === on ? 'on' : '') + '"><i></i>' + t + '</div>'; }).join('') + '</div>';
+  };
+  var li = function (a, b, c) { return '<div class="li"><div>' + a + (c ? '<small>' + c + '</small>' : '') + '</div><b>' + b + '</b></div>'; };
+  function hours() {
+    var H = [['07', 5.8], ['08', 6.1], ['09', 6.0], ['10', 5.9], ['11', 4.2], ['12', 5.6], ['13', 6.2], ['14', 6.4]];
+    return '<div style="padding:4px 16px 14px"><div class="sub" style="margin-bottom:8px">시간대별 생산 · 천 m · 11시에 L-14 · L-31 정지</div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:74px">' +
+      H.map(function (h) { return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:end"><span class="sub" style="font-variant-numeric:tabular-nums">' + h[1].toFixed(1) + '</span><i style="display:block;width:100%;border-radius:4px 4px 0 0;height:' + (h[1] / 6.4 * 44) + 'px;background:' + (h[1] < 5 ? 'var(--warn)' : 'var(--a-acc)') + ';opacity:' + (h[1] < 5 ? 1 : .75) + '"></i></div>'; }).join('') +
+      '</div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:4px">' + H.map(function (h) { return '<span class="sub" style="text-align:center">' + h[0] + '시</span>'; }).join('') + '</div></div>';
+  }
+  function week() {
+    var W = [['11/21', '0'], ['11/22', '0'], ['11/23', '−₱640'], ['11/24', '0'], ['11/25', '0'], ['11/26', '0'], ['11/27', '−₱2,280']];
+    return '<div style="padding:12px 16px 14px;border-top:1px solid var(--a-ln)"><div class="sub" style="margin-bottom:8px">최근 7일 · 입금이 빠진 날 2일 · 11/23 건은 앱에서 돌려받았어요</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">' +
+      W.map(function (d) { var ok = d[1] === '0'; return '<div style="border-radius:8px;padding:7px 8px;font-size:12px;background:' + (ok ? 'var(--a-acc-soft)' : 'var(--bad-soft)') + '"><div class="sub">' + d[0] + '</div><b style="color:' + (ok ? 'var(--a-acc)' : 'var(--bad)') + ';font-variant-numeric:tabular-nums">' + (ok ? '맞음' : d[1]) + '</b></div>'; }).join('') + '</div></div>';
+  }
+
+  var S = {
+    golf: {
+      n: '골프 여행사', url: '예시 · 골프 여행사 예약판', title: '예약판', sub: '차량 · 티업 · 입금을 한 판에서', who: ['사무실 PC', '기사 휴대폰'],
+      notes: [['PC · 사무실', '차량과 티업이 날짜별로 한 판에 놓이고, 겹치는 칸은 넣는 순간 빨갛게 표시됩니다.'], ['휴대폰 · 기사', '기사는 오늘 픽업만 봅니다. 터미널, 출구, 손님 수, 호텔이 한 장에 나옵니다.'], ['함께 바뀌는 것', '사무실에서 차를 바꾸면 기사 화면과 손님 안내문이 같이 바뀝니다.']],
+      pc: function () {
+        var d = ['12/1 월', '12/2 화', '12/3 수', '12/4 목', '12/5 금', '12/6 토', '12/7 일'];
+        var rows = [['밴 1', '12인승 · 기사 R. 산토스'], ['밴 2', '12인승 · 기사 J. 크루즈'], ['코스터', '25인승 · 기사 M. 레예스'], ['A 컨트리클럽', '티업 · 오전'], ['B 골프클럽', '티업 · 오후']];
+        var B = { 0: [[1, 3, '김○○ 외 3명', '공항 → 클락 · 3박', ''], [5, 2, '박○○ 외 7명', '공항 픽업 05:40', '']], 1: [[2, 1, '이 6명', '05:50', ''], [3, 1, '이 6명 06:10', '', 't'], [3, 1, '최 4명 06:10', '겹침', 'bad u'], [6, 2, '정○○ 외 1명', '호텔 → 공항', '']], 2: [[4, 3, '동호회 18명', '공항 → 클락 · 3박', '']], 3: [[1, 1, '김 4명', '06:48', ''], [3, 1, '이 6명', '07:12', ''], [5, 1, '동호회', '07:00 · 5조', '']], 4: [[2, 1, '김 4명', '12:30', ''], [4, 1, '동호회', '12:10 · 5조', ''], [6, 1, '정 2명', '캐디 확인 전', 'mu']] };
+        var g = '<div class="gb"><div class="hd"></div>' + d.map(function (x, i) { return '<div class="hd' + (i === 2 ? ' td' : '') + '"><b>' + x.split(' ')[0] + '</b>' + x.split(' ')[1] + '</div>'; }).join('');
+        rows.forEach(function (r, ri) {
+          g += '<div class="rl">' + r[0] + '<small>' + r[1] + '</small></div>';
+          for (var c = 0; c < 7; c++) { var cell = ''; (B[ri] || []).forEach(function (b) { if (b[0] - 1 === c) cell += '<div class="bk ' + b[4] + '" style="left:4px;width:calc(' + (b[1] * 100) + '% + ' + ((b[1] - 1) * 1) + 'px - 8px)"><b>' + b[2] + '</b>' + b[3] + '</div>'; }); g += '<div>' + cell + '</div>'; }
+        });
+        g += '</div>';
+        return side('마닐라 골프투어', '예시 업체', [{ t: '오늘' }, { t: '예약판', on: 1 }, { t: '견적' }, { t: '입금 확인', n: 3 }, { t: '정산' }, '#손님', { t: '안내문' }, { t: '문의함', n: 2 }, '#설정', { t: '차량 · 기사' }, { t: '요금표' }], ['사무실 · 지나', '관리자']) +
+          '<div class="mn">' + top('12월 첫째 주 예약판', '이번 주 손님 38명', ['차량', '티업', '전체 ▾'], '+ 예약 넣기') +
+          '<div class="bd">' + kpis([{ l: '이번 주 손님', v: '38<small>명</small>', s: '지난주보다 6명 많아요' }, { l: '입금 기다리는 예약', v: '3<small>건</small>', s: '₩4,146,000 · 오늘 안내 보내기', c: 'warn' }, { l: '차량 겹침', v: '1<small>건</small>', s: '12/3 06:10 밴 2 · 바꿀 차 고르기', c: 'bad' }, { l: '이번 주 예상 순수익', v: '₩2,520,000', s: '캐디피 · 기사 식비까지 뺀 값' }]) +
+          '<div class="row"><div class="cd">' + g + '</div>' + card('지금 정할 것', '3건', '<div class="al">' + acts([{ t: '밴 2가 12/3 06:10에 두 팀', x: '최○○ 외 3명을 밴 1로 옮기면 겹침이 풀려요. 밴 1은 그 시간 비어 있어요.', b: '밴 1로 옮기기' }, { t: '정○○ 예약 · 캐디 확인 전', x: 'B 골프클럽에 캐디 2명 확인을 아직 받지 않았어요.', b: '확인 글 보기', bo: 1, c: 'w' }, { t: '견적에서 빠진 항목 1개', x: '동호회 18명 견적에 그린피 주말 요금이 빠져 있어요. ₩540,000 차이.', b: '견적 고치기', bo: 1, c: 'n' }]) + '</div>') + '</div></div></div>';
+      },
+      ph: function () {
+        return phone('오늘 픽업', '12/3 수 · 밴 1', '<div class="cd bad"><div class="l">배차가 바뀌었어요 · 05:12</div><div style="font-weight:700;font-size:16px;margin-top:4px">최○○ 외 3명이 밴 1로 왔어요</div><div class="l" style="margin-top:4px">사무실에서 바꿨어요. 손님 안내문도 같이 바뀌었어요.</div></div>' +
+          '<div class="cd">' + li('06:10 · NAIA 3터미널', '4명', '최○○ 외 3명 · 출구 3번 앞') + li('07:40 · 클락 호텔 도착', '', 'A 컨트리클럽 근처 · 체크인 14:00') + li('골프백', '4개', '짐칸 먼저 비워 두기') + '</div>' +
+          '<div class="cd">' + li('손님 비행기', '도착 예정 05:55', 'PR 467 · 15분 일찍 도착') + '</div>', '손님 만났어요', '지도 열기', ['오늘', '일정', '안내', '나'], 0);
+      }
+    },
+    mart: {
+      n: '마트 · 배달', url: '예시 · 마트 정산 대조', title: '정산 대조', sub: '앱 주문 합계와 통장 입금을 한 건씩', who: ['사장님 PC', '직원 휴대폰'],
+      notes: [['PC · 사장님', '배달 앱마다 주문 합계와 통장에 들어온 돈을 한 줄씩 맞춰 보고, 안 맞는 주문만 빨갛게 남깁니다.'], ['휴대폰 · 직원', '매장 직원은 재고가 기준보다 적은 품목과 거래처에 보낼 발주 글을 휴대폰으로 봅니다.'], ['함께 바뀌는 것', '주문 #4471이 사장님 PC와 직원 휴대폰에 함께 뜨고, 앱에 보낼 문의 글까지 만들어집니다.']],
+      pc: function () {
+        return side('한빛마트', '예시 업체', [{ t: '오늘' }, { t: '주문 모으기' }, { t: '정산 대조', on: 1, n: 1 }, { t: '재고', n: 4 }, { t: '발주' }, '#손님', { t: '단골 주문' }, { t: '배달 주소' }, '#설정', { t: '품목 · 값' }, { t: '앱 연결' }], ['사장님', '관리자']) +
+          '<div class="mn">' + top('11월 27일 정산 대조', '그랩 · 배달K · 푸드판다 · 매장 카드', ['어제', '11월 ▾'], '엑셀로 내려받기') +
+          '<div class="bd">' + kpis([{ l: '오늘 주문', v: '186<small>건</small>', s: '앱 121 · 매장 65' }, { l: '앱 주문 합계', v: '₱56,840', s: '수수료 빼기 전' }, { l: '입금이 빠진 주문', v: '₱2,280', s: '#4471 · 앱에 문의 보내기', c: 'bad' }, { l: '기준보다 적은 재고', v: '4<small>품목</small>', s: '발주 글 만들어 두었어요', c: 'warn' }]) +
+          '<div class="row">' + card('경로별 대조', '통장 입금 기준 · 11/27 18:00', tbl([['주문 경로'], ['주문', 'r'], ['주문 합계', 'r'], ['통장 입금', 'r'], ['차이', 'r'], ['상태']], [
+            { c: ['그랩', '42건', '₱18,420', '₱18,420', '0', P(['ok', '맞음'])] }, { c: ['배달K', '31건', '₱11,140', '₱11,140', '0', P(['ok', '맞음'])] }, { hl: 1, c: ['배달K #4471', '1건', '₱2,280', '₱0', '−₱2,280', P(['bad', '입금 없음'])] }, { c: ['푸드판다', '47건', '₱25,000', '₱25,000', '0', P(['ok', '맞음'])] }, { c: ['매장 카드', '65건', '₱26,900', '₱26,900', '0', P(['ok', '맞음'])] }, { c: ['<b>합계</b>', '186건', '<b>₱83,740</b>', '<b>₱81,460</b>', '<b>−₱2,280</b>', ''] }]) + week()) +
+          card('지금 정할 것', '2건', '<div class="al">' + acts([{ t: '입금 안 된 주문 1건 · ₱2,280', x: '주문 #4471 · 11월 27일 18:42 · 배달K. 손님에게는 배달됐어요.', b: '배달K에 보낼 문의 글' }, { t: '신라면 멀티 · 12개 남음', x: '기준 30개보다 적어요. 다른 품목 3개와 묶어 거래처 발주 글을 만들었어요.', b: '발주 글 보기', bo: 1, c: 'w' }]) + '</div>') + '</div></div></div>';
+      },
+      ph: function () {
+        return phone('오늘 매장', '11/27 목 · 직원 리사', '<div class="cd bad"><div class="l">입금 안 된 주문</div><div class="v">₱2,280</div><div class="l">#4471 · 배달K · 18:42 · 사장님이 확인 중이에요</div></div>' +
+          '<div class="cd"><div class="l" style="margin-bottom:2px">기준보다 적은 재고 · 4품목</div>' + li('신라면 멀티', '12 / 30', '진열대 B-3') + li('햇반 210g', '18 / 40', '창고 2단') + li('비비고 만두', '6 / 15', '냉동 1') + li('참이슬 360ml', '24 / 48', '음료 냉장') + '</div>', '발주 글 복사하기', '', ['오늘', '주문', '재고', '나'], 2);
+      }
+    },
+    restaurant: {
+      n: '식당', url: '예시 · 식당 근무 · 급여', title: '근무 · 급여', sub: '기준 일급이 바뀐 날부터 직원별로', who: ['사장님 PC', '직원 휴대폰'],
+      notes: [['PC · 사장님', '기준 일급이 바뀐 날을 시작일로 두고, 직원마다 덜 지급된 금액을 먼저 보여 줍니다.'], ['휴대폰 · 직원', '직원은 출퇴근을 휴대폰으로 서명합니다. 하루 단위 서명 기록이 쌓입니다.'], ['함께 바뀌는 것', '퇴사한 직원의 근무 기록도 날짜와 서명까지 바로 찾아볼 수 있습니다.']],
+      pc: function () {
+        return side('마닐라 한식당', '예시 업체 · 2지점', [{ t: '오늘' }, { t: '근무표' }, { t: '근무 · 급여', on: 1, n: 3 }, { t: '재고' }, { t: '앱 정산' }, '#직원', { t: '직원 목록' }, { t: '지난 기록 찾기' }, '#설정', { t: '시급 기준' }, { t: '지점' }], ['사장님', '관리자']) +
+          '<div class="mn">' + top('11월 1~15일 급여', '기준 일급 바뀐 날 · 예시 7월 17일', ['말라떼점 ▾', '15일 지급'], '급여표 내려받기') +
+          '<div class="bd">' + kpis([{ l: '이번 지급 직원', v: '14<small>명</small>', s: '주방 6 · 홀 8' }, { l: '이번 지급 합계', v: '₱96,420', s: '11월 15일 현금 지급' }, { l: '덜 지급된 금액', v: '₱750', s: '2명 · 새 기준 일급 반영 전', c: 'bad' }, { l: '서명 빠진 날', v: '2<small>일</small>', s: '오늘 안에 받기', c: 'warn' }]) +
+          '<div class="row">' + card('직원별 확인', '기준 일급 ₱695 (예시)', tbl([['직원'], ['맡은 일'], ['근무일', 'r'], ['적용 일급', 'r'], ['지급액', 'r'], ['차이', 'r'], ['서명']], [
+            { hl: 1, c: ['M. 산토스', '주방', '12일', '₱645', '₱7,740', '−₱600', P(['ok', '12/12'])] }, { c: ['A. 리베라', '홀', '11일', '₱695', '₱7,645', '0', P(['ok', '11/11'])] }, { hl: 1, c: ['J. 델라크루즈', '홀', '10일', '₱680', '₱6,800', '−₱150', P(['wn', '9/10'])] }, { c: ['R. 가르시아', '주방', '12일', '₱695', '₱8,340', '0', P(['ok', '12/12'])] }, { c: ['K. 멘도사', '홀', '9일', '₱695', '₱6,255', '0', P(['wn', '8/9'])] }, { c: ['L. 로페즈', '주방', '12일', '₱695', '₱8,340', '0', P(['ok', '12/12'])] }, { c: ['C. 바티스타', '홀', '11일', '₱695', '₱7,645', '0', P(['ok', '11/11'])] }, { c: ['P. 아키노', '주방', '10일', '₱695', '₱6,950', '0', P(['ok', '10/10'])] }, { c: ['D. 플로레스', '홀', '12일', '₱695', '₱8,340', '0', P(['ok', '12/12'])] }]) + '<div class="sub" style="padding:10px 14px">14명 중 9명 · 아래로 더 있어요</div>') +
+          card('지금 정할 것', '3건', '<div class="al">' + acts([{ t: '새 기준 일급이 빠진 직원 2명', x: '7월 17일부터 바뀐 일급이 근무표에 반영되지 않았어요. 이번 지급에 더하면 돼요.', b: '차액 더하기' }, { t: '서명 빠진 날 2일', x: 'J. 델라크루즈 11/8 · K. 멘도사 11/12. 오늘 출근 때 받으면 돼요.', b: '서명 요청', bo: 1, c: 'w' }, { t: '퇴사 직원 기록 요청', x: 'E. 바우티스타 · 2023년 3월 근무 22일, 서명 22일 모두 있어요.', b: '기록 열기', bo: 1, c: 'n' }]) + '</div>') + '</div></div></div>';
+      },
+      ph: function () {
+        return phone('출퇴근', '11/27 목 · 말라떼점', '<div class="cd"><div class="l">오늘 출근</div><div class="v">09:02</div><div class="l">서명했어요 · 주방 오전조</div></div>' +
+          '<div class="cd"><div class="l" style="margin-bottom:2px">이번 지급 기간 · 11월 1~15일</div>' + li('근무한 날', '12일', '서명 12일') + li('적용 일급', '₱695', '7월 17일부터') + li('예상 지급액', '₱8,340', '11월 15일 · 현금') + '</div>' +
+          '<div class="cd">' + li('지난 기록', '2023년부터', '날짜 · 서명 모두 볼 수 있어요') + '</div>', '퇴근 서명하기', '', ['출퇴근', '근무표', '급여', '나'], 0);
+      }
+    },
+    agent: {
+      n: '부동산 · 비자 사무실', url: '예시 · 부동산 · 비자 문의함', title: '문의함', sub: '같은 질문은 한 번 쓴 안내로', who: ['사무실 PC', '고객 휴대폰'],
+      notes: [['PC · 사무실', '같은 질문을 묶어 보여 주고, 안내마다 마지막으로 확인한 날을 붙입니다.'], ['휴대폰 · 고객', '고객은 기간과 상황을 고르면 맞는 준비 서류 목록을 바로 받습니다.'], ['함께 바뀌는 것', '안내가 바뀌면 옛 안내를 받은 고객을 이름으로 보여 줘 다시 알릴 수 있습니다.']],
+      pc: function () {
+        return side('마카티 하우징', '예시 업체', [{ t: '오늘' }, { t: '문의함', on: 1, n: 9 }, { t: '안내 목록' }, { t: '고객 서류', n: 2 }, { t: '일정' }, '#매물', { t: '콘도 목록' }, { t: '계약 만료' }, '#설정', { t: '직원' }], ['상담 · 미아', '관리자']) +
+          '<div class="mn">' + top('문의함', '오늘 23건 · 같은 질문 묶음 5', ['오늘', '전체 ▾'], '+ 새 안내') +
+          '<div class="bd" style="gap:16px"><div class="ix">' +
+          card('같은 질문', '오늘', ['관광 비자 연장 서류|14건|on', '콘도 월세 보증금|4건|', 'ACR 카드 재발급|2건|', '계약 만료 전 이사|2건|', '반려동물 가능 콘도|1건|', '출국 확인서 받는 곳|1건|', '학생 비자 서류|1건|', '관리비 포함 여부|1건|', '주차 자리 있는 콘도|1건|'].map(function (x) { x = x.split('|'); return '<div class="qi ' + (x[2] ? 'on' : '') + '"><div><b>' + x[0] + '</b><span class="sub">마지막 문의 ' + (x[2] ? '10:42' : '어제') + '</span></div><span class="c">' + x[1] + '</span></div>'; }).join('')) +
+          card('저장된 안내', '14명에게 같은 안내', '<div class="doc"><div class="stamp">' + P(['ok', '11월 20일 확인']) + '<span>담당 미아 · 출입국 사무소 공지 기준</span></div><h5>관광 비자 연장 — 준비 서류</h5><ol><li>여권 원본과 사진면 사본</li><li>최근 입국 도장 면 사본</li><li>신청서 (사무실에서 같이 작성)</li><li>체류 기간에 따라 추가 서류 — 고객 화면에서 고르면 나와요</li></ol><div class="sub">비용과 기간은 체류 기간마다 달라 상담 때 안내합니다.</div><div class="split"><span class="pl mu">한국어</span><span class="pl mu">English</span><span class="pl mu">日本語</span><span class="pl mu">中文</span></div><div style="border-top:1px solid var(--a-ln);padding-top:12px;margin-top:4px"><b style="font-size:13px">고객이 이어서 물은 것</b></div><div class="pp" style="padding:6px 0"><i>?</i>연장 신청하면 그날 출국해도 되나요<span class="sp"></span><span class="pl ok">안내 있음</span></div><div class="pp" style="padding:6px 0;border:0"><i>?</i>대리인이 대신 낼 수 있나요<span class="sp"></span><span class="pl wn">안내 만들기</span></div></div>') +
+          card('옛 안내를 받은 고객', '6명', '<div class="al" style="padding-bottom:4px">' + acts([{ t: '11월 20일에 안내가 바뀌었어요', x: '그 전 안내를 받은 고객 6명에게 바뀐 줄만 다시 보낼 수 있어요.', b: '바뀐 줄 보내기', c: 'w' }]) + '</div>' + ['김○○|11/12', '박○○|11/14', 'Tanaka|11/15', '이○○|11/17', 'Wang|11/18', '최○○|11/19'].map(function (x) { x = x.split('|'); return '<div class="pp"><i>' + x[0][0] + '</i>' + x[0] + '<span class="sp"></span><span class="sub">' + x[1] + ' 안내</span></div>'; }).join('')) +
+          '</div></div></div>';
+      },
+      ph: function () {
+        return phone('비자 연장', '마카티 하우징', '<div class="cd"><div class="l">필리핀에 머문 기간을 골라 주세요</div><div class="chips" style="margin-top:10px"><span>1개월 안</span><span class="on">2~6개월</span><span>7~12개월</span><span>1년 넘게</span></div></div>' +
+          '<div class="cd"><div class="l" style="margin-bottom:2px">준비할 서류 · 4개</div>' + li('여권 원본 · 사본', '', '사진면') + li('입국 도장 면 사본', '', '최근 입국') + li('신청서', '', '사무실에서 같이 작성') + li('ACR 카드', '', '2~6개월이면 필요해요') + '</div>' +
+          '<div class="l" style="font-size:12.5px;color:var(--a-mu);padding:0 4px">11월 20일 확인한 안내예요</div>', '상담 예약하기', '', ['안내', '서류', '예약', '나'], 0);
+      }
+    },
+    community: {
+      n: '커뮤니티 · 검색 노출', url: '예시 · 커뮤니티 운영', title: '운영 화면', sub: '자주 묻는 질문을 검색되는 글로', who: ['운영자 PC', '회원 휴대폰'],
+      notes: [['PC · 운영자', '대화방에서 자주 나온 질문을 글로 만들고, 검색에 잡히는지와 업체 문의를 한 화면에서 봅니다.'], ['휴대폰 · 회원', '회원은 질문 하나에 확인한 날짜가 붙은 안내와 도와줄 업체를 같이 봅니다.'], ['함께 바뀌는 것', '회원이 업체에 문의를 누르면 운영자 화면에 바로 쌓입니다.']],
+      pc: function () {
+        return side('세부 생활방', '예시 커뮤니티', [{ t: '오늘' }, { t: '질문 글', on: 1 }, { t: '업체 문의', n: 3 }, { t: '등록 업체' }, { t: '대화방 공지' }, '#검색', { t: '검색 노출' }, { t: '방문 통계' }, '#설정', { t: '운영자' }], ['운영 · 데니', '관리자']) +
+          '<div class="mn">' + top('질문 글', '글 42개 · 이번 주 새 글 3', ['이번 주', '전체 ▾'], '+ 질문 글 쓰기') +
+          '<div class="bd">' + kpis([{ l: '이번 주 방문', v: '3,214', s: '검색으로 들어온 방문 61%' }, { l: '대화방에서 다시 나온 질문', v: '7<small>개</small>', s: '글로 만들면 링크로 안내' }, { l: '업체 문의', v: '3<small>건</small>', s: '오늘 들어왔어요', c: 'warn' }, { l: '확인일 지난 글', v: '2<small>개</small>', s: '90일 지났어요 · 다시 확인', c: 'bad' }]) +
+          '<div class="row">' + card('질문 글', '조회 많은 순', tbl([['질문'], ['조회', 'r'], ['검색 노출'], ['확인한 날'], ['도와줄 업체', 'r']], [
+            { c: ['막탄 공항에서 시내까지', '1,284', P(['ok', '노출 중']), '11월 22일', '3곳'] }, { c: ['한달살기 숙소 고르는 법', '962', P(['ok', '노출 중']), '11월 18일', '6곳'] }, { c: ['ACR 카드 재발급', '540', P(['ok', '노출 중']), '11월 10일', '2곳'] }, { hl: 1, c: ['아이 학교 입학 서류', '311', P(['wn', '확인 중']), '8월 14일', '1곳'] }, { hl: 1, c: ['운전면허 바꾸기', '276', P(['ok', '노출 중']), '8월 2일', '0곳'] }, { c: ['환전 많이 하는 곳', '188', P(['mu', '새 글']), '11월 26일', '—'] }, { c: ['어학원 고르는 법', '176', P(['ok', '노출 중']), '11월 12일', '4곳'] }, { c: ['병원 한국어 통역', '149', P(['ok', '노출 중']), '11월 8일', '2곳'] }, { c: ['우기에 비행기 결항될 때', '97', P(['mu', '새 글']), '11월 27일', '—'] }])) +
+          card('지금 정할 것', '3건', '<div class="al">' + acts([{ t: '업체 문의 3건', x: '숙소 2 · 공항 픽업 1. 회원이 「도와줄 업체」에서 눌렀어요.', b: '문의 열기' }, { t: '확인한 지 90일 지난 글 2개', x: '아이 학교 입학 서류 · 운전면허 바꾸기. 내용이 바뀌었는지 확인해 주세요.', b: '다시 확인하기', bo: 1, c: 'w' }, { t: '대화방에서 또 나온 질문', x: '「우기에 가도 되나요」 이번 주 5번. 글로 만들어 링크로 안내할 수 있어요.', b: '글 쓰기', bo: 1, c: 'n' }]) + '</div>') + '</div></div></div>';
+      },
+      ph: function () {
+        return phone('질문', '세부 생활방', '<div class="cd"><div style="font-weight:700;font-size:17px">막탄 공항에서 시내까지</div><div class="l" style="margin-top:4px">11월 22일 확인 · 조회 1,284</div></div>' +
+          '<div class="cd">' + li('공항 택시', '약 40분', '출구 앞 쿠폰 창구') + li('그랩', '약 40분', '2층 출발층에서 타기') + li('호텔 픽업', '미리 예약', '짐 많을 때 편해요') + '</div>' +
+          '<div class="cd"><div class="l" style="margin-bottom:2px">도와줄 업체 · 3곳</div>' + li('세부 픽업 서비스', '한국어', '회원 후기 12') + li('막탄 렌터카', 'English', '회원 후기 5') + '</div>', '업체에 문의하기', '', ['질문', '업체', '대화방', '나'], 0);
+      }
+    },
+    factory: {
+      n: '공장 생산관리', url: '예시 · 공장 생산 현황', title: '생산 현황', sub: '오더 한 줄에 현장 입력 · 자재 · 불량', who: ['사무실 PC', '현장 휴대폰'],
+      notes: [['PC · 사무실 · 본사', '오더마다 현장 입력, 자재, 불량이 한 줄로 이어지고, 납기를 넘길 오더는 출고 전에 빨갛게 바뀝니다.'], ['휴대폰 · 현장', '작업자는 직기를 고르고 버튼 세 번으로 정지 · 가동을 남깁니다. 한국어 · English · Tiếng Việt.'], ['함께 바뀌는 것', '현장 입력 하나가 사무실 화면과 벽 TV를 같이 바꿉니다.']],
+      pc: function () {
+        var L = [['L-11', '가동', '92%'], ['L-12', '가동', '88%'], ['L-13', '가동', '90%'], ['L-14', '정지', '실 끊김', 'st'], ['L-15', '가동', '86%'], ['L-16', '대기', '원단 기다림', 'id'], ['L-21', '가동', '91%'], ['L-22', '가동', '89%'], ['L-23', '가동', '84%'], ['L-24', '가동', '90%'], ['L-31', '정지', '점검', 'st'], ['L-32', '가동', '87%']];
+        return side('VINA 직물', '예시 공장 · 베트남', [{ t: '오늘 현황', on: 1 }, { t: '오더' }, { t: '작업 지시' }, { t: '직기', n: 2 }, { t: '자재 · LOT' }, { t: '불량' }, '#출고', { t: '출고 일정' }, { t: '추적 기록' }, '#설정', { t: '언어 · 권한' }], ['공장장 · 박○○', '관리자']) +
+          '<div class="mn">' + top('오늘 생산 현황', '11월 27일 · 주간조', ['한국어 ▾', '벽 TV로 보기'], '') +
+          '<div class="bd">' + kpis([{ l: '오늘 생산', v: '46,280<small>m</small>', s: '목표 52,000m의 89%' }, { l: '가동 직기', v: '41<small>/48</small>', s: '정지 2 · 대기 5' }, { l: '납기 넘길 오더', v: '1<small>건</small>', s: 'W-1104 · 직기 하나 더 붙이기', c: 'bad' }, { l: '오늘 불량', v: '0.8<small>%</small>', s: '지난주 1.1%' }]) +
+          '<div class="row">' + card('오더별 진행', '출고일 가까운 순', tbl([['오더'], ['품목'], ['진행'], ['출고일'], ['상태']], [
+            { hl: 1, c: ['W-1104', '폴리 트윌 58"', '<div class="split"><div class="bar2 bad"><i style="width:54%"></i></div>54%</div>', '12월 2일', P(['bad', '지연 예상'])] }, { c: ['W-1098', '면 옥스퍼드 60"', '<div class="split"><div class="bar2"><i style="width:88%"></i></div>88%</div>', '12월 4일', P(['ok', '납기 내'])] }, { c: ['W-1110', '나일론 립스톱', '<div class="split"><div class="bar2"><i style="width:61%"></i></div>61%</div>', '12월 9일', P(['ok', '납기 내'])] }, { c: ['W-1112', '폴리 트윌 58"', '<div class="split"><div class="bar2 wn"><i style="width:12%"></i></div>12%</div>', '12월 15일', P(['wn', '원단 기다림'])] }]) +
+          '<div class="lm">' + L.map(function (x) { return '<div class="' + (x[3] || '') + '"><b><i class="led ' + (x[3] || '') + '"></i>' + x[0] + '</b>' + x[1] + ' · ' + x[2] + '</div>'; }).join('') + '</div>' + hours()) +
+          card('지금 정할 것', '2건', '<div class="al">' + acts([{ t: 'W-1104 · 12월 2일 출고가 어려워요', x: 'L-14가 실 끊김으로 40분째 정지. 남은 7,400m를 L-16에 나눠 걸면 납기 안에 끝나요.', b: 'L-16에 나눠 걸기' }, { t: 'L-31 점검 · 오후 2시 끝 예정', x: '정비 담당 응우옌이 현장에서 입력했어요.', b: '기록 보기', bo: 1, c: 'n' }]) + '</div>') + '</div></div></div>';
+      },
+      ph: function () {
+        return phone('직기 입력', 'L-14 · 주간조', '<div class="cd"><div class="l">직기 고르기</div><div class="grid3" style="margin-top:10px"><span>L-12<small>가동</small></span><span>L-13<small>가동</small></span><span class="on">L-14<small>가동 중</small></span><span>L-15<small>가동</small></span><span>L-16<small>대기</small></span><span>L-21<small>가동</small></span></div></div>' +
+          '<div class="cd"><div class="l">L-14 상태</div><div class="chips" style="margin-top:10px"><span>가동</span><span class="st">정지</span><span>점검</span></div><div class="l" style="margin-top:12px">이유</div><div class="chips" style="margin-top:8px"><span class="on">실 끊김</span><span>원단 교체</span><span>기타</span></div></div>' +
+          '<div class="l" style="font-size:12.5px;color:var(--a-mu);padding:0 4px">한국어 · English · <b>Tiếng Việt</b></div>', '보내기', '', ['입력', '오더', '기록', '나'], 0);
+      },
+      /* kick 4 — the wall TV */
+      tv: function () {
+        var L = [['L-11', '가동 · 92%'], ['L-12', '가동 · 88%'], ['L-13', '가동 · 90%'], ['L-14', '정지 · 실 끊김', 'st'], ['L-15', '가동 · 86%'], ['L-16', '대기 · 원단', 'id'], ['L-21', '가동 · 91%'], ['L-22', '가동 · 89%'], ['L-23', '가동 · 84%'], ['L-24', '가동 · 90%'], ['L-25', '가동 · 88%'], ['L-26', '가동 · 87%'], ['L-31', '정지 · 점검', 'st'], ['L-32', '가동 · 87%'], ['L-33', '가동 · 90%'], ['L-34', '대기 · 경사', 'id']];
+        var H = [['07', 5.8], ['08', 6.1], ['09', 6.0], ['10', 5.9], ['11', 4.2], ['12', 5.6], ['13', 6.2], ['14', 6.4]];
+        return '<div class="hd2"><b>VINA 직물 · 생산 현황</b><span>11월 27일 목 · 주간조 · 한국어 / Tiếng Việt</span><span class="ck tclk">18:42:07</span></div>' +
+          '<div><div class="lbl">오늘 생산</div><div class="big"><span class="odo">46,280</span><small> m</small></div><div class="bar3"><i class="tbar" style="width:89%"></i><em></em></div><div class="lbl" style="margin-top:12px">목표 52,000 m · <span class="tpct">89</span>%</div>' +
+          '<div class="row3"><div>가동 직기<b>41/48</b></div><div>납기 넘길 오더<b class="r">1</b></div><div>오늘 불량<b>0.8%</b></div></div>' +
+          '<div class="hrs">' + H.map(function (h) { return '<div><span>' + h[1].toFixed(1) + '</span><i class="' + (h[1] < 5 ? 'w' : '') + '" style="height:' + Math.round(h[1] / 6.4 * 92) + 'px"></i>' + h[0] + '시</div>'; }).join('') + '</div></div>' +
+          '<div class="lm2">' + L.map(function (x) { return '<div class="' + (x[2] || '') + '"><div style="display:flex;align-items:center"><i class="led ' + (x[2] || '') + '"></i>' + x[0] + '</div><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
+          '<div class="ord"><div class="r"><b>W-1104 · 지연 예상</b>54% · 12월 2일 출고 · L-16에 나눠 걸기</div><div><b>W-1098 · 납기 내</b>88% · 12월 4일 출고</div><div><b>W-1110 · 납기 내</b>61% · 12월 9일 출고</div><div><b>W-1112 · 원단 기다림</b>12% · 12월 15일 출고</div></div>';
+      }
+    }
+  };
+  S.mes = S.factory;
+  /* kick 2 — what the phone button changes on the PC screen */
+  var EV = {
+    golf: { t: '기사 R. 산토스 · 손님 만났어요', x: '최○○ 외 3명 · NAIA 3터미널 · 06:12', sel: '.bk.bad' },
+    mart: { t: '직원 리사 · 발주 글을 복사했어요', x: '4품목 · 거래처에 보낼 준비', sel: '.act.w' },
+    restaurant: { t: 'R. 가르시아 · 퇴근 서명', x: '11월 27일 18:02 · 근무 12일째', sel: 'tbody tr:nth-child(4)' },
+    agent: { t: '고객 김○○ · 상담 예약', x: '12월 2일 10:00 · 비자 연장', sel: '.qi.on' },
+    community: { t: '회원 · 업체에 문의했어요', x: '세부 픽업 서비스 · 공항 픽업', sel: '.kp .k:nth-child(3)', val: ['.kp .k:nth-child(3) .v', '4<small>건</small>'] },
+    factory: { t: 'L-14 · 정지 입력', x: '실 끊김 · 작업자 응우옌 · 18:42', sel: '.lm div.st' }
+  };
+  EV.mes = EV.factory;
+
+  /* ====================== the screens' own css (inside the shadow root) ====================== */
+  var IN = ':host{all:initial;display:block}*{box-sizing:border-box}' +
+  '.ap,.mp,.tvp{position:absolute;left:0;top:0;letter-spacing:normal;word-break:keep-all;text-align:left;-webkit-font-smoothing:antialiased}' +
+  '.ap{width:1200px;height:760px;font-family:var(--app-f);color:var(--a-ink);background:var(--a-bg);display:grid;grid-template-columns:208px 1fr;font-size:14px;line-height:1.45}' +
+  'h4,h5,ol{margin:0}a{text-decoration:none}' +
+  '.ap .sd{background:var(--a-side);border-right:1px solid var(--a-ln);padding:20px 14px;display:flex;flex-direction:column;gap:2px}' +
+  '.ap .sd .bn{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;padding:0 8px 18px}.ap .sd .bn i{width:26px;height:26px;border-radius:8px;background:var(--a-acc);display:block}.ap .sd .bn small{display:block;font-weight:500;color:var(--a-mu);font-size:12px}' +
+  '.ap .sd a{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;color:var(--a-mu);font-size:14px}.ap .sd a.on{background:var(--a-acc-soft);color:var(--a-ink);font-weight:600}' +
+  '.ap .sd a em{font-style:normal;font-size:12px;font-weight:700;background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;line-height:19px}' +
+  '.ap .sd .gp{font-size:11px;letter-spacing:.06em;color:var(--a-mu);padding:16px 10px 6px;font-weight:600}' +
+  '.ap .sd .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--a-ln);font-size:13px}.ap .sd .me i{width:30px;height:30px;border-radius:50%;background:var(--a-ln);display:block}.ap .sd .me small{display:block;color:var(--a-mu);font-size:12px}' +
+  '.ap .mn{display:flex;flex-direction:column;min-width:0;position:relative}' +
+  '.ap .tb{height:60px;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid var(--a-ln);background:var(--a-card)}.ap .tb h4{font-size:18px;font-weight:700;letter-spacing:-.01em}.ap .tb .d{font-size:13px;color:var(--a-mu)}.ap .tb .sp{flex:1}' +
+  '.ap .tb .ch{font-size:13px;border:1px solid var(--a-ln);border-radius:8px;padding:5px 10px;color:var(--a-mu);background:var(--a-card)}.ap .tb .pb{font-size:13px;font-weight:600;border-radius:8px;padding:7px 12px;background:var(--a-ink);color:var(--a-card)}' +
+  '.ap .bd{padding:20px 26px;display:flex;flex-direction:column;gap:16px;min-height:0;flex:1}' +
+  '.ap .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.ap .k{background:var(--a-card);border:1px solid var(--a-ln);border-radius:12px;padding:14px 16px}' +
+  '.ap .k .l{font-size:13px;color:var(--a-mu)}.ap .k .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}.ap .k .v small{font-size:14px;font-weight:600;margin-left:2px}.ap .k .s{font-size:12px;color:var(--a-mu);margin-top:4px}' +
+  '.ap .k.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--a-ln));background:color-mix(in srgb,var(--bad-soft) 70%,var(--a-card))}.ap .k.bad .v{color:var(--bad)}.ap .k.bad .s{color:var(--bad);font-weight:600}.ap .k.warn .v{color:var(--warn)}' +
+  '.ap .row{display:grid;grid-template-columns:1fr 300px;gap:16px;min-height:0;flex:1}' +
+  '.ap .cd{background:var(--a-card);border:1px solid var(--a-ln);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}' +
+  '.ap .cd .ch2{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--a-ln);font-weight:700;font-size:14px}.ap .cd .ch2 span{font-weight:500;color:var(--a-mu);font-size:12px}' +
+  '.ap table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.ap th{font-size:12px;color:var(--a-mu);font-weight:500;text-align:left;padding:9px 14px;border-bottom:1px solid var(--a-ln);background:color-mix(in srgb,var(--a-bg) 50%,var(--a-card))}' +
+  '.ap td{padding:10px 14px;border-bottom:1px solid var(--a-ln);font-size:13.5px;white-space:nowrap}.ap td.r,.ap th.r{text-align:right}.ap tr.hl td{background:color-mix(in srgb,var(--bad-soft) 75%,var(--a-card))}' +
+  '.pl{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;line-height:20px}.pl.ok{background:var(--a-acc-soft);color:var(--a-acc)}.pl.bad{background:var(--bad-soft);color:var(--bad)}.pl.wn{background:var(--warn-soft);color:var(--warn)}.pl.mu{background:var(--a-bg);color:var(--a-mu)}' +
+  '.ap .al{padding:14px 16px;display:flex;flex-direction:column;gap:10px}' +
+  '.ap .act{border:1px solid color-mix(in srgb,var(--bad) 40%,var(--a-ln));background:color-mix(in srgb,var(--bad-soft) 60%,var(--a-card));border-radius:10px;padding:12px 13px}' +
+  '.ap .act.w{border-color:color-mix(in srgb,var(--warn) 40%,var(--a-ln));background:color-mix(in srgb,var(--warn-soft) 60%,var(--a-card))}.ap .act.n{border-color:var(--a-ln);background:var(--a-card)}' +
+  '.ap .act .t{font-weight:700;font-size:13.5px}.ap .act .x{font-size:12.5px;color:var(--a-mu);margin-top:3px;line-height:1.45}' +
+  '.ap .act .bt{display:inline-block;margin-top:9px;font-size:12.5px;font-weight:600;border-radius:7px;padding:5px 10px;background:var(--a-ink);color:var(--a-card)}.ap .act .bt.o{background:transparent;color:var(--a-ink);border:1px solid var(--a-ln)}' +
+  '.ap .sub{font-size:12px;color:var(--a-mu)}.ap .split{display:flex;gap:6px;align-items:center}' +
+  '.ap .bar2{height:7px;border-radius:4px;background:var(--a-bg);overflow:hidden;width:120px}.ap .bar2 i{display:block;height:100%;background:var(--a-acc);border-radius:4px}.ap .bar2.bad i{background:var(--bad)}.ap .bar2.wn i{background:var(--warn)}' +
+  '.ap .gb{display:grid;grid-template-columns:128px repeat(7,1fr);font-size:12.5px;flex:1}.ap .gb>div{border-bottom:1px solid var(--a-ln);border-right:1px solid var(--a-ln);padding:6px 8px;position:relative;min-height:62px}' +
+  '.ap .gb .hd{min-height:0;font-size:12px;color:var(--a-mu);text-align:center;padding:8px 4px;background:color-mix(in srgb,var(--a-bg) 50%,var(--a-card))}.ap .gb .hd b{display:block;color:var(--a-ink);font-size:13px}.ap .gb .hd.td b{color:var(--a-acc)}' +
+  '.ap .gb .rl{font-weight:600;font-size:13px;display:flex;flex-direction:column;justify-content:center}.ap .gb .rl small{font-weight:400;color:var(--a-mu);font-size:11.5px}' +
+  '.ap .bk{position:absolute;top:6px;bottom:6px;border-radius:7px;padding:4px 7px;font-size:11.5px;text-overflow:ellipsis;line-height:1.3;background:var(--a-acc-soft);border-left:3px solid var(--a-acc);overflow:hidden;white-space:nowrap;z-index:1}.ap .bk b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}' +
+  '.ap .bk.t{bottom:auto;height:calc(50% - 8px)}.ap .bk.u{top:auto;height:calc(50% - 8px)}.ap .bk.t,.ap .bk.u{padding:3px 7px}.ap .bk.bad{background:var(--bad-soft);border-left-color:var(--bad);color:var(--a-ink)}.ap .bk.mu{background:var(--a-bg);border-left-color:var(--a-mu)}' +
+  '.ap .lm{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:14px 16px}.ap .lm div{border-radius:9px;padding:9px 10px;background:var(--a-acc-soft);font-size:12px}.ap .lm div b{display:block;font-size:14px}.ap .lm div.st{background:var(--bad-soft);color:var(--bad)}.ap .lm div.st b{color:var(--bad)}.ap .lm div.id{background:var(--a-bg);color:var(--a-mu)}' +
+  '.ap .ix{display:grid;grid-template-columns:270px 1fr 290px;gap:16px;flex:1;min-height:0}.ap .qi{padding:11px 14px;border-bottom:1px solid var(--a-ln);display:flex;justify-content:space-between;gap:8px;font-size:13px}.ap .qi.on{background:var(--a-acc-soft)}.ap .qi b{display:block;font-size:13.5px}.ap .qi .c{font-weight:700;font-size:13px;color:var(--a-acc);align-self:center}' +
+  '.ap .doc{padding:16px 18px;font-size:13.5px;line-height:1.6;display:flex;flex-direction:column;gap:10px}.ap .doc h5{font-size:17px}.ap .doc ol{padding-left:18px}.ap .doc .stamp{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--a-mu)}' +
+  '.ap .pp{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--a-ln);font-size:13px}.ap .pp i{width:28px;height:28px;border-radius:50%;background:var(--a-bg);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:var(--a-mu);flex:none}.ap .pp .sp{flex:1}' +
+  /* phone */
+  '.mp{width:360px;height:760px;font-family:var(--app-f);color:var(--a-ink);background:var(--a-bg);font-size:14px;line-height:1.45;display:flex;flex-direction:column}' +
+  '.mp .stt{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:600}.mp .stt span{letter-spacing:1px;font-size:11px}' +
+  '.mp .hd{padding:8px 20px 12px;display:flex;justify-content:space-between;align-items:center}.mp .hd h4{font-size:21px;font-weight:700;letter-spacing:-.02em}.mp .hd .wk{font-size:13px;color:var(--a-mu)}' +
+  '.mp .bd{padding:0 16px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:hidden}' +
+  '.mp .cd{background:var(--a-card);border-radius:16px;padding:16px}.mp .cd.bad{background:color-mix(in srgb,var(--bad-soft) 75%,var(--a-card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 35%,transparent)}' +
+  '.mp .cd .l,.mp .l{font-size:13px;color:var(--a-mu)}.mp .cd .v{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.mp .cd.bad .v{color:var(--bad)}' +
+  '.mp .li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--a-ln);font-size:14px;gap:8px}.mp .li:last-child{border-bottom:0}.mp .li small{display:block;color:var(--a-mu);font-size:12.5px}.mp .li b{font-variant-numeric:tabular-nums}' +
+  '.mp .cta{margin:10px 16px 0;height:52px;border-radius:14px;background:var(--a-acc);color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center}' +
+  '.mp .cta2{margin:8px 16px 0;height:46px;border-radius:14px;background:var(--a-card);font-weight:600;font-size:15px;display:grid;place-items:center;color:var(--a-ink)}' +
+  '.mp .tbb{margin-top:12px;height:66px;border-top:1px solid var(--a-ln);background:var(--a-card);display:grid;grid-template-columns:repeat(4,1fr);font-size:11.5px;color:var(--a-mu);text-align:center;padding-top:10px}.mp .tbb i{display:block;width:22px;height:22px;border-radius:6px;background:var(--a-ln);margin:0 auto 4px}.mp .tbb .on{color:var(--a-acc);font-weight:600}.mp .tbb .on i{background:var(--a-acc)}' +
+  '.mp .chips{display:flex;gap:6px;flex-wrap:wrap}.mp .chips span{border:1px solid var(--a-ln);background:var(--a-card);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}.mp .chips span.on{background:var(--a-acc);border-color:var(--a-acc);color:#fff}.mp .chips span.st{border-color:var(--bad);color:var(--bad)}' +
+  '.mp .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mp .grid3 span{background:var(--a-card);border-radius:12px;text-align:center;padding:12px 0;font-weight:700;font-size:15px;border:1px solid var(--a-ln)}.mp .grid3 span.on{border:2px solid var(--a-acc);color:var(--a-acc)}.mp .grid3 span small{display:block;font-size:11px;color:var(--a-mu);font-weight:500}' +
+  /* kick 2: toast + phone button press */
+  '.ap .toast{position:absolute;right:26px;top:72px;z-index:5;background:var(--a-ink);color:var(--a-card);border-radius:12px;padding:12px 16px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);opacity:0}' +
+  '.ap .toast.on{opacity:1}.ap .toast i{width:10px;height:10px;border-radius:50%;background:#33c3a8;box-shadow:0 0 0 4px rgba(51,195,168,.25);flex:none}.ap .toast small{display:block;opacity:.7;font-size:12px}' +
+  '.mp .cta.press{transform:scale(.95);filter:brightness(.9)}' +
+  /* kick 3: scan */
+  '.ap .cd.scn{position:relative}.ap .scnb{position:absolute;left:0;right:0;height:38px;pointer-events:none;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--a-acc) 16%,transparent));border-bottom:2px solid var(--a-acc);opacity:0;transition:top .16s linear,opacity .2s}' +
+  '.ap .cd.scn tbody tr .pl{opacity:0;transform:translateX(6px);transition:.22s}.ap .cd.scn tbody tr.ok .pl{opacity:1;transform:none}.ap .cd.scn tbody tr.hl:not(.ok) td{background:transparent}.ap .cd.scn tbody tr.hl.ok td{animation:hlin .6s ease-out}' +
+  '@keyframes hlin{from{background:color-mix(in srgb,var(--bad) 32%,var(--a-card))}}.ap .stamp2{font-variant-numeric:tabular-nums;font-size:12px;color:var(--a-acc);font-weight:500}' +
+  /* kick 4: LED + TV */
+  '.led{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;background:radial-gradient(circle at 35% 35%,#d9fff6 0 18%,#33c3a8 40%,#1d8f7b 100%);box-shadow:0 0 0 2px rgba(51,195,168,.16),0 0 10px rgba(51,195,168,.75)}' +
+  '.led.st{background:radial-gradient(circle at 35% 35%,#ffe1e1 0 18%,#ff4d4d 42%,#b51f1f 100%);box-shadow:0 0 0 2px rgba(255,77,77,.18),0 0 12px rgba(255,77,77,.9)}' +
+  '.led.id{background:radial-gradient(circle at 35% 35%,#fff1d6 0 18%,#f5b041 42%,#b9771a 100%);box-shadow:0 0 0 2px rgba(245,176,65,.16),0 0 9px rgba(245,176,65,.6)}' +
+  '@media (prefers-reduced-motion:no-preference){.led.st{animation:ledb 1.2s steps(1,end) infinite}.led.id{animation:ledp 2.6s ease-in-out infinite}.ap .toast{transform:translateY(-12px);transition:.35s cubic-bezier(.2,.8,.2,1)}.ap .toast.on{transform:none}.mp .cta{transition:.2s}}' +
+  '@keyframes ledb{55%{opacity:.18;box-shadow:none}}@keyframes ledp{50%{opacity:.5}}' +
+  '.tvp{width:1600px;height:900px;background:#0a0e10;color:#dfe9eb;font-family:var(--app-f);display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:auto 1fr auto;gap:28px 40px;padding:36px 44px;font-variant-numeric:tabular-nums;line-height:1.4}' +
+  '.tvp .hd2{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#7f9095;border-bottom:1px solid #1c2529;padding-bottom:18px}.tvp .hd2 b{color:#e9f3f1;font-size:26px}.tvp .hd2 .ck{font-size:30px;color:#e9f3f1}' +
+  '.tvp .lbl{font-size:18px;color:#7f9095;letter-spacing:.06em}.tvp .big,.tvp .ck,.tvp .row3 b,.tvp .lm2>div>div{font-family:var(--mono)}' +
+  '.tvp .big{font-size:128px;line-height:1;color:#f1f7f6;letter-spacing:-.04em;margin-top:8px}.tvp .big small{font-size:40px;color:#7f9095;letter-spacing:0}' +
+  '.tvp .bar3{height:16px;border-radius:8px;background:#172024;margin-top:22px;position:relative}.tvp .bar3 i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1f9c86,#3fd5b8);border-radius:8px;transition:width .8s}.tvp .bar3 em{position:absolute;top:-8px;bottom:-8px;width:3px;background:#e9f3f1;right:0}' +
+  '.tvp .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}.tvp .row3 div{background:#111a1d;border:1px solid #1c2529;border-radius:12px;padding:16px 18px;font-size:16px;color:#7f9095}.tvp .row3 b{display:block;font-size:40px;color:#e9f3f1;font-weight:600;margin-top:4px}.tvp .row3 b.r{color:#ff7272}' +
+  '.tvp .hrs{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;align-items:end;height:130px;margin-top:26px}.tvp .hrs div{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;height:100%;font-size:14px;color:#7f9095}.tvp .hrs i{display:block;width:100%;border-radius:5px 5px 0 0;background:#1f9c86}.tvp .hrs i.w{background:#e6862f}' +
+  '.tvp .lm2{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start}.tvp .lm2>div{background:#0f171a;border:1px solid #1c2529;border-radius:12px;padding:16px;font-size:24px;color:#e9f3f1;display:flex;flex-direction:column;gap:6px}.tvp .lm2>div span{font-size:15px;color:#7f9095}.tvp .lm2>div.st{border-color:#5a2226;background:#1a0f11}.tvp .lm2>div.st span{color:#ff8b8b}.tvp .lm2 .led{width:14px;height:14px;margin-right:10px}' +
+  '.tvp .ord{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;border-top:1px solid #1c2529;padding-top:20px}.tvp .ord div{font-size:18px;color:#9fb0b4}.tvp .ord b{display:block;color:#e9f3f1;font-size:22px}.tvp .ord .r,.tvp .ord .r b{color:#ff8080}';
+  var SHEET = null;
+  try { if ('adoptedStyleSheets' in Document.prototype && 'replaceSync' in CSSStyleSheet.prototype) { SHEET = new CSSStyleSheet(); SHEET.replaceSync(IN); } } catch (e) { SHEET = null; }
+
+  /* ====================== draw + fit ====================== */
+  var SIZE = { pc: [1200, 760], ph: [360, 760], tv: [1600, 900] }, LBL = { pc: 'PC', ph: '휴대폰', tv: '벽 TV' };
+  function draw(el, key, kind, real) {
+    var s = S[key], w = SIZE[kind][0], h = SIZE[kind][1];
+    var fit = '<div class="dv-fit' + (kind === 'ph' ? ' dv-scr' : '') + '" data-w="' + w + '" data-h="' + h + '"' + (real ? ' style="width:' + w + 'px"' : '') + '><div class="dv-host" style="width:' + w + 'px;height:' + h + 'px"></div></div>';
+    el.innerHTML = kind === 'pc' ? '<div class="dv-win"' + (real ? ' style="width:' + (w + 2) + 'px"' : '') + '><div class="dv-wb"><i></i><i></i><i></i><span class="dv-url">' + s.url + '</span></div>' + fit + '</div>'
+      : kind === 'tv' ? '<div class="dv-tv"' + (real ? ' style="width:' + (w + 28) + 'px"' : '') + '>' + fit + '</div><div class="dv-stand"></div>'
+      : '<div class="dv-ph">' + fit + '</div>';
+    var host = el.querySelector('.dv-host'), root = host.attachShadow({ mode: 'open' });
+    if (SHEET) root.adoptedStyleSheets = [SHEET]; else { var st = D.createElement('style'); st.textContent = IN; root.appendChild(st); }
+    var inner = D.createElement('div'); inner.className = { pc: 'ap', ph: 'mp', tv: 'tvp' }[kind];
+    inner.innerHTML = s[kind](); root.appendChild(inner);
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', s.n + ' ' + LBL[kind] + ' 예시 화면');
+    fitAll(el);
+    return inner;
+  }
+  function fitAll(root) {
+    (root || D).querySelectorAll('.dv-fit').forEach(function (f) {
+      var w = +f.dataset.w, h = +f.dataset.h, cw = f.clientWidth; if (!cw) return;
+      var k = cw / w; f.style.height = (h * k) + 'px'; f.firstElementChild.style.transform = 'scale(' + k + ')';
+    });
+  }
+  var inner = function (el) { var h = el && el.querySelector('.dv-host'); return h && h.shadowRoot ? h.shadowRoot.lastElementChild : null; };
+  var scaleOf = function (el) { var h = el.querySelector('.dv-host'); return h.getBoundingClientRect().width / (+h.parentElement.dataset.w); };
+
+  /* kick 4 — the TV ticks (only while one is on screen) */
+  var odo = 46280, sec = 7;
+  setInterval(function () {
+    if (RM || D.hidden) return; var tvs = [].slice.call(D.querySelectorAll('.dv-tvw')).filter(function (t) { return t.offsetParent; }).map(inner).filter(Boolean);
+    var lens = D.querySelector('.dv-lens:not([hidden])'); if (lens) { var li_ = inner(lens); if (li_ && li_.classList.contains('tvp')) tvs.push(li_); }
+    if (!tvs.length) return; odo += 6 + Math.round(Math.random() * 8); sec = (sec + 1) % 60; var pc = Math.min(100, odo / 520);
+    tvs.forEach(function (t) {
+      t.querySelectorAll('.odo').forEach(function (e) { e.textContent = odo.toLocaleString('en-US'); });
+      t.querySelectorAll('.tclk').forEach(function (e) { e.textContent = '18:42:' + String(sec).padStart(2, '0'); });
+      t.querySelectorAll('.tpct').forEach(function (e) { e.textContent = Math.floor(pc); });
+      t.querySelectorAll('.tbar').forEach(function (e) { e.style.width = pc.toFixed(1) + '%'; });
+    });
+  }, 1000);
+
+  /* ====================== the real-size view (phones) ====================== */
+  var lensEl = null, lensFrom = null;
+  function lens(key, kind) {
+    if (!lensEl) {
+      lensEl = D.createElement('div'); lensEl.className = 'dv-lens dv-tok'; lensEl.hidden = true;
+      lensEl.setAttribute('role', 'dialog'); lensEl.setAttribute('aria-modal', 'true'); lensEl.setAttribute('aria-labelledby', 'dvLensT');
+      lensEl.innerHTML = '<div class="dv-lh"><div><b id="dvLensT"></b><small>옆으로 밀어 보세요. 휴대폰을 가로로 돌리면 더 넓게 보입니다.</small></div><button type="button" class="dv-lx">닫기</button></div><div class="dv-lb"><div class="dv-lw"></div></div>';
+      D.body.appendChild(lensEl);
+      lensEl.querySelector('.dv-lx').addEventListener('click', closeLens);
+      D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lensEl.hidden) closeLens(); });
+    }
+    lensFrom = D.activeElement;
+    lensEl.querySelector('#dvLensT').textContent = (kind === 'tv' ? '벽 TV 화면' : 'PC 화면') + ' · 실제 크기';
+    var w = lensEl.querySelector('.dv-lw'); w.style.width = (kind === 'tv' ? 1628 : 1202) + 'px';
+    lensEl.hidden = false; D.documentElement.style.overflow = 'hidden';
+    draw(w, key, kind, true); lensEl.querySelector('.dv-lx').focus();
+  }
+  function closeLens() { lensEl.hidden = true; D.documentElement.style.overflow = ''; lensEl.querySelector('.dv-lw').innerHTML = ''; if (lensFrom && lensFrom.focus) lensFrom.focus(); }
+
+  /* ====================== a trade board (landing · MES) ====================== */
+  var ICO = {
+    pc: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3.5" width="16" height="10.5" rx="1.5"/><path d="M7 17h6M10 14v3"/></svg>',
+    ph: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5.5" y="2" width="9" height="16" rx="2"/><path d="M9 15.5h2"/></svg>',
+    both: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="4" width="12" height="9" rx="1.2"/><rect x="13" y="7" width="5.5" height="10" rx="1.3"/></svg>',
+    tv: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="3" width="17" height="11" rx="1"/><path d="M8 17h4M10 14v3"/></svg>'
+  };
+  function board(root) {
+    var key = root.getAttribute('data-dv-gal'), s = S[key]; if (!s) return;
+    var go = root.getAttribute('data-dv-go') || '', goT = root.getAttribute('data-dv-go-t') || '단계별 화면과 값 보기';
+    var devs = [['pc', 'PC'], ['ph', '휴대폰'], ['both', '나란히']].concat(s.tv ? [['tv', '벽 TV']] : []);
+    root.classList.add('dv-gal', 'dv-tok');
+    root.innerHTML = '<div class="dv-board"><div class="dv-bh"><div class="dv-tt">' + s.title + '<span>' + s.sub + '</span></div>' +
+      '<div class="dv-seg" role="group" aria-label="보는 기기">' + devs.map(function (d) { return '<button type="button" data-v="' + d[0] + '" aria-pressed="false">' + ICO[d[0]] + d[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="dv-show v-pc"><div class="dv-pcw"></div><div class="dv-phw"></div>' + (s.tv ? '<div class="dv-tvw"></div>' : '') +
+      '<svg class="dv-sig" aria-hidden="true"></svg><button type="button" class="dv-tap" aria-label="휴대폰 화면의 「' + s.ph().match(/<div class="cta">(.*?)<\/div>/)[1] + '」 단추 눌러 보기"></button><span class="dv-hint" aria-hidden="true">눌러 보세요</span></div>' +
+      '<button type="button" class="dv-zoom" hidden>PC 화면 실제 크기로 보기</button>' +
+      '<ul class="dv-notes">' + s.notes.map(function (n) { return '<li><b>' + n[0] + '</b><p>' + n[1] + '</p></li>'; }).join('') + '</ul>' +
+      '<div class="dv-bf"><span>화면 속 이름과 숫자는 예시입니다.</span>' + (go ? '<a href="' + go + '">' + goT + ' <span aria-hidden="true">↓</span></a>' : '') + '</div></div>';
+    var show = root.querySelector('.dv-show'), seg = root.querySelector('.dv-seg'), zoom = root.querySelector('.dv-zoom');
+    var pcw = show.querySelector('.dv-pcw'), phw = show.querySelector('.dv-phw'), tvw = show.querySelector('.dv-tvw');
+    var sig = show.querySelector('.dv-sig'), tap = show.querySelector('.dv-tap'), hint = show.querySelector('.dv-hint');
+    draw(pcw, key, 'pc'); draw(phw, key, 'ph'); if (tvw) draw(tvw, key, 'tv');
+    var dev = null, cur = 'pc', firing = false, seen = false;
+    var eff = function () { return dev || (narrow() ? 'ph' : 'pc'); };
+    function rel(r) { var b = show.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; }
+    function placeTap() {
+      if (cur !== 'both') return; var c = inner(phw).querySelector('.cta'); if (!c) return; var r = rel(c.getBoundingClientRect());
+      var hh = Math.max(r.h, 44), ww = Math.max(r.w, 44);
+      tap.style.left = (r.x + r.w / 2 - ww / 2) + 'px'; tap.style.top = (r.y + r.h / 2 - hh / 2) + 'px'; tap.style.width = ww + 'px'; tap.style.height = hh + 'px';
+      hint.style.left = (r.x + r.w / 2) + 'px'; hint.style.top = (r.y + r.h / 2 - hh / 2 - 8) + 'px';
+    }
+    function set(v, user) {
+      cur = v; show.className = 'dv-show v-' + v;
+      seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+      zoom.hidden = v === 'ph'; zoom.textContent = v === 'tv' ? '벽 TV 화면 실제 크기로 보기' : 'PC 화면 실제 크기로 보기';
+      raf(function () { fitAll(show); placeTap(); if (user) scan(); });
+    }
+    seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; dev = b.dataset.v; set(dev, true); });
+    seg.addEventListener('keydown', function (e) {
+      var bs = [].slice.call(seg.querySelectorAll('button')), i = bs.indexOf(D.activeElement); if (i < 0) return;
+      var n = e.key === 'ArrowRight' ? (i + 1) % bs.length : e.key === 'ArrowLeft' ? (i + bs.length - 1) % bs.length : -1;
+      if (n > -1) { e.preventDefault(); bs[n].focus(); }
+    });
+    zoom.addEventListener('click', function () { lens(key, cur === 'tv' ? 'tv' : 'pc'); });
+
+    /* kick 2 */
+    var ev = EV[key];
+    tap.addEventListener('click', function () {
+      if (firing) return; firing = true; tap.classList.add('done'); hint.hidden = true;
+      var ap = inner(pcw), mp = inner(phw), cta = mp.querySelector('.cta'), tgt = ap.querySelector(ev.sel) || ap.querySelector('.k');
+      cta.classList.add('press'); setTimeout(function () { cta.classList.remove('press'); }, 180);
+      var a = rel(cta.getBoundingClientRect()), b = rel(tgt.getBoundingClientRect());
+      var x1 = a.x + a.w / 2, y1 = a.y + a.h / 2, x2 = b.x + b.w / 2, y2 = b.y + b.h / 2;
+      sig.setAttribute('viewBox', '0 0 ' + show.offsetWidth + ' ' + show.offsetHeight);
+      var land = function () {
+        var rip = D.createElement('div'); rip.className = 'dv-rip'; rip.style.cssText = 'left:' + b.x + 'px;top:' + b.y + 'px;width:' + b.w + 'px;height:' + b.h + 'px' + (RM ? ';box-shadow:0 0 0 3px var(--dv-acc)' : '');
+        show.appendChild(rip); setTimeout(function () { rip.remove(); }, RM ? 1400 : 1000);
+        if (ev.val) { var v = ap.querySelector(ev.val[0]); if (v) v.innerHTML = ev.val[1]; }
+        var to = ap.querySelector('.toast'); if (!to) { to = D.createElement('div'); to.className = 'toast'; ap.querySelector('.mn').appendChild(to); }
+        to.innerHTML = '<i></i><div>방금 · 휴대폰에서<br><b>' + ev.t + '</b><small>' + ev.x + '</small></div>'; raf(function () { to.classList.add('on'); });
+        setTimeout(function () { sig.innerHTML = ''; }, 500);
+        setTimeout(function () { to.classList.remove('on'); firing = false; }, 3200);
+      };
+      if (RM) return land();
+      var d = 'M' + x1 + ' ' + y1 + ' C ' + (x1 - 40) + ' ' + (Math.min(y1, y2) - 90) + ', ' + (x2 + 80) + ' ' + (Math.min(y1, y2) - 90) + ', ' + x2 + ' ' + y2;
+      sig.innerHTML = '<path class="tr" d="' + d + '"/><circle class="gl" r="13"/><circle class="gl" r="7"/><circle class="hd" r="5"/>';
+      var p = sig.querySelector('.tr'), L = p.getTotalLength(), cs = sig.querySelectorAll('circle'), t0 = performance.now(), T = 720;
+      (function f(t) {
+        var k = Math.min(1, (t - t0) / T), q = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        cs.forEach(function (c, i) { var pt = p.getPointAtLength(L * Math.max(0, q - i * 0.035)); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); });
+        p.style.opacity = 1 - k * .4; if (k < 1) raf(f); else land();
+      })(t0);
+    });
+
+    /* kick 3 — mart · restaurant: the table is checked line by line */
+    var tok = 0;
+    function scan() {
+      var my = ++tok; if (!(key === 'mart' || key === 'restaurant') || !(cur === 'pc' || cur === 'both')) return;
+      var ap = inner(pcw), cd = [].slice.call(ap.querySelectorAll('.row>.cd')).filter(function (c) { return c.querySelector('tbody'); })[0]; if (!cd) return;
+      var rows = [].slice.call(cd.querySelectorAll('tbody tr')), hdr = cd.querySelector('.ch2>span'); if (!hdr.dataset.o) hdr.dataset.o = hdr.textContent;
+      if (RM) { cd.classList.remove('scn'); return; }
+      cd.classList.add('scn'); rows.forEach(function (r) { r.classList.remove('ok'); });
+      var bar = cd.querySelector('.scnb'); if (!bar) { bar = D.createElement('div'); bar.className = 'scnb'; cd.appendChild(bar); }
+      var k = scaleOf(pcw), cr = cd.getBoundingClientRect(), t0 = performance.now(), i = 0; bar.style.opacity = 1;
+      (function step() {
+        if (my !== tok) return;
+        if (i >= rows.length) { bar.style.opacity = 0; hdr.innerHTML = '<span class="stamp2">대조 끝 · ' + rows.length + '줄 · ' + ((performance.now() - t0) / 1000).toFixed(1) + '초</span>'; setTimeout(function () { if (my === tok) hdr.textContent = hdr.dataset.o; }, 2800); return; }
+        var r = rows[i].getBoundingClientRect(); bar.style.top = ((r.bottom - cr.top) / k - 38) + 'px'; hdr.innerHTML = '<span class="stamp2">대조 중 · ' + (i + 1) + ' / ' + rows.length + '</span>';
+        setTimeout(function () { if (my !== tok) return; rows[i].classList.add('ok'); i++; step(); }, 150);
+      })();
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting && !seen) { seen = true; scan(); io.disconnect(); } }, { threshold: .35 });
+      io.observe(show);
+    }
+    set(eff());
+    var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (dev === null && eff() !== cur) set(eff()); else { fitAll(root); placeTap(); } }, 80); });
+  }
+
+  /* ====================== first page hero (kick 1 「설계도에서 화면으로」) ====================== */
+  function duo(root) {
+    var key = root.getAttribute('data-dv-duo'); if (!S[key]) return;
+    root.classList.add('dv-duo', 'dv-tok');
+    root.innerHTML = '<div class="dv-pcw"></div><div class="dv-phw"></div>';
+    var pcw = root.querySelector('.dv-pcw'), phw = root.querySelector('.dv-phw');
+    draw(pcw, key, 'pc'); draw(phw, key, 'ph');
+    var timers = [], btn = D.querySelector('[data-dv-replay]');
+    function play() {
+      var fit = pcw.querySelector('.dv-fit'), host = fit.querySelector('.dv-host'), ap = inner(pcw); if (!ap || RM) return;
+      timers.forEach(clearTimeout); timers = []; var old = fit.querySelector('.dv-bpw'); if (old) old.remove();
+      host.classList.remove('bp-wipe'); host.classList.add('bp-hide'); phw.classList.add('bp-off');
+      var k = scaleOf(pcw), base = host.getBoundingClientRect();
+      var R = function (el) { var r = el.getBoundingClientRect(); return [(r.left - base.left) / k, (r.top - base.top) / k, r.width / k, r.height / k]; };
+      var els = [ap.querySelector('.sd'), ap.querySelector('.tb')].concat([].slice.call(ap.querySelectorAll('.kp .k')), [].slice.call(ap.querySelectorAll('.row>.cd')));
+      var g = '', moves = [];
+      els.forEach(function (el, i) {
+        var b = R(el), x = b[0], y = b[1], w = b[2], h = b[3], d = 0.2 + i * 0.17, sd = d + 0.5;
+        g += '<rect class="bl" pathLength="1" x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="' + (i < 2 ? 0 : 11) + '" style="--d:' + d.toFixed(2) + 's"/>';
+        [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(function (p) { g += '<rect class="sn" x="' + (p[0] - 4) + '" y="' + (p[1] - 4) + '" width="8" height="8" style="--d:' + sd.toFixed(2) + 's"/>'; });
+        moves.push([d, x, y]);
+      });
+      var tEnd = 0.2 + els.length * 0.17 + 0.5;
+      g += '<g class="dmg" style="--d:' + tEnd.toFixed(2) + 's"><path class="dm" d="M0 744 H1200 M2 734 V754 M1198 734 V754"/><rect class="lb" x="550" y="728" width="100" height="32" rx="4"/><text x="572" y="752">1200</text><path class="dm" d="M1188 0 V760 M1178 2 H1198 M1178 758 H1198"/><rect class="lb" x="1136" y="364" width="66" height="32" rx="4"/><text x="1145" y="388">760</text></g>';
+      var kk = ap.querySelectorAll('.kp .k'), tb = ap.querySelector('.row>.cd');
+      var tw = function (t) { return [].slice.call(t).reduce(function (n, c) { return n + (/[ㄱ-힝]/.test(c) ? 22 : 13.5); }, 0) + 28; };
+      [[kk[1], '앱 정산 · 15분마다 읽음', [0.5, 1], [-40, 92]], [kk[2], '입금이 0이면 빨강', [0.5, 1], [-30, 170]], [tb, '주문 한 건까지 맞춰 봄', [0.3, 0.55], [-40, 150]]].forEach(function (a, i) {
+        var b = R(a[0]), px = b[0] + b[2] * a[2][0], py = b[1] + b[3] * a[2][1], lx = px + a[3][0], ly = py + a[3][1], W = tw(a[1]), d = tEnd + 0.25 + i * 0.32;
+        g += '<g class="an" style="--d:' + d.toFixed(2) + 's"><circle cx="' + px + '" cy="' + py + '" r="6" fill="var(--dv-cad)"/><path class="dm" d="M' + px + ' ' + py + ' L' + (lx + 14) + ' ' + (ly - 18) + '"/><rect class="lb" x="' + lx + '" y="' + (ly - 18) + '" width="' + (W + 34) + '" height="40" rx="6"/><circle cx="' + (lx + 20) + '" cy="' + (ly + 2) + '" r="12" fill="var(--dv-cad)"/><text x="' + (lx + 20) + '" y="' + (ly + 3) + '" text-anchor="middle" dominant-baseline="central" style="fill:var(--a-card);font-size:16px;font-weight:600">' + (i + 1) + '</text><text x="' + (lx + 42) + '" y="' + (ly + 9) + '">' + a[1] + '</text></g>';
+      });
+      g += '<g class="ch"><line x1="-1400" y1="0" x2="1400" y2="0"/><line x1="0" y1="-900" x2="0" y2="900"/><circle r="11"/><text class="rd" x="-16" y="-14" text-anchor="end">X 0000 · Y 0000</text></g>';
+      var w = D.createElement('div'); w.className = 'dv-bpw'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<svg viewBox="0 0 1200 760" preserveAspectRatio="none">' + g + '</svg>'; fit.appendChild(w);
+      var ch = w.querySelector('.ch'), rd = w.querySelector('.rd'); ch.style.transform = 'translate(600px,380px)';
+      var at = function (t, f) { timers.push(setTimeout(f, t * 1000)); };
+      moves.forEach(function (m) { at(m[0], function () { ch.style.transform = 'translate(' + m[1] + 'px,' + m[2] + 'px)'; rd.textContent = 'X ' + String(Math.round(m[1])).padStart(4, '0') + ' · Y ' + String(Math.round(m[2])).padStart(4, '0'); }); });
+      at(tEnd - 0.1, function () { ch.style.transform = 'translate(1200px,760px)'; rd.textContent = 'X 1200 · Y 0760'; });
+      at(tEnd + 0.6, function () { ch.style.opacity = 0; });
+      var tRev = tEnd + 1.5;
+      at(tRev, function () { host.classList.add('bp-wipe'); host.classList.remove('bp-hide'); w.style.background = 'transparent'; w.querySelectorAll('.bl,.sn,.dmg').forEach(function (n) { n.style.transition = 'opacity .5s'; n.style.opacity = 0; }); });
+      at(tRev + 0.5, function () { phw.classList.remove('bp-off'); });
+      at(tRev + 1.4, function () { w.style.opacity = 0; });
+      at(tRev + 2.1, function () { w.remove(); host.classList.remove('bp-wipe'); });
+      try { sessionStorage.setItem('bigc-bp', '1'); } catch (e) {}
+    }
+    if (btn) { if (RM) btn.hidden = true; else btn.addEventListener('click', play); }
+    var seen = false; try { seen = sessionStorage.getItem('bigc-bp') === '1'; } catch (e) {}
+    if (!seen && !RM && 'IntersectionObserver' in window) {
+      /* it will be drawn from the blueprint: start empty, no fade-out flash */
+      pcw.querySelector('.dv-host').classList.add('bp-hide'); phw.style.transition = 'none'; phw.classList.add('bp-off');
+      raf(function () { raf(function () { phw.style.transition = ''; }); });
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); raf(function () { raf(play); }); } }, { threshold: .5 });
+      io.observe(pcw);
+    }
+    addEventListener('resize', function () { fitAll(root); });
+  }
+
+  /* ====================== header switch ====================== */
+  var mode = load(KEY) || 'auto';
+  var small = function () { return screen.width < 1000; };
+  var devW = function () { return matchMedia('(orientation: landscape)').matches ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height); };
+  var VP0 = 'width=device-width,initial-scale=1,viewport-fit=cover';
+  var effMode = function () { return mode === 'pc' && small() ? 'pc' : mode === 'phone' && !small() ? 'phone' : small() ? 'phone' : 'pc'; };
+  var segs = [], back = null, ov = null, ovFrom = null;
+  function meta() { var m = D.querySelector('meta[name=viewport]'); if (!m) { m = D.createElement('meta'); m.name = 'viewport'; D.head.appendChild(m); } return m; }
+  function keepPlace(fn) {
+    var a = D.elementFromPoint(innerWidth / 2, Math.min(innerHeight * 0.3, 260));
+    while (a && a !== D.body && a.parentElement && a.getBoundingClientRect().height < 60) a = a.parentElement;
+    var atTop = scrollY < 40; fn();
+    raf(function () { raf(function () { if (atTop || !a || a === D.body || a === D.documentElement) scrollTo(0, 0); else a.scrollIntoView({ block: 'start' }); placeBack(); }); });
+  }
+  function forcePC(on) {
+    var m = meta();
+    if (on) { m.setAttribute('content', 'width=1280,initial-scale=' + (devW() / 1280).toFixed(4) + ',viewport-fit=cover'); D.documentElement.classList.add('dv-pc'); }
+    else {
+      D.documentElement.classList.remove('dv-pc');
+      m.setAttribute('content', VP0 + ',maximum-scale=1');  // iOS keeps the zoomed-out scale otherwise
+      setTimeout(function () { m.setAttribute('content', VP0); }, 350);
+    }
+  }
+  function placeBack() {
+    if (!back || !D.documentElement.classList.contains('dv-pc')) return;
+    var v = window.visualViewport, k = v ? v.width / devW() : 1280 / devW();
+    var x = v ? v.offsetLeft + v.width / 2 : innerWidth / 2, y = v ? v.offsetTop + v.height : innerHeight;
+    back.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + k + ') translate(-50%,calc(-100% - 16px - env(safe-area-inset-bottom,0px)))';
+    var sp = D.querySelector('.dv-backsp'); if (sp) sp.style.height = (84 * k) + 'px';
+  }
+  function paintSegs() { var e = effMode(); segs.forEach(function (s) { s.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === e)); }); }); }
+  function openPhone() {
+    if (ov) return; ovFrom = D.activeElement;
+    ov = D.createElement('div'); ov.className = 'dv-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'dvOvT');
+    ov.innerHTML = '<div class="dv-ovb"><div><b id="dvOvT">휴대폰 화면</b><span>휴대폰으로 여셨을 때와 같은 배치입니다. 안에서 그대로 눌러 보실 수 있습니다.</span></div>' +
+      '<button type="button" class="dv-ovx">' + ICO.pc + 'PC 화면으로 돌아가기</button></div><div class="dv-ovs"><div class="dv-ovp"><iframe name="bigc-phone" title="휴대폰 화면 미리보기"></iframe></div></div>';
+    D.body.appendChild(ov); D.documentElement.style.overflow = 'hidden';
+    ov.querySelector('iframe').src = location.href;
+    ov.querySelector('.dv-ovx').addEventListener('click', function () { choose('pc'); });
+    ov.querySelector('.dv-ovx').focus();
+  }
+  function closePhone() { if (!ov) return; ov.remove(); ov = null; D.documentElement.style.overflow = ''; if (ovFrom && ovFrom.focus) ovFrom.focus(); }
+  function choose(want) {
+    var was = effMode();
+    mode = small() ? (want === 'pc' ? 'pc' : 'auto') : (want === 'phone' ? 'phone' : 'auto');
+    store(KEY, mode === 'auto' ? null : mode); paintSegs();
+    var now = effMode(); if (now === was && !(want === 'pc' && ov)) return;
+    if (small()) keepPlace(function () { forcePC(now === 'pc'); });
+    else if (now === 'phone') openPhone(); else closePhone();
+  }
+  function mountSwitch() {
+    if (inFrame) { D.documentElement.classList.add('dv-inframe'); return; }
+    var nav = D.querySelector('.b-hd .b-nav') || D.querySelector('body > header nav, header nav'); if (!nav) return;
+    var s = D.createElement('div'); s.className = 'dv-vw'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', '화면 보기');
+    s.innerHTML = '<button type="button" data-mode="pc" aria-pressed="false">' + ICO.pc + '<span>PC<span class="dv-lt"> 화면</span></span></button><button type="button" data-mode="phone" aria-pressed="false">' + ICO.ph + '<span>휴대폰<span class="dv-lt"> 화면</span></span></button>';
+    var cta = nav.querySelector('.b-btn.fill,.btn.fill'); nav.insertBefore(s, cta || null);
+    s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) choose(b.dataset.mode); });
+    segs.push(s);
+    back = D.createElement('div'); back.className = 'dv-back';
+    back.innerHTML = '<button type="button">' + ICO.ph + '휴대폰 화면으로 돌아가기</button>';
+    back.querySelector('button').addEventListener('click', function () { choose('phone'); });
+    var sp = D.createElement('div'); sp.className = 'dv-backsp'; sp.setAttribute('aria-hidden', 'true');
+    D.body.appendChild(sp); D.body.appendChild(back);
+    if (window.visualViewport) { visualViewport.addEventListener('resize', placeBack); visualViewport.addEventListener('scroll', placeBack); }
+    addEventListener('orientationchange', function () { setTimeout(function () { if (effMode() === 'pc' && small()) forcePC(true); placeBack(); }, 300); });
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov) choose('pc'); });
+    paintSegs();
+    if (effMode() === 'pc' && small()) { forcePC(true); placeBack(); }
+    else if (effMode() === 'phone' && !small()) openPhone();
+  }
+
+  /* ====================== start ====================== */
+  function start() {
+    mountSwitch();
+    D.querySelectorAll('[data-dv-duo]').forEach(duo);
+    D.querySelectorAll('[data-dv-gal]').forEach(board);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { fitAll(D); });
+    window.bigcScreens = { S: S, draw: draw, fit: fitAll };
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script><script src="../_s/config.js"></script><script src="../_s/shell.js" data-root="../" data-page="mes" data-trade="공장 생산관리(MES)" data-region="vn" defer></script></body></html>
