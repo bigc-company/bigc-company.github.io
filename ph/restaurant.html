@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* bigC company — English pages. Standard (261): Pretendard (Latin = Inter), grey page, white cards, one accent (#3182F6), light/dark by device + switch. */
+:root{
+  --bg:#F2F4F6; --card:#FFFFFF; --card2:#F9FAFB; --ink:#191F28; --sub:#4E5968; --mute:#6B7684;
+  --line:#E5E8EB; --line2:#D1D6DB;
+  --acc:#3182F6; --acc-ink:#1B64DA; --on-acc:#FFFFFF; --acc-soft:rgba(49,130,246,.10);
+  --bad:#D93D3D; --bad-soft:rgba(217,61,61,.09); --ok:#12805C;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px -12px rgba(0,0,0,.12);
+  --f:"Pretendard","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:16px; --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101013; --card:#1B1C20; --card2:#222329; --ink:#ECEDEF; --sub:#B0B6BE; --mute:#8B929B;
+  --line:#2C2E34; --line2:#3A3D44;
+  --acc:#4C9AFF; --acc-ink:#7DB4FF; --on-acc:#0B1020; --acc-soft:rgba(76,154,255,.14);
+  --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.12); --ok:#3DD598;
+  --shadow:none; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#101013; --card:#1B1C20; --card2:#222329; --ink:#ECEDEF; --sub:#B0B6BE; --mute:#8B929B;
+  --line:#2C2E34; --line2:#3A3D44;
+  --acc:#4C9AFF; --acc-ink:#7DB4FF; --on-acc:#0B1020; --acc-soft:rgba(76,154,255,.14);
+  --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.12); --ok:#3DD598;
+  --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+@media(min-width:720px){.wrap{padding:0 32px}}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.logo b{color:var(--acc)}
+.logo span{font-weight:500;color:var(--mute);margin-left:6px;font-size:15px}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.top nav a{text-decoration:none;color:var(--sub);font-size:15px;font-weight:500;padding:0 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:10px}
+.top nav a:hover{color:var(--ink);background:var(--card)}
+@media(max-width:719px){.top nav a.hide-m{display:none}}
+.theme{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;color:var(--sub)}
+.theme:hover{background:var(--card);color:var(--ink)}
+.theme svg{width:20px;height:20px}
+
+/* type */
+.eyebrow{font-size:14px;font-weight:600;color:var(--acc-ink);letter-spacing:.01em}
+.h1{font-size:clamp(32px,6.4vw,54px);line-height:1.12;letter-spacing:-.03em;font-weight:800}
+.h2{font-size:clamp(26px,4vw,36px);line-height:1.2;letter-spacing:-.025em;font-weight:750}
+.h3{font-size:18px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+.lead{font-size:18px;color:var(--sub);line-height:1.55}
+.sub{color:var(--sub)}
+.mute{color:var(--mute);font-size:14px}
+
+/* blocks */
+section{padding:56px 0}
+@media(min-width:960px){section{padding:80px 0}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-weight:650;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform .12s var(--ease),background .15s}
+.btn:active{transform:scale(.98)}
+.btn.fill{background:var(--acc);color:var(--on-acc)}
+.btn.fill:hover{background:var(--acc-ink)}
+:root[data-theme="dark"] .btn.fill:hover{background:var(--acc)}
+.btn.line{background:var(--card);border:1px solid var(--line2);color:var(--ink)}
+.btn.soft{background:var(--acc-soft);color:var(--acc-ink)}
+.chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:550;color:var(--sub)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+
+/* footer */
+.foot{border-top:1px solid var(--line);padding:32px 0 40px;color:var(--mute);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.foot a{color:var(--sub);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.foot a:hover{color:var(--ink)}
+.foot b{color:var(--ink)}
+
+/* contact buttons */
+.contact{display:flex;flex-wrap:wrap;gap:10px}
+.contact .btn svg{width:20px;height:20px;flex:none}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+/* Industry pages (restaurant, grocery, travel, office, factory): scene, tiers, steps, form, faq. Moved from index.body.html in WO-089. */
+.hero{padding:40px 0 56px}
+@media(min-width:960px){.hero{padding:64px 0 88px}}
+.hero .grid{display:grid;gap:36px;align-items:center}
+@media(min-width:960px){.hero .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:48px}}
+.hero .h1{margin:12px 0 16px}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 12px}
+.hero .note{font-size:15px;color:var(--sub)}
+.works{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:24px}
+.works .mute{margin-right:4px}
+.bir{margin-top:24px;display:flex;gap:12px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px;color:var(--sub)}
+.bir svg{flex:none;width:20px;height:20px;color:var(--acc);margin-top:2px}
+.bir b{color:var(--ink)}
+
+/* scene */
+.scene{padding:0;overflow:hidden}
+.sc-head{display:flex;align-items:center;gap:10px;padding:16px 18px 12px}
+.sc-head .h3{font-size:17px}
+.sc-head .mute{margin-left:auto;font-size:13px}
+.tabs{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:44px;padding:0 12px;font-size:15px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--acc)}
+.tabs button i{font-style:normal;display:inline-flex;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--bad);color:#fff;font-size:13px;font-weight:700;align-items:center;justify-content:center}
+.pane{padding:16px 18px 18px}
+.pane[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.kpi{background:var(--card2);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.kpi p{font-size:13px;color:var(--mute)}
+.kpi b{display:block;white-space:nowrap;font-size:20px;font-weight:750;letter-spacing:-.02em;margin-top:2px}
+@media(max-width:479px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:first-child{grid-column:1/-1}}
+.kpi small{font-size:13px;color:var(--ok);font-weight:600}
+.kpi small.dn{color:var(--bad)}
+.rows{display:grid}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-child{border-top:0}
+.row .nm b{display:block;font-weight:650}
+.row .nm span{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transform-origin:left;transition:transform .5s var(--ease)}
+.row .v{text-align:right;font-weight:650;min-width:84px}
+.row .v small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.low{color:var(--bad)!important;font-weight:650!important}
+.st-item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.st-item b{font-size:17px}
+.act{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-radius:12px;background:var(--acc-soft)}
+.act p{font-size:14px;color:var(--ink);flex:1 1 200px}
+.act .btn{min-height:44px;padding:0 14px;font-size:15px}
+.act.done{background:var(--card2)}
+.chk{display:grid;gap:8px}
+.chk li{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:15px}
+.chk li .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);margin-top:8px}
+.chk li .amt{font-weight:700;color:var(--bad);white-space:nowrap}
+.chk li span{display:block;font-size:13px;color:var(--mute)}
+.chk{margin:0;padding:0}
+.src{margin-top:12px;font-size:13px;color:var(--mute)}
+
+/* why */
+.why{display:grid;gap:12px;margin-top:28px}
+@media(min-width:720px){.why{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.why .card{padding:22px}
+.why .h3{margin-bottom:6px}
+.why p{color:var(--sub);font-size:15px}
+
+/* tiers */
+.tiers{display:grid;gap:12px;margin-top:28px}
+@media(min-width:720px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1080px){.tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tier{padding:22px;display:flex;flex-direction:column;gap:14px}
+.tier .k{font-size:13px;font-weight:650;color:var(--mute)}
+.tier .h3{margin-top:2px}
+.price .list{font-size:14px;color:var(--mute)}
+.price .list s{text-decoration-thickness:1.5px}
+.price .pilot{white-space:nowrap;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:2px}
+.price .pilot.rng{font-size:22px}
+.price .pl{font-size:13px;color:var(--acc-ink);font-weight:600}
+.price .care{font-size:13px;color:var(--mute);margin-top:4px}
+.tier ul{margin:0;padding:0;display:grid;gap:8px}
+.tier li{list-style:none;padding-left:22px;position:relative;font-size:15px;color:var(--sub)}
+.tier li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:7px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
+.tier .prep{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.tier .prep b{color:var(--sub);font-weight:600;display:block}
+.tier.main{border:1.5px solid var(--acc)}
+.pnote{margin-top:16px;display:grid;gap:4px;font-size:15px;color:var(--sub)}
+
+/* steps */
+.steps{display:grid;gap:12px;margin-top:28px;counter-reset:s}
+@media(min-width:720px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.steps .card{padding:22px}
+.steps .n{width:32px;height:32px;border-radius:10px;background:var(--acc-soft);color:var(--acc-ink);font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.steps p{color:var(--sub);font-size:15px;margin-top:4px}
+
+/* form */
+.ask{display:grid;gap:24px;margin-top:28px}
+@media(min-width:960px){.ask{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.ask .card{padding:22px}
+.fld{margin-bottom:18px}
+.fld>label,.fld>p{display:block;font-weight:650;font-size:15px;margin-bottom:8px}
+.fld input[type=text]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;padding:0 14px}
+.fld input[type=text]:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:15px;font-weight:550;color:var(--sub)}
+.opts button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink);font-weight:650}
+.msg{white-space:pre-wrap;font-size:15px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:180px;color:var(--ink)}
+.msg-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.copied{font-size:14px;color:var(--ok);font-weight:600;min-height:20px;margin-top:8px}
+
+/* faq */
+.faq{margin-top:24px;display:grid;gap:8px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 18px}
+.faq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);flex:none;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq details p{padding:0 0 18px;color:var(--sub)}
+.mid{max-width:760px}
+
+/* added WO-089: shared by all industry pages */
+.chk.plain li .dot{background:var(--acc)}
+.chk li .amt.n{color:var(--sub)}
+.pill{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap;background:var(--card2);color:var(--sub);border:1px solid var(--line)}
+.pill.ok{color:var(--ok)}
+.pill.bad{color:var(--bad);background:var(--bad-soft);border-color:transparent}
+.tl{display:grid;gap:0;margin:0;padding:0}
+.tl li{list-style:none;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.tl li:first-child{border-top:0}
+.tl time{font-weight:700;font-variant-numeric:tabular-nums}
+.tl b{display:block;font-weight:650}
+.tl span{display:block;font-size:13px;color:var(--mute)}
+.sc-head .sample{margin-left:auto;display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink);font-size:13px;font-weight:700;white-space:nowrap}
+.fact{margin-top:16px;font-size:15px;color:var(--sub)}
+</style>
+<script>
+// Contact routes. Empty = not shown. Fill messenger with the Facebook page user name (m.me/<name>), viber with +63 number.
+const CONTACT = { messenger: "", viber: "", email: "hello@bigclab.com" };
+
+// Theme: follows the device; the button cycles auto -> light -> dark. Stored per viewer only.
+(function(){
+  const root = document.documentElement;
+  const get = () => { try { return localStorage.getItem('bigc-theme') || 'auto'; } catch (e) { return 'auto'; } };
+  const set = (v) => { try { localStorage.setItem('bigc-theme', v); } catch (e) {} };
+  const icons = {
+    auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'
+  };
+  const names = { auto: 'Theme: device', light: 'Theme: light', dark: 'Theme: dark' };
+  const apply = (v) => {
+    if (v === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v);
+    document.querySelectorAll('.theme').forEach(b => { b.innerHTML = icons[v]; b.setAttribute('aria-label', names[v]); b.title = names[v]; });
+  };
+  apply(get());
+  document.addEventListener('DOMContentLoaded', () => apply(get()));
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.theme'); if (!b) return;
+    const order = ['auto', 'light', 'dark']; const next = order[(order.indexOf(get()) + 1) % 3];
+    set(next); apply(next);
+  });
+})();
+
+// Contact buttons: <div class="contact" data-msg="..."></div>
+function bigcContacts(){
+  const ic = {
+    messenger: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.4 2 2 6.1 2 11.4c0 2.9 1.3 5.4 3.5 7.1V22l3.2-1.8c1 .3 2.1.4 3.3.4 5.6 0 10-4.1 10-9.3S17.6 2 12 2zm1 12.4-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z"/></svg>',
+    viber: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4 4v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>'
+  };
+  document.querySelectorAll('.contact').forEach(box => {
+    const subj = box.dataset.subject || 'Question from bigclab.com';
+    const out = [];
+    if (CONTACT.messenger) out.push(`<a class="btn fill" href="https://m.me/${CONTACT.messenger}" target="_blank" rel="noopener">${ic.messenger}Message us on Messenger</a>`);
+    if (CONTACT.viber) out.push(`<a class="btn line" href="viber://chat?number=${encodeURIComponent(CONTACT.viber)}">${ic.viber}Viber</a>`);
+    if (CONTACT.email) out.push(`<a class="btn ${out.length ? 'line' : 'fill'}" data-mail href="mailto:${CONTACT.email}?subject=${encodeURIComponent(subj)}">${ic.email}${CONTACT.email}</a>`);
+    box.innerHTML = out.join('');
+  });
+}
+document.addEventListener('DOMContentLoaded', bigcContacts);
+// Wording follows the routes: "Email us" until Messenger or Viber is filled in.
+document.addEventListener('DOMContentLoaded', () => {
+  if (!(CONTACT.messenger || CONTACT.viber)) return;
+  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message or email us.'; });
+  document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Message us'; });
+});
+
+// Industry pages: sample-screen tabs, one action button per scene, and the free-mockup message.
+// Page markup sets the content: .act button[data-done] = text after tap; .ask[data-subject]; each field has data-label.
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.scene .tabs button').forEach(b => b.addEventListener('click', () => {
+    const box = b.closest('.scene');
+    box.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+    box.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.p !== b.dataset.t; });
+    box.querySelectorAll('.pane:not([hidden]) .bar i').forEach(i => { const t = i.style.transform; i.style.transform = 'scaleX(0)'; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.transform = t; })); });
+  }));
+  document.querySelectorAll('.act button[data-done]').forEach(b => b.addEventListener('click', () => {
+    const a = b.closest('.act'); a.classList.add('done'); a.innerHTML = '<p>' + b.dataset.done + '</p>';
+  }));
+
+  const ask = document.querySelector('.ask'); if (!ask) return;
+  const subject = ask.dataset.subject || 'Free mockup request';
+  const name = ask.querySelector('input[type=text]');
+  const vals = g => [...g.querySelectorAll('button[aria-pressed="true"]')].map(b => b.textContent);
+  ask.querySelectorAll('.opts').forEach(g => g.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (g.dataset.one !== undefined) g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    write();
+  }));
+  if (name) name.addEventListener('input', write);
+  function text(){
+    let t = 'Hi bigC,\n\nI\'d like a free mockup.\n\n';
+    if (name) t += name.dataset.label + ': ' + (name.value.trim() || '(your business name)') + '\n';
+    ask.querySelectorAll('.opts').forEach(g => { const v = vals(g); t += g.dataset.label + ': ' + (v.length ? v.join(', ') : '(not sure yet)') + '\n'; });
+    return t + '\nBest way to reach me: ';
+  }
+  function write(){
+    const t = text();
+    document.getElementById('msg').textContent = t;
+    document.getElementById('send').href = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(t);
+  }
+  write();
+  document.getElementById('copy').addEventListener('click', async () => {
+    const c = document.getElementById('copied');
+    try { await navigator.clipboard.writeText(text()); c.textContent = 'Copied. Paste it into Messenger, Viber or email.'; }
+    catch (e) { c.textContent = 'Select the message above and copy it.'; }
+  });
+});
+</script>
+<title>bigC company · Restaurants</title>
+<meta name="description" content="Keep your POS. See every branch's sales and stock on one screen. Free mockup first, 50% downpayment only if you like it.">
+<style></style>
+
+</head>
+<body>
+
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html">big<b>C</b><span>company</span></a>
+  <nav>
+    <a class="hide-m" href="index.html">All industries</a>
+    <a class="hide-m" href="#pricing">Pricing</a>
+    <a href="#mockup">Free mockup</a>
+    <button class="theme" type="button" aria-label="Theme"></button>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap grid">
+  <div>
+    <p class="eyebrow">For restaurants with 2 to 10 branches</p>
+    <h1 class="h1">Every branch's sales and stock on one screen.</h1>
+    <p class="lead">Keep the POS you use now. We read its data and show you each branch, the commissary, and where the numbers don't match.</p>
+    <div class="acts">
+      <a class="btn fill" href="#mockup">Get a free mockup</a>
+      <a class="btn line" href="#pricing">See prices</a>
+    </div>
+    <p class="note">See a free mockup for your shop first. Pay a 50% downpayment only if you like it.</p>
+    <div class="works"><span class="mute">Starts from</span><span class="chip">Loyverse</span><span class="chip">UTAK</span><span class="chip">StoreHub</span><span class="chip">Excel</span></div>
+    <div class="bir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke-linecap="round"/></svg><p><b>Receipts stay on your BIR-accredited POS.</b> We don't issue receipts or invoices. We only read the data.</p></div>
+  </div>
+
+  <div class="card scene" aria-label="Sample screen">
+    <div class="sc-head"><p class="h3">All branches · Thursday</p><span class="sample">Sample data</span></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="sales">Sales</button>
+      <button role="tab" aria-selected="false" data-t="stock">Stock</button>
+      <button role="tab" aria-selected="false" data-t="check">To check<i>3</i></button>
+    </div>
+    <div class="pane" data-p="sales">
+      <div class="kpis">
+        <div class="kpi"><p>Sales today</p><b class="num">₱284,350</b><small>+6% vs last Thu</small></div>
+        <div class="kpi"><p>Receipts</p><b class="num">1,126</b><small>+41</small></div>
+        <div class="kpi"><p>Avg. ticket</p><b class="num">₱253</b><small class="dn">−₱4</small></div>
+      </div>
+      <div class="rows">
+        <div class="row"><div class="nm"><b>BGC</b><span>402 receipts</span></div><div class="bar"><i style="transform:scaleX(1)"></i></div><div class="v num">₱98,420<small>+11%</small></div></div>
+        <div class="row"><div class="nm"><b>Katipunan</b><span>318 receipts</span></div><div class="bar"><i style="transform:scaleX(.72)"></i></div><div class="v num">₱71,060<small>+4%</small></div></div>
+        <div class="row"><div class="nm"><b>Ortigas</b><span>231 receipts</span></div><div class="bar"><i style="transform:scaleX(.6)"></i></div><div class="v num">₱59,180<small>+2%</small></div></div>
+        <div class="row"><div class="nm"><b>Alabang</b><span>175 receipts</span></div><div class="bar"><i style="transform:scaleX(.56)"></i></div><div class="v num">₱55,690<small class="low">−3%</small></div></div>
+      </div>
+      <p class="src">Totals come from each branch's POS receipts.</p>
+    </div>
+    <div class="pane" data-p="stock" hidden>
+      <div class="st-item"><b>Chicken thigh</b><span class="mute">Reorder below 8 kg</span></div>
+      <div class="rows">
+        <div class="row"><div class="nm"><b>Commissary</b><span>Main stock</span></div><div class="bar"><i style="transform:scaleX(1)"></i></div><div class="v num">42.0 kg</div></div>
+        <div class="row"><div class="nm"><b>BGC</b><span>Used 9.8 kg today</span></div><div class="bar"><i style="transform:scaleX(.34)"></i></div><div class="v num">14.2 kg</div></div>
+        <div class="row"><div class="nm"><b>Alabang</b><span>Used 4.1 kg today</span></div><div class="bar"><i style="transform:scaleX(.26)"></i></div><div class="v num">11.0 kg</div></div>
+        <div class="row"><div class="nm"><b>Katipunan</b><span>Used 7.2 kg today</span></div><div class="bar"><i style="transform:scaleX(.15)"></i></div><div class="v num low">6.5 kg</div></div>
+        <div class="row"><div class="nm"><b>Ortigas</b><span>Used 6.0 kg today</span></div><div class="bar"><i style="transform:scaleX(.07)"></i></div><div class="v num low">3.1 kg</div></div>
+      </div>
+      <div class="act" id="xfer"><p>Send <b>10 kg</b> to Ortigas and <b>6 kg</b> to Katipunan from the commissary?</p><button class="btn fill" type="button" data-done="&lt;b&gt;Transfer drafted.&lt;/b&gt; The commissary sees it on its list. Stock moves when Ortigas and Katipunan confirm delivery.">Draft transfer</button></div>
+    </div>
+    <div class="pane" data-p="check" hidden>
+      <ul class="chk">
+        <li><i class="dot"></i><p>BGC · Cash count is short<span>Closing count vs POS cash sales, night shift</span></p><b class="amt num">₱1,240</b></li>
+        <li><i class="dot"></i><p>Ortigas · 3 refunds after 9 PM<span>Same cashier, no reason noted</span></p><b class="amt num">₱2,870</b></li>
+        <li><i class="dot"></i><p>Alabang · GrabFood payout came in short<span>Payout statement vs POS sales, last week</span></p><b class="amt num">₱3,150</b></li>
+      </ul>
+      <p class="src">Each line opens the receipts behind it.</p>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2 class="h2 mid">Keep your POS at the counter and add one view across all your branches.</h2>
+  <div class="why">
+    <div class="card"><p class="h3">No new POS</p><p>Loyverse can connect through its official API. For UTAK, StoreHub and others, we start from the export files you already download.</p></div>
+    <div class="card"><p class="h3">Branches side by side</p><p>Sales, stock and cash for every branch and the commissary, in one list you can check from your phone.</p></div>
+    <div class="card"><p class="h3">Cash and payouts that don't match</p><p>Short cash counts, late-night refunds and low delivery payouts show up with the receipts and statements behind them.</p></div>
+  </div>
+</div></section>
+
+<section id="pricing" style="padding-top:0"><div class="wrap">
+  <h2 class="h2">Start with one part. Add the rest later.</h2>
+  <p class="lead" style="margin-top:8px">Prices are for one branch. Pilot prices are for the first five shops, in exchange for an honest review.</p>
+  <div class="tiers">
+    <article class="card tier main">
+      <div><p class="k">Step 1</p><h3 class="h3">Stock and food cost</h3></div>
+      <div class="price"><p class="list">List price <s class="num">₱150,000</s></p><p class="pilot num">₱55,000</p><p class="pl">First 5 shops</p></div>
+      <ul><li>Branch and commissary stock in one list</li><li>Recipe-based usage vs. your actual count</li><li>Food cost % for each branch</li></ul>
+      <p class="prep"><b>You send us</b>Menu with recipes, supplier prices, POS access</p>
+    </article>
+    <article class="card tier">
+      <div><p class="k">Step 2</p><h3 class="h3">Sales and payout check</h3></div>
+      <div class="price"><p class="list">List price <s class="num">₱150,000</s></p><p class="pilot num">₱55,000</p><p class="pl">First 5 shops</p><p class="care">Optional monthly care ₱10,000</p></div>
+      <ul><li>Every branch's sales on one screen</li><li>Cash count vs POS for each shift</li><li>Delivery app payouts vs POS sales</li></ul>
+      <p class="prep"><b>You send us</b>POS access, one month of payout statements and bank deposits</p>
+    </article>
+    <article class="card tier">
+      <div><p class="k">Step 3</p><h3 class="h3">Staff hours and payroll</h3></div>
+      <div class="price"><p class="list">List price <s class="num">₱225,000</s></p><p class="pilot num">₱75,000</p><p class="pl">First 5 shops</p><p class="care">Optional monthly care ₱10,000</p></div>
+      <ul><li>QR clock-in at each branch, staff sign off on their DTR</li><li>Holiday pay, overtime, night differential and 13th-month pay</li><li>Wage order changes, checked with your accountant</li></ul>
+      <p class="prep"><b>You send us</b>Staff list with daily rates, your last payroll</p>
+    </article>
+    <article class="card tier">
+      <div><p class="k">Step 4</p><h3 class="h3">Owner's full view</h3></div>
+      <div class="price"><p class="list">List price <s class="num">₱350,000–600,000</s></p><p class="pilot num rng">₱170,000–220,000</p><p class="pl">First 5 shops</p><p class="care">Optional monthly care ₱15,000</p></div>
+      <ul><li>Daily profit for each branch</li><li>Staff access levels and a log of who changed what</li><li>Branch orders to the commissary</li></ul>
+      <p class="prep"><b>You send us</b>Who does what, three months of sales and purchases</p>
+    </article>
+  </div>
+  <div class="pnote">
+    <p>2 to 3 branches: price × 1.3. Four or more: we quote after the mockup.</p>
+    <p>Why it costs less: no office and no sales team. The person who builds it talks to you directly.</p>
+    <p>The program, the data and the server account are in your company's name. You also get a manual, so another developer can take over.</p>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2 class="h2">How it works</h2>
+  <div class="steps">
+    <div class="card"><p class="n">1</p><p class="h3">Tell us about your shop</p><p><span data-reach>Email us.</span> We can also visit in Metro Manila.</p></div>
+    <div class="card"><p class="n">2</p><p class="h3">Free mockup</p><p>We build screens with your menu, branches and POS. No charge.</p></div>
+    <div class="card"><p class="n">3</p><p class="h3">Like it? Pay 50% down</p><p>Then we build it. If you don't like the mockup, you owe nothing.</p></div>
+    <div class="card"><p class="n">4</p><p class="h3">Use it, then pay the rest</p><p>We set it up, show your team, and you pay the balance.</p></div>
+  </div>
+</div></section>
+
+<section id="mockup" style="padding-top:0"><div class="wrap">
+  <h2 class="h2">Get a free mockup</h2>
+  <p class="lead" style="margin-top:8px">Pick what fits. We'll write back with questions, then send screens built for your shop.</p>
+  <div class="ask" data-subject="Free mockup request: restaurant">
+    <div class="card">
+      <div class="fld"><label for="f-shop">Shop name</label><input type="text" id="f-shop" data-label="Shop" placeholder="e.g. Kusina ni Lola" autocomplete="organization"></div>
+      <div class="fld"><p>Branches</p><div class="opts" data-one data-label="Branches"><button type="button" aria-pressed="false">1</button><button type="button" aria-pressed="true">2–3</button><button type="button" aria-pressed="false">4–6</button><button type="button" aria-pressed="false">7–10</button><button type="button" aria-pressed="false">More than 10</button></div></div>
+      <div class="fld"><p>POS you use now</p><div class="opts" data-one data-label="POS"><button type="button" aria-pressed="true">Loyverse</button><button type="button" aria-pressed="false">UTAK</button><button type="button" aria-pressed="false">StoreHub</button><button type="button" aria-pressed="false">Other</button><button type="button" aria-pressed="false">Excel or paper</button></div></div>
+      <div class="fld" style="margin-bottom:0"><p>What takes the most time</p><div class="opts" data-many data-label="Takes the most time"><button type="button" aria-pressed="true">Stock between branches</button><button type="button" aria-pressed="false">Cash vs sales</button><button type="button" aria-pressed="false">Delivery app payouts</button><button type="button" aria-pressed="false">Staff hours and payroll</button><button type="button" aria-pressed="false">Food cost</button></div></div>
+    </div>
+    <div class="card">
+      <p style="font-weight:650;margin-bottom:8px">Your message</p>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="msg-acts"><a class="btn fill" id="send" href="#">Send by email</a><button class="btn line" type="button" id="copy">Copy message</button></div>
+      <p class="copied" id="copied"></p>
+      <p class="mute">Or reach us directly:</p>
+      <div class="contact" data-subject="Free mockup request" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap"><div class="mid">
+  <h2 class="h2">Questions</h2>
+  <div class="faq">
+    <details><summary>Do I have to change my POS?</summary><p>No. Loyverse can connect through its official API. For UTAK, StoreHub and other systems, we start from the sales and stock files you can already export.</p></details>
+    <details><summary>Do you issue receipts or e-invoices?</summary><p>No. Your BIR-accredited POS keeps doing that. We read the data after the sale.</p></details>
+    <details><summary>Who owns the program and the data?</summary><p>You do. Accounts and servers are opened in your company's name, and you get a manual for your team.</p></details>
+    <details><summary>How long does it take?</summary><p>It depends on what you pick and how many branches you have. Ask us and we'll tell you after we see your shop.</p></details>
+    <details><summary>What does monthly care cover?</summary><p>Hosting, fixes, and updates when rules change, like a new wage order. It's optional.</p></details>
+    <details><summary>Is the mockup really free?</summary><p>Yes. If the screens aren't useful to you, you pay nothing. Visits outside our usual area may have a travel cost, and we'll tell you in advance.</p></details>
+  </div>
+</div></div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span><b>bigC company</b></span>
+  <a href="mailto:hello@bigclab.com">hello@bigclab.com</a>
+  <a href="index.html">All industries</a>
+  <a href="partner.html">Refer a client</a>
+  <span>Visits available in Metro Manila</span>
+</div></footer>
+
+</body>
+</html>
