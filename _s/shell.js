@@ -354,6 +354,26 @@ details .routes{margin-top:4px}
     rIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
   }
 
+  // (WO-085) phone in 「PC 화면」 (devview: html.dv-pc + viewport width=1280): open the sheet at the phone's own width,
+  // then put the 1280 viewport and the scroll position back on close.
+  let pcWas = null;
+  const vpMeta = () => document.querySelector('meta[name=viewport]');
+  const pcOff = () => {
+    const h = document.documentElement, m = vpMeta();
+    if (pcWas || !m || !h.classList.contains('dv-pc')) return;
+    pcWas = { vp: m.getAttribute('content'), y: scrollY, x: scrollX };
+    h.classList.remove('dv-pc');
+    m.setAttribute('content', 'width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover');
+  };
+  const pcOn = () => {
+    if (!pcWas) return;
+    const w = pcWas; pcWas = null;
+    document.documentElement.classList.add('dv-pc');
+    const m = vpMeta(); if (m) m.setAttribute('content', w.vp);
+    const back = () => scrollTo(w.x, w.y);
+    back(); requestAnimationFrame(() => requestAnimationFrame(back)); setTimeout(back, 350);
+  };
+
   // open / close
   let last = null;
   const open = (o = {}) => {
@@ -368,6 +388,7 @@ details .routes{margin-top:4px}
     dirty = false; ta.readOnly = false; setPhase('idle'); bd.scrollTop = 0;
     last = document.activeElement;
     sheet.removeAttribute('inert');
+    pcOff();
     host.setAttribute('open', ''); sheet.setAttribute('aria-hidden', 'false');
     document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(() => { fit(); edges(); kb(); });
@@ -377,7 +398,8 @@ details .routes{margin-top:4px}
     host.removeAttribute('open'); sheet.setAttribute('aria-hidden', 'true'); sheet.setAttribute('inert', '');
     sheet.style.transform = ''; sheet.style.transition = ''; $('.scrim').style.opacity = '';
     document.documentElement.style.overflow = '';
-    if (last && last.focus) last.focus();
+    const wasPc = !!pcWas; pcOn();
+    if (last && last.focus) { if (wasPc) last.focus({ preventScroll: true }); else last.focus(); }
   };
   $('.x').addEventListener('click', close);
   $('.scrim').addEventListener('click', close);
