@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="배달K, 그랩, 메신저, 매장의 주문과 재고, 정산을 한 화면에서 관리합니다."><meta property="og:type" content="website"><meta property="og:site_name" content="bigC company"><meta property="og:url" content="https://bigclab.com/mart/"><link rel="canonical" href="https://bigclab.com/mart/"><meta property="og:image" content="https://bigclab.com/mart/og.jpg?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="앱마다 주문은 쌓이는데, 재고와 입금액은 맞습니까?"><meta property="og:description" content="주문부터 정산까지, 한 화면에서 관리합니다."><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style><link rel="icon" type="image/png" sizes="32x32" href="../_s/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../_s/favicon-16.png"><link rel="apple-touch-icon" href="../_s/apple-touch-icon-180.png"></head><body><script>/* (WO-084) before the page paints: a phone that chose 「PC 화면」 lays the page out 1280 wide (devview.js does the rest) */
-(function(){try{if(window.name!=='bigc-phone'&&localStorage.getItem('bigc-view')==='pc'&&screen.width<1000){var m=document.querySelector('meta[name=viewport]'),w=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.setAttribute('content','width=1280,initial-scale='+(w/1280).toFixed(4)+',viewport-fit=cover');document.documentElement.classList.add('dv-pc')}}catch(e){}})();</script>
+(function(){try{if(window.name!=='bigc-phone'&&window.name!=='bigc-pc'&&window.self===window.top&&localStorage.getItem('bigc-view')==='pc'&&screen.width<1000){var m=document.querySelector('meta[name=viewport]'),w=matchMedia('(orientation: landscape)').matches?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.setAttribute('content','width=1280,initial-scale='+(w/1280).toFixed(4)+',viewport-fit=cover');document.documentElement.classList.add('dv-pc')}}catch(e){}})();</script>
 <title>마트 업무 제안</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Nanum+Myeongjo:wght@700&family=Gowun+Dodum&display=swap">
@@ -547,6 +547,15 @@ html.dv-pc .dv-back{display:block}
 .dv-backsp{display:none}
 html.dv-pc .dv-backsp{display:block}
 
+/* (#326b) phone inside a frame choosing 「PC 화면」: the same page in a 1280-wide frame, scaled to fit */
+.dv-pcov{position:fixed;inset:0;z-index:2147482000;background:var(--dv-bg);overflow:hidden}
+.dv-pcs{position:absolute;inset:0;overflow:hidden}
+.dv-pcs iframe{display:block;width:1280px;border:0;transform-origin:0 0;background:var(--dv-bg)}
+.dv-pcb{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
+.dv-pcb button{all:unset;pointer-events:auto;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;background:var(--dv-ink);color:var(--dv-bg);font-family:var(--dv-f);font-size:15px;font-weight:600;cursor:pointer;box-shadow:var(--dv-shadow)}
+.dv-pcb button svg{width:18px;height:18px}
+.dv-pcb button:focus-visible{outline:3px solid var(--dv-acc);outline-offset:3px}
+
 /* PC screen choosing 「휴대폰 화면」: the same page in a phone-width frame */
 .dv-ov{position:fixed;inset:0;z-index:2147482000;background:var(--dv-stage);display:flex;flex-direction:column;font-family:var(--dv-f);color:var(--dv-ink)}
 .dv-ovb{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(24px,env(safe-area-inset-right,0px)) 12px max(24px,env(safe-area-inset-left,0px));background:var(--dv-bg);border-bottom:1px solid var(--dv-ln)}
@@ -945,7 +954,10 @@ html.dv-pc .dv-backsp{display:block}
   'use strict';
   if (window.__bigcDV) return; window.__bigcDV = 1;
   var D = document, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, KEY = 'bigc-view';
-  var inFrame = window.name === 'bigc-phone';
+  var inFrame = window.name === 'bigc-phone' || window.name === 'bigc-pc';
+  // (#326b) inside another page's frame (claude.ai artifact on a phone) the viewport meta is ignored,
+  // so 「PC 화면」 opens the same page in a 1280-wide frame scaled down to fit instead
+  var nested = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var narrow = function () { return D.documentElement.clientWidth < 761; };
   var raf = function (f) { return requestAnimationFrame(f); };
   function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
@@ -1427,7 +1439,22 @@ html.dv-pc .dv-backsp{display:block}
     var atTop = scrollY < 40; fn();
     raf(function () { raf(function () { if (atTop || !a || a === D.body || a === D.documentElement) scrollTo(0, 0); else a.scrollIntoView({ block: 'start' }); placeBack(); }); });
   }
+  var pcov = null;
+  function openPCFrame() {
+    if (pcov) return;
+    pcov = D.createElement('div'); pcov.className = 'dv-pcov'; pcov.setAttribute('role', 'dialog'); pcov.setAttribute('aria-modal', 'true'); pcov.setAttribute('aria-label', 'PC 화면');
+    pcov.innerHTML = '<div class="dv-pcs"><iframe name="bigc-pc" title="PC 화면 미리보기"></iframe></div>' +
+      '<div class="dv-pcb"><button type="button">' + ICO.ph + '휴대폰 화면으로 돌아가기</button></div>';
+    D.body.appendChild(pcov); D.documentElement.style.overflow = 'hidden';
+    var f = pcov.querySelector('iframe');
+    var fit = function () { if (!pcov) return; var k = D.documentElement.clientWidth / 1280; f.style.transform = 'scale(' + k + ')'; f.style.height = Math.ceil(innerHeight / k) + 'px'; };
+    fit(); addEventListener('resize', fit); pcov._fit = fit;
+    f.src = location.href;
+    pcov.querySelector('button').addEventListener('click', function () { choose('phone'); });
+  }
+  function closePCFrame() { if (!pcov) return; removeEventListener('resize', pcov._fit); pcov.remove(); pcov = null; D.documentElement.style.overflow = ''; }
   function forcePC(on) {
+    if (nested) { if (on) openPCFrame(); else closePCFrame(); return; }
     var m = meta();
     if (on) { m.setAttribute('content', 'width=1280,initial-scale=' + (devW() / 1280).toFixed(4) + ',viewport-fit=cover'); D.documentElement.classList.add('dv-pc'); }
     else {
@@ -1464,12 +1491,17 @@ html.dv-pc .dv-backsp{display:block}
     else if (now === 'phone') openPhone(); else closePhone();
   }
   function mountSwitch() {
-    if (inFrame) { D.documentElement.classList.add('dv-inframe'); return; }
+    var inPC = window.name === 'bigc-pc';  // (#328b) the scaled PC frame keeps the header switch; 「휴대폰」 there closes the frame in the parent
+    if (inFrame && !inPC) { D.documentElement.classList.add('dv-inframe'); return; }
     var nav = D.querySelector('.b-hd .b-nav') || D.querySelector('body > header nav, header nav'); if (!nav) return;
     var s = D.createElement('div'); s.className = 'dv-vw'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', '화면 보기');
     s.innerHTML = '<button type="button" data-mode="pc" aria-pressed="false">' + ICO.pc + '<span>PC<span class="dv-lt"> 화면</span></span></button><button type="button" data-mode="phone" aria-pressed="false">' + ICO.ph + '<span>휴대폰<span class="dv-lt"> 화면</span></span></button>';
     var cta = nav.querySelector('.b-btn.fill,.btn.fill'); nav.insertBefore(s, cta || null);
-    s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) choose(b.dataset.mode); });
+    s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
+      if (inPC) { if (b.dataset.mode === 'phone') try { parent.postMessage({ bigcView: 'phone' }, '*'); } catch (x) {} return; }
+      choose(b.dataset.mode); });
+    if (inPC) { segs.push(s); s.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === 'pc')); }); return; }
+    addEventListener('message', function (e) { if (e.data && e.data.bigcView === 'phone' && pcov && e.source === pcov.querySelector('iframe').contentWindow) choose('phone'); });
     segs.push(s);
     back = D.createElement('div'); back.className = 'dv-back';
     back.innerHTML = '<button type="button">' + ICO.ph + '휴대폰 화면으로 돌아가기</button>';
