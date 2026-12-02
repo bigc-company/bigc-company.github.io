@@ -502,10 +502,10 @@ function bigcContacts(){
   });
 }
 document.addEventListener('DOMContentLoaded', bigcContacts);
-// Wording follows the routes: "Email us" until Messenger or Viber is filled in.
+// Wording follows the routes: the HTML names Messenger, Viber and email; "Email us" only if both chat routes are empty.
 document.addEventListener('DOMContentLoaded', () => {
-  if (!(CONTACT.messenger || CONTACT.viber)) return;
-  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message or email us.'; });
+  if (!(CONTACT.messenger || CONTACT.viber)) { document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Email us.'; }); document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Email us'; }); return; }
+  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message us on Messenger or Viber, or email us.'; });
   document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Message us'; });
   // footer: Messenger and Viber before the email address
   document.querySelectorAll('.foot a[href^="mailto:"]').forEach(a => {
@@ -992,6 +992,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         <li>We pay the 20% on each client's first contract with bigC. We pay no commission on later orders from the same client (next steps or new features).</li>
         <li>The client pays the downpayment and balance separately, so we pay you twice</li>
         <li>The first partner whose referral we record gets the credit</li>
+        <li>For 12 months after we record a business under your name, we won't sign a contract with that business and leave you out</li>
         <li>No joining fee. We never ask partners for money.</li>
         <li>You decide who to introduce and when</li>
       </ul>
@@ -1019,7 +1020,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 <section id="join" style="padding-top:0"><div class="wrap"><div class="mid">
   <h2 class="h2">Become a partner</h2>
-  <p class="lead" style="margin-top:8px"><span data-reach-us>Email us</span> with your name and the kind of businesses you know. We'll send the short written agreement and set up a quick call before your first referral.</p>
+  <p class="lead" style="margin-top:8px"><span data-reach-us>Message us</span> with your name and the kind of businesses you know. We'll send the short written agreement and set up a quick call before your first referral.</p>
   <p class="mute" style="margin-top:8px">No joining fee. We never ask partners for money.</p>
   <div class="contact" data-subject="Partner" data-msg="Hi bigC, I'd like to become a partner.&#10;My name: &#10;Businesses I know: " style="margin-top:20px"></div>
 </div></div></section>

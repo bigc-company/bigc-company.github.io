@@ -649,10 +649,10 @@ function bigcContacts(){
   });
 }
 document.addEventListener('DOMContentLoaded', bigcContacts);
-// Wording follows the routes: "Email us" until Messenger or Viber is filled in.
+// Wording follows the routes: the HTML names Messenger, Viber and email; "Email us" only if both chat routes are empty.
 document.addEventListener('DOMContentLoaded', () => {
-  if (!(CONTACT.messenger || CONTACT.viber)) return;
-  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message or email us.'; });
+  if (!(CONTACT.messenger || CONTACT.viber)) { document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Email us.'; }); document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Email us'; }); return; }
+  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message us on Messenger or Viber, or email us.'; });
   document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Message us'; });
   // footer: Messenger and Viber before the email address
   document.querySelectorAll('.foot a[href^="mailto:"]').forEach(a => {
@@ -1131,7 +1131,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section style="padding-top:0"><div class="wrap">
   <h2 class="h2">How it works</h2>
   <div class="steps">
-    <div class="card"><p class="n">1</p><p class="h3">Tell us about your agency</p><p><span data-reach>Email us.</span> We can also visit in Metro Manila.</p></div>
+    <div class="card"><p class="n">1</p><p class="h3">Tell us about your agency</p><p><span data-reach>Message us on Messenger or Viber, or email us.</span> We can also visit in Metro Manila.</p></div>
     <div class="card"><p class="n">2</p><p class="h3">Free mockup</p><p>We build screens with your tours, rates and vehicles. No charge.</p></div>
     <div class="card"><p class="n">3</p><p class="h3">Like it? Pay 50% down</p><p>Then we build it. If you don't like the mockup, you owe nothing.</p></div>
     <div class="card"><p class="n">4</p><p class="h3">Use it, then pay the rest</p><p>We set it up, show your staff and drivers, and you pay the balance.</p></div>

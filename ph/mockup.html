@@ -147,10 +147,10 @@ function bigcContacts(){
   });
 }
 document.addEventListener('DOMContentLoaded', bigcContacts);
-// Wording follows the routes: "Email us" until Messenger or Viber is filled in.
+// Wording follows the routes: the HTML names Messenger, Viber and email; "Email us" only if both chat routes are empty.
 document.addEventListener('DOMContentLoaded', () => {
-  if (!(CONTACT.messenger || CONTACT.viber)) return;
-  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message or email us.'; });
+  if (!(CONTACT.messenger || CONTACT.viber)) { document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Email us.'; }); document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Email us'; }); return; }
+  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message us on Messenger or Viber, or email us.'; });
   document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Message us'; });
   // footer: Messenger and Viber before the email address
   document.querySelectorAll('.foot a[href^="mailto:"]').forEach(a => {

@@ -502,10 +502,10 @@ function bigcContacts(){
   });
 }
 document.addEventListener('DOMContentLoaded', bigcContacts);
-// Wording follows the routes: "Email us" until Messenger or Viber is filled in.
+// Wording follows the routes: the HTML names Messenger, Viber and email; "Email us" only if both chat routes are empty.
 document.addEventListener('DOMContentLoaded', () => {
-  if (!(CONTACT.messenger || CONTACT.viber)) return;
-  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message or email us.'; });
+  if (!(CONTACT.messenger || CONTACT.viber)) { document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Email us.'; }); document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Email us'; }); return; }
+  document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message us on Messenger or Viber, or email us.'; });
   document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Message us'; });
   // footer: Messenger and Viber before the email address
   document.querySelectorAll('.foot a[href^="mailto:"]').forEach(a => {
@@ -842,7 +842,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 <title>bigC company · Business Dashboards</title>
-<meta name="description" content="Real-size sample screens for restaurants, grocery stores, travel agencies, service offices and factories. We build it on top of the POS, apps and files you already use. Free mockup first.">
+<meta name="description" content="Sample screens at actual size for restaurants, grocery stores, travel agencies, service offices and factories. We build it on top of the POS, apps and files you already use. Free mockup first.">
 <style>
 .hero{padding:28px 0 40px}
 @media(min-width:960px){.hero{padding:36px 0 56px}}
@@ -878,7 +878,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 <main>
 <section class="hero"><div class="wrap">
-  <p class="eyebrow">Business screens we build · real size</p>
+  <p class="eyebrow">Sample screens at actual size</p>
   <h1 class="h1">One screen you check every day, built on the POS, apps and files you already use.</h1>
   <div class="gal" data-gal="restaurant,grocery,travel,office,factory" data-bp data-links data-note="Sales, stock, bookings, documents or work orders, depending on your business. Switch between PC and phone, and tap the phone in side by side view."></div>
   <div class="after"><span>See a free mockup for your business first. The first step starts at ₱10,000. Pay a 50% downpayment only if you like it.</span><a href="#contact">Other businesses: tell us how you work now →</a></div>
@@ -896,7 +896,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section style="padding-top:0"><div class="wrap">
   <h2 class="h2">How it works</h2>
   <div class="steps">
-    <div class="card"><p class="n">1</p><p class="h3">Tell us about your business</p><p><span data-reach>Email us.</span> We can also visit in Metro Manila.</p></div>
+    <div class="card"><p class="n">1</p><p class="h3">Tell us about your business</p><p><span data-reach>Message us on Messenger or Viber, or email us.</span> We can also visit in Metro Manila.</p></div>
     <div class="card"><p class="n">2</p><p class="h3">Free mockup</p><p>We build screens with your own names and numbers. No charge.</p></div>
     <div class="card"><p class="n">3</p><p class="h3">Like it? Pay 50% down</p><p>Then we build it. If you don't like the mockup, you owe nothing.</p></div>
     <div class="card"><p class="n">4</p><p class="h3">Use it, then pay the rest</p><p>We set it up, show your team, and you pay the balance.</p></div>
