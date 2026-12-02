@@ -1,4 +1,4 @@
-/* bigC company 사장님 앱 · 설치형 10판 · f2d3dcb375 · _만들기.mjs 가 만든 파일 */
+/* bigC company 사장님 앱 · 설치형 10판 · e7540ed133 · _만들기.mjs 가 만든 파일 */
 /* 원본: 시안.html 스타일 그대로 (설치형은 맨 아래 덧칠) */
 :root{
   --bg:#eaeeee; --app:#f3f5f5; --surface:#ffffff; --surface2:#f6f8f8; --ink:#0f1416; --sub:#58636a;
@@ -713,15 +713,6 @@ body{overscroll-behavior:none;background:var(--bg)}
 .hqv .task .ch{flex:1;justify-content:center;text-align:center;border-color:color-mix(in srgb,var(--app) 30%,transparent);color:var(--app)}
 .hqv .task .ch.p{flex:1.4;background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .hqv .task .ch.memo{flex:none;min-width:44px;padding:0 12px}
-/* WO-125: 고를 것 · 승인 카드 = 같은 먹 카드에 A · B 선택지를 세로로 */
-.hqv .task .chs.col{flex-direction:column}
-.hqv .task .chs.col .ch{flex:none;justify-content:flex-start;text-align:left}
-.hqv .task .ch .k{background:color-mix(in srgb,var(--app) 18%,transparent);color:var(--app)}
-.hqv .task .ch.p .k{background:var(--app);color:var(--acc)}
-/* 이어 넘기기 ‹ n / 전체 › */
-.hqv h2.sec .fnav{display:inline-flex;align-items:center;gap:2px}
-.hqv .fn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;color:var(--ink)}
-.hqv .fn:disabled{color:var(--line2)}
 .hqv .task .steps{display:flex;gap:4px;margin-top:16px}
 .hqv .task .steps i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,var(--app) 22%,transparent)}
 .hqv .task .steps i.on{background:var(--acc)}

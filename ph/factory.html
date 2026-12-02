@@ -187,9 +187,10 @@ section{padding:56px 0}
 .steps p{color:var(--sub);font-size:15px;margin-top:4px}
 
 /* form */
-.ask{display:grid;gap:24px;margin-top:28px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:28px}
 @media(min-width:960px){.ask{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
 .ask .card{padding:22px}
+@media(max-width:400px){.ask .card{padding:18px}} /* (WO-150) 360px + 115% font: the Viber button stays inside the card */
 .fld{margin-bottom:18px}
 .fld>label,.fld>p{display:block;font-weight:650;font-size:15px;margin-bottom:8px}
 .fld input[type=text]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;padding:0 14px}
