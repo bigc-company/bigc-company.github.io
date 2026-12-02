@@ -1,4 +1,4 @@
-// bigC company 사장님 앱 · 설치형 10판 · e7540ed133 · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
+// bigC company 사장님 앱 · 설치형 10판 · f2d3dcb375 · _만들기.mjs 가 시안.html 과 _설치층.js 로 만든 파일(직접 고치지 말 것)
 // bigC company 사장님 앱 · 「홍보자료」 탭 (WO-034). 본부판에서만 보인다. _설치층.js 가 init 때 이 층을 부른다.
 // 자료는 앱 폴더 안 홍보자료\ 의 사본: 자료목록.json(WO-032 형식) · 미리보기.json(_홍보자료.mjs 가 만듦) · 방목록.json(05_카톡방_목록 사본).
 // 쓴 기록(썼어요)은 이 폰에만(localStorage, 키 앞에 배포 경로). 방목록.json 의 「기록」은 본부 기록 사본으로 함께 읽는다(지우지 못함).
@@ -254,7 +254,8 @@ window.__bigcHqLayer = (ctx) => {
   // WO-074: 오너 화면에는 결정 번호 · 지시서 번호 · 파일 경로 · 받은함 번호를 내지 않는다 (WO-073 #4)
   const plain = (s) => String(s ?? '')
     .replace(/`[^`]*`/g, '')
-    .replace(/(?:운영|홍보|영업|벤치마크|사실표|기획|수주)[\\/][^\s,·)」]*/g, '')
+    .replace(/(?:운영|홍보|영업|벤치마크|사실표|기획|수주)[\\/][^\s,·)」]*(?:\s+-[A-Z][A-Za-z]+\b)?/g, '')
+    .replace(/\(\(?B\d+\)\)?/g, '').replace(/\(?아래 §\d+\)?/g, '')
     .replace(/\(?\s*WO-\d+[^\s,·)]*\s*\)?/g, '')
     .replace(/\(\d{2,3}\)(?:\s*[~·,]\s*\(\d{2,3}\))*/g, '')
     .replace(/받은함\s*#\d+/g, '').replace(/HANDOFF\s*(「[^」]*」)?/g, '').replace(/fact-\d+/g, '')
@@ -281,7 +282,7 @@ window.__bigcHqLayer = (ctx) => {
     const b = deep(obj(b0)), T = obj(b.today), Sa = obj(b.sales), P = obj(b.promo), D = obj(b.decide), B = obj(b.business);
     return {
       variant: b.variant, generatedAt: String(b.generatedAt || ''),
-      today: { ...T, date: T.date || dayOf(Date.now()), ownerTodos: arr(T.ownerTodos), hqNext: arr(T.hqNext), runs: arr(T.runs), dmToday: arr(T.dmToday),
+      today: { ...T, date: T.date || dayOf(Date.now()), ownerTodos: arr(T.ownerTodos), hqNext: arr(T.hqNext), hqWaiting: arr(T.hqWaiting), approvals: arr(T.approvals).map((a) => ({ ...a, text: String(a.text || '') })), runs: arr(T.runs), dmToday: arr(T.dmToday),
         mail: { sentTotal: 0, sentToday: 0, target: 0, ...obj(T.mail) }, blocked: obj(T.blocked), workOrders: arr(T.workOrders), heads: String(T.heads || '') },
       sales: { funnel: { contacted: 0, replied: 0, consult: 0, quote: 0, deposit: 0, delivered: 0, ...obj(Sa.funnel) }, inquiries: arr(Sa.inquiries), adLeads: arr(Sa.adLeads),
         mes: { target: 0, sent: 0, ...obj(Sa.mes), rows: arr(obj(Sa.mes).rows) }, deliveryK: obj(Sa.deliveryK) },
@@ -300,7 +301,7 @@ window.__bigcHqLayer = (ctx) => {
   let net = 'idle';                      // idle · ok · down · denied · none(서버에 묶음 없음)
   const saveActs = () => store.set(KEY.hqa, JSON.stringify(acts));
   const saveQueue = () => store.set(KEY.hqq, JSON.stringify(queue));
-  const V = { leadF: 'all', day: null, prodCol: {}, more: {}, anim: null, bseg: 0 };
+  const V = { leadF: 'all', day: null, prodCol: {}, more: {}, anim: null, bseg: 0, cur: 0 };
 
   // ---------- 누름 → 대기열 → 서버 ----------
   let flTimer = null, flushing = null;
@@ -373,7 +374,7 @@ window.__bigcHqLayer = (ctx) => {
   }
   function ids() {
     if (!H) return [];
-    return [...H.decide.questions.map((q) => q.id), ...H.today.ownerTodos.map((t) => t.id), ...H.sales.adLeads.map((l) => l.id), ...H.promo.calendar.map((c) => c.id), 'ask-fact-four'];
+    return [...H.decide.questions.map((q) => q.id), ...H.today.ownerTodos.map((t) => t.id), ...H.today.approvals.map((a) => a.id), ...H.sales.adLeads.map((l) => l.id), ...H.promo.calendar.map((c) => c.id), 'ask-fact-four'];
   }
   function wipe() { H = null; meta = null; lastRaw = null; acts = {}; queue = []; net = 'idle'; clearTimeout(flTimer); for (const k of ['hq', 'hqa', 'hqq']) store.del(KEY[k]); }
 
@@ -414,7 +415,7 @@ window.__bigcHqLayer = (ctx) => {
   const LAB = { '됨': '했어요', '아직': '아직이에요', '메모로 남기기': '메모 남기기' };
   const lab = (v) => { const s = String(v ?? ''); if (/^메모 · /.test(s)) return '메모 · ' + s.slice(4); return LAB[s] || s.replace(/\(권고\)/g, '(추천)').replace(/권고/g, '추천'); };
   // say = plain + 받은함 번호(#142) · 파일 이름(…md) · 검사 도구 이름 · 화살표 문장까지 지운다 (앱문구기준 4 · 6)
-  const say = (s) => plain(String(s ?? '').replace(/#\d{2,3}\b/g, '').replace(/[^\s「」()]+\.(?:md|txt|csv|json|mjs|ps1)\b/g, '').replace(/copy_check(?:\.mjs)?/g, '문구 검사')).replace(/\s*(?:→|->|=>)\s*/g, ', ').replace(/\(권고\)/g, '(추천)').replace(/권고/g, '추천');
+  const say = (s) => plain(String(s ?? '').replace(/#\d{2,3}\b/g, '').replace(/[^\s「」()]+\.(?:md|txt|csv|json|mjs|ps1|mp4|mov|png|jpg)\b/g, '').replace(/copy_check(?:\.mjs)?/g, '문구 검사')).replace(/\s*(?:→|->|=>)\s*/g, ', ').replace(/\(권고\)/g, '(추천)').replace(/권고/g, '추천');
   function norm(q) {
     const out = arr(q.choices).map((c, i) => {
       if (c && typeof c === 'object') {
@@ -430,35 +431,45 @@ window.__bigcHqLayer = (ctx) => {
     const list = out.length ? out : [{ key: null, label: '됨', rec: false }, { key: null, label: '아직', rec: false }, { key: null, label: '메모로 남기기', rec: false, memo: true }];
     return list.filter((c) => c.rec).concat(list.filter((c) => !c.rec));
   }
-  const isTask = (q) => !!q.todo || /^q-ho-/.test(String(q.id || '')) || /HANDOFF/.test(String(q.from || ''));
+  // WO-125: 오너 칸 = 할 일(HANDOFF 오너 요청 · 선택지 없음) → 고를 것(선택지 A · B 가 있는 질문) → 승인(쇼츠 게시 같은 발송). 셋을 「오늘」 맨 위에서 한 줄로 이어 넘긴다
+  const hasABC = (q) => q.choicesSource === 'line' || arr(q.choices).some((c) => c && typeof c === 'object' ? /^[A-Z]$/.test(String(c.key || '')) : /^[A-Z][.):\s]/.test(String(c)));
+  const isTask = (q) => !!q.todo || ((/^q-ho-/.test(String(q.id || '')) || /HANDOFF/.test(String(q.from || ''))) && !hasABC(q));
   const allQ = () => (H ? H.decide.questions : []);
-  const qList = () => allQ().filter((q) => !isTask(q));            // 결정 탭
-  function ownerQueue() {                                           // 오늘 탭 「오너님이 할 일」
+  const qList = () => allQ().filter((q) => !isTask(q) && hasABC(q)); // 결정 탭: 선택지가 있는 질문만 (높1)
+  const apList = () => (H ? H.today.approvals.map((a) => ({ ...a, appr: true, label: '보내기 전 승인' })) : []);
+  function ownerQueue() {                                           // 할 일
     if (!H) return [];
     const qs = allQ(); const texts = new Set(qs.map((q) => q.text));
     const todos = H.today.ownerTodos.filter((t) => !texts.has(t.text)).map((t) => ({ id: t.id, from: t.source, text: String(t.text || ''), choices: ['됨', '아직'], todo: true }));
     return qs.filter(isTask).concat(todos);
   }
-  const findQ = (id) => allQ().concat(ownerQueue()).find((q) => q.id === id);
+  const flow = () => ownerQueue().concat(qList(), apList());        // 오늘 맨 위 「오너님이 하실 것」
+  const findQ = (id) => allQ().concat(ownerQueue(), apList()).find((q) => q.id === id);
   const fromWord = (q) => q.label || (isTask(q) ? '본부가 부탁드린 일' : /받은함/.test(q.from || '') ? '남기신 말' : '본부 질문');
-  // 할 일 한 장 (시안 .task: 먹 바탕 카드 · 「했어요」 「다음에」)
+  const kindWord = (q) => (q.appr ? '승인' : isTask(q) ? '할 일' : '고를 것');
+  // 날짜 · 시각은 한 모양으로(「2026-11-28 22:xx」 → 「11-28」)
+  const atWord = (s) => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?/); return m ? mdShort(m[1]) + (m[2] ? ' ' + m[2] : '') : ''; };
+  // 답할 것 한 장 (시안 .task: 먹 바탕 카드). 할 일 = 했어요 · 다음에 · 메모, 고를 것 · 승인 = A · B … 선택지
   function taskCard(q, i, n) {
     const ch = norm(q); const memo = ch.find((c) => c.memo);
-    const yes = ch.find((c) => c.label === '됨') || ch[0]; const no = ch.find((c) => c.label === '아직');
-    const text = say(q.text); const items = text.split(/\s+·\s+/).filter(Boolean);
-    const head = items.length > 1 ? items[0] : text;
-    const rest = items.length > 1 ? `그 밖에 ${items.length - 1}건: ${items.slice(1).join(', ')}` : (q.where ? say(q.where) : '');
-    const b = (c, cls) => { const v = c.key ? `${c.key} · ${c.label}` : c.label; return `<button class="ch ${cls}" data-a="hqchoose" data-id="${esc(q.id)}" data-v="${esc(v)}" data-memo="${c.memo ? 1 : ''}">${c.memo ? '메모' : esc(c.label === '아직' ? '다음에' : lab(c.label))}</button>`; };
-    return `<article class="task ${V.anim === 'next' ? 'in' : ''}"><div class="top"><span class="num">${i + 1} / ${n}</span><span>${esc(fromWord(q))}${q.at ? ' · ' + esc(q.at) : ''}</span></div>
-      <h3 class="clamp3">${esc(head)}</h3>${rest ? `<p class="clamp3">${esc(rest)}</p>` : ''}
+    const text = say(q.text); // 높2: 한 건을 「 · 」에서 다시 자르지 않는다 (12-02부터 묶음이 ①② 단위로 나눠 준다)
+    const sub = q.where ? say(q.where) : '';
+    const b = (c, cls) => { const v = c.key ? `${c.key} · ${c.label}` : c.label; return `<button class="ch ${cls}" data-a="hqchoose" data-id="${esc(q.id)}" data-v="${esc(v)}" data-memo="${c.memo ? 1 : ''}">${c.memo ? '메모' : c.key ? `<b class="k">${esc(c.key)}</b><span>${esc(lab(c.label))}</span>${c.rec ? '<span class="tag a">추천</span>' : ''}` : esc(c.label === '아직' ? '다음에' : lab(c.label))}</button>`; };
+    let chs;
+    if (isTask(q)) {
+      const yes = ch.find((c) => c.label === '됨') || ch[0]; const no = ch.find((c) => c.label === '아직');
+      chs = `<div class="chs">${b(yes, 'p')}${no ? b(no, '') : ''}${memo ? b(memo, 'memo') : ''}</div>`;
+    } else chs = `<div class="chs col">${ch.filter((c) => !c.memo).map((c, k) => b(c, k === 0 ? 'p' : '')).join('')}</div>`;
+    return `<article class="task ${V.anim === 'next' ? 'in' : ''}" data-kind="${kindWord(q)}"><div class="top"><span class="num">${i + 1} / ${n}</span><span>${esc(kindWord(q))} · ${esc(fromWord(q))}${q.at ? ' · ' + esc(atWord(q.at)) : ''}</span></div>
+      <h3 class="clamp3">${esc(text)}</h3>${sub ? `<p class="clamp3">${esc(sub)}</p>` : ''}
       ${text.length > 60 || q.where ? `<button class="more" data-a="hqqfull" data-id="${esc(q.id)}">전체 보기</button>` : ''}
-      <div class="chs">${b(yes, 'p')}${no ? b(no, '') : ''}${memo ? b(memo, 'memo') : ''}</div>
+      ${chs}
       <div class="steps" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div></article>`;
   }
   // 질문 한 장 (시안 .q · .ch: 추천 = 강조 테두리)
   function qCard(q, hero) {
     const a = acts[q.id]; const ch = norm(q); const abc = ch.some((c) => c.key);
-    const meta1 = [fromWord(q), q.at].filter(Boolean).map(esc).join(' · ');
+    const meta1 = [fromWord(q), atWord(q.at)].filter(Boolean).map(esc).join(' · ');
     let body;
     if (a) {
       body = `<div class="got">${IC.check}<div class="m"><b>${esc(lab(a.value))}</b><span>${esc(a.at)} · ${sentWord(a)}</span></div><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`;
@@ -476,8 +487,10 @@ window.__bigcHqLayer = (ctx) => {
     ${q.text.length > 60 || q.where ? `<button class="more" data-a="hqqfull" data-id="${esc(q.id)}">전체 보기</button>` : ''}
     ${body}</article>`;
   }
-  const stWord = (s) => (/^진행/.test(s) ? '하는 중' : /^대기/.test(s) ? '기다리는 중' : /^보류/.test(s) ? '미뤄 둠' : /^끝/.test(s) ? '끝' : s.slice(0, 12));
-  const sentWord = (a) => (a.sent === 'bad' ? '서버가 받지 않았어요 · 다시 골라 주세요' : a.sent ? '본부에 보냈어요' : '휴대폰에 모아 뒀어요 · 연결되면 보내요');
+  // 중4: 상태 꼬리표는 넷만 — 하는 중 · 기다리는 중 · 미뤄 둠 · 끝 (「합침 · 12-01 처」 「견본 끝 · 오너 고름」 같은 운영 말은 내지 않는다)
+  const stWord = (s0) => { const s = String(s0 || ''); return /^(끝|합침)/.test(s) || /고름/.test(s) ? '끝' : /보류/.test(s) ? '미뤄 둠' : /대기/.test(s) ? '기다리는 중' : '하는 중'; };
+  // 중6: 연결돼 있고 대기열에 있으면 「곧 보내요」, 끊겼을 때만 「모아 뒀어요」
+  const sentWord = (a) => (a.sent === 'bad' ? '서버가 받지 않았어요 · 다시 골라 주세요' : a.sent ? '본부에 보냈어요' : ctx.conn() && net !== 'down' && net !== 'denied' ? '곧 보내요' : '휴대폰에 모아 뒀어요 · 연결되면 보내요');
 
   // ---------- 공통 조각 ----------
   const SV = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -488,6 +501,7 @@ window.__bigcHqLayer = (ctx) => {
     hpromo: SV('<path d="M4 6h16l-6 7v5l-4 2v-7z"/>'),
     decide: SV('<path d="M6 4h9l4 4v12H6z"/><path d="M9 13l2 2 4-4"/>'),
     biz: SV('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
+    chevL: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>',
     chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
     check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   };
@@ -506,7 +520,7 @@ window.__bigcHqLayer = (ctx) => {
   const doneCard = (t, p) => `<div class="card doneCard"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><h3>${t}</h3><p>${p}</p></div>`;
   const hero = (k, n, unit, lead) => `<p class="k">${k}</p><div class="big"><span class="num">${esc(n)}</span><small>${unit}</small></div>${lead ? `<p class="lead">${lead}</p>` : ''}`;
   const C22 = 2 * Math.PI * 22;
-  const ring = (k, v, of, t, hot) => { const r = of ? Math.min(1, v / of) : 0; return `<button class="hring ${hot ? 'hot' : ''}" data-a="tab" data-t="${t}" aria-label="${k} ${v} / ${of}"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" stroke-dasharray="${C22}" stroke-dashoffset="${C22 * (1 - r)}"/></svg><b>${k}</b><span class="num">${v} / ${of}</span></button>`; };
+  const ring = (k, v, of, t, hot, txt) => { const r = of ? Math.min(1, v / of) : 0; const w = txt || (of ? `${v} / ${of}` : '없음'); return `<button class="hring ${hot ? 'hot' : ''}" data-a="tab" data-t="${t}" aria-label="${k} ${w}"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" stroke-dasharray="${C22}" stroke-dashoffset="${C22 * (1 - r)}"/></svg><b>${k}</b><span class="num">${w}</span></button>`; };
   const goRow = (t, s, to) => `<div class="grp"><button class="row go" data-a="tab" data-t="${to}"><span class="m"><span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</span><span class="chev">${IC.chev}</span></button></div>`;
   const nowHM = () => hhmm();
   // 이번 주(오늘 포함 7일) 날짜들
@@ -542,20 +556,25 @@ window.__bigcHqLayer = (ctx) => {
     if (!H) return wrap(noBundle());
     const T = H.today; const Q = ownerQueue(); const pend = Q.filter((q) => !acts[q.id]);
     const D = qList(); const dPend = D.filter((q) => !acts[q.id]);
-    const byId = Object.fromEntries(H.sales.adLeads.map((l) => [l.id, l]));
+    const A = apList(); const aPend = A.filter((q) => !acts[q.id]);
     const todayPosts = H.promo.calendar.filter((c) => c.date === T.date && !c.skipped);
-    const upPosts = arr(T.postResults).filter((r) => /보냄|올라감/.test(String(r.result || '보냄'))).length;
-    const dmSent = T.dmToday.filter((x) => sentDm(x, byId)).length;
     const inq = H.sales.inquiries.length;
-    let h = '<section class="hero">' + hero('받은 문의', inq, '건', inq ? `상담 <b>${esc(H.sales.funnel.consult)}건</b> · 견적 <b>${esc(H.sales.funnel.quote)}건</b>이에요.` : '아직 손님 문의는 없어요.');
-    h += `<div class="rings">${ring('할 일', Q.length - pend.length, Q.length, 'today', pend.length)}${ring('고를 것', D.length - dPend.length, D.length, 'decide', dPend.length)}${ring('게시', upPosts, todayPosts.length, 'hpromo')}${ring('1:1', dmSent, T.dmToday.length, 'sales')}</div>`;
-    h += sec('오너님이 할 일', pend.length ? pend.length + '건' : '없음');
-    h += pend.length ? taskCard(pend[0], Q.length - pend.length, Q.length) : doneCard('오늘 할 일을 다 끝냈어요', '새로 생기면 여기에 보여 드릴게요.');
+    const byId = Object.fromEntries(H.sales.adLeads.map((l) => [l.id, l])); const dmSent = T.dmToday.filter((x) => sentDm(x, byId)).length;
+    // 높3: 맨 위 = 「오너님이 답할 것 n건」(할 일 + 고를 것 + 승인). 카드는 한 장씩, 「n / 전체」로 이어 넘긴다
+    const all = flow(); const fp = all.filter((q) => !acts[q.id]);
+    if (V.cur >= fp.length) V.cur = Math.max(0, fp.length - 1);
+    const parts = [['할 일', pend.length], ['고를 것', dPend.length], ['승인', aPend.length]].filter((x) => x[1]).map(([k, v]) => `${k} <b>${v}건</b>`).join(' · ');
+    let h = '<section class="hero">' + hero('오너님이 하실 것', fp.length, '건', fp.length ? parts + '이에요.' : '지금은 하실 것이 없어요.');
+    h += `<div class="rings">${ring('할 일', Q.length - pend.length, Q.length, 'today', pend.length)}${ring('고를 것', D.length - dPend.length, D.length, 'decide', dPend.length)}${ring('승인', A.length - aPend.length, A.length, 'today', aPend.length)}${ring('문의', inq, inq, 'hpromo', 0, inq + '건')}</div>`;
+    if (fp.length) {
+      const q = fp[V.cur]; const pos = all.indexOf(q);
+      h += `<h2 class="sec"><span>지금 하실 것</span><span class="fnav"><button class="fn" data-a="hqflow" data-v="-1" aria-label="앞 카드" ${V.cur ? '' : 'disabled'}>${IC.chevL}</button><span class="num">${pos + 1} / ${all.length}</span><button class="fn" data-a="hqflow" data-v="1" aria-label="다음 카드" ${V.cur < fp.length - 1 ? '' : 'disabled'}>${IC.chev}</button></span></h2>`;
+      h += taskCard(q, pos, all.length);
+    } else h += sec('지금 하실 것', '없음') + doneCard('오늘 하실 것을 다 끝냈어요', '새로 생기면 여기에 보여 드릴게요.');
     h += '</section>';
-    // 끝낸 일: 잘못 눌렀으면 여기서 다시 고른다
-    const done = Q.filter((q) => acts[q.id]);
-    if (done.length) h += sec('끝낸 일', done.length + '건') + '<div class="grp">' + done.map((q) => { const a = acts[q.id]; return `<div class="row"><span class="m"><span class="t clamp1">${esc(say(q.text))}</span><span class="s">${esc(a.at)} · ${esc(lab(a.value))} · ${sentWord(a)}</span></span><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`; }).join('') + '</div>';
-    if (dPend.length) h += '<div style="margin-top:10px">' + goRow(`골라 주실 것 ${dPend.length}건`, '결정 탭에서 볼 수 있어요', 'decide') + '</div>';
+    // 끝낸 것: 잘못 눌렀으면 여기서 다시 고른다
+    const done = all.filter((q) => acts[q.id]);
+    if (done.length) h += sec('끝낸 것', done.length + '건') + '<div class="grp">' + done.map((q) => { const a = acts[q.id]; return `<div class="row"><span class="m"><span class="t clamp1">${esc(say(q.text))}</span><span class="s">${esc(kindWord(q))} · ${esc(a.at)} · ${esc(lab(a.value))} · ${sentWord(a)}</span></span><button class="lnk" data-a="hqunact" data-id="${esc(q.id)}">다시 고르기</button></div>`; }).join('') + '</div>';
     // 오늘 일정 (시안 시간표): 게시 · 유튜브
     const items = todayPosts.map((c) => ({ tm: c.time, t: `${c.room}에 글 올리기`, s: c.trade || '', who: '자동', past: !!acts[c.id] || arr(T.postResults).some((r) => r.room === c.room && String(r.at || '').slice(11, 16) === c.time) }))
       .concat(H.promo.youtube.filter((y) => y.date === T.date).map((y) => ({ tm: y.time, t: '유튜브 영상 올리기', s: y.title, who: '본부', past: false })))
@@ -590,6 +609,9 @@ window.__bigcHqLayer = (ctx) => {
     } else h += doneCard(dm.length ? '오늘 1:1을 다 보냈어요' : '오늘 1:1은 없어요', '회신이 오면 마케팅 탭 업체 목록에서 「회신 옴」으로 바꿔 주세요.');
     h += '</section>';
     h += sec('다음에 할 일', T.hqNext.length) + '<div class="grp">' + T.hqNext.map((x) => `<button class="row" data-a="hqtext" data-t="본부가 하는 일" data-src="hq" data-id="${esc(x.id)}"><span class="m"><span class="t clamp2">${esc(say(x.text))}</span></span><span class="chev">${IC.chev}</span></button>`).join('') + '</div>';
+    // 높1: 선택지 없는 받은함 「대기」 줄 = 본부가 하는 중 (오너 칸에 내지 않는다)
+    const WT = T.hqWaiting;
+    if (WT.length) h += sec('본부가 하는 중', WT.length + '건') + '<div class="grp">' + take(WT, 'wait', 5).map((w) => { const s = w.who === 'hq' && !/오너/.test(w.status || '') ? '하는 중' : stWord(w.status); return `<div class="row"><span class="m"><span class="t clamp2">${esc(say(w.text))}</span>${w.where ? `<span class="s clamp2">${esc(say(w.where))}</span>` : ''}</span><span class="r"><span class="tag ${s === '하는 중' ? 'i' : ''}">${esc(s)}</span></span></div>`; }).join('') + '</div>' + moreBtn('wait', WT.length, 5);
     if (T.workOrders.length) h += `<div class="grp" style="margin-top:10px"><div class="row"><span class="m"><span class="t">본부가 맡겨 둔 일 ${T.workOrders.length}건</span><span class="s">끝나면 여기 숫자가 줄어요</span></span><span class="r"><span class="tag i">하는 중</span></span></div></div>`;
     const bl = arr(T.blocked.items);
     if (bl.length) h += sec('막힌 것', bl.length) + '<div class="grp">' + bl.map((b) => `<div class="row"><span class="m"><span class="t">${esc(say(b.text || b.title || b))}</span></span><span class="r"><span class="tag a">막힘</span></span></div>`).join('') + '</div>';
@@ -608,17 +630,24 @@ window.__bigcHqLayer = (ctx) => {
     if (!H) return wrap(prSeg('hpromo') + noBundle());
     const T = H.today; const C = H.promo.calendar; const F = H.sales.funnel;
     const today = C.filter((c) => c.date === T.date && !c.skipped).sort((a, b) => a.time.localeCompare(b.time));
-    const pend = today.filter((c) => !acts[c.id]);
+    const PR = arr(T.postResults); const slotOf = (c) => (c.slot === '오전' ? 'am' : c.slot === '저녁' ? 'pm' : String(c.time) < '15:00' ? 'am' : 'pm');
+    const res = (c) => PR.find((r) => r.room === c.room && String(r.at || '').slice(11, 16) === c.time);
+    const isUp = (c) => { const r = res(c); return !!r && /보냄|올라감/.test(String(r.result || '보냄')); };
+    // 실패 = 게시 기록에 실패로 남았거나, 그 회차 자동 실행이 끝났는데 기록이 없음
+    const failed = (c) => { const r = res(c); if (r) return !/보냄|올라감/.test(String(r.result || '보냄')); return T.runs.some((x) => x.slot === slotOf(c) && x.mode !== 'check' && !!x.end); };
+    const ask = today.filter((c) => !isUp(c) && failed(c));
+    const pend = ask.filter((c) => !acts[c.id]);
+    const upN = today.filter(isUp).length;
     const W = week(T.date); const PL = H.promo.postLog;
     const wk = PL.filter((p) => W.includes(p.date)).length;
     let h = prSeg('hpromo') + '<section class="hero">' + hero('이번 주 올린 글', wk, '개', `문의 <b>${esc(H.sales.inquiries.length)}건</b> · 회신 ${esc(F.replied)}건이에요.`);
-    h += sec('오늘 게시 확인', `${today.length - pend.length} / ${today.length}`);
+    h += sec('자동 게시가 안 된 글', pend.length ? pend.length + '건' : '없음');
     if (pend.length) {
       const p = pend[0];
       h += `<article class="card ${V.anim === 'next' ? 'in' : ''}"><p class="meta"><span class="num">${esc(p.time)}</span>${p.trade ? `<span class="tag">${esc(p.trade)}</span>` : ''}${p.reviewed ? '<span>검수 끝</span>' : ''}</p>
       <h3 class="clamp2">${esc(p.room)}</h3><p class="ctx ink clamp3">${esc(p.text.split('\n').slice(5).join('\n') || p.text)}</p><button class="more" data-a="hqpost" data-id="${esc(p.id)}">글 전체 보기</button>
       <div class="acts"><button class="btn w" data-a="hqcopy" data-src="post" data-id="${esc(p.id)}">글 복사</button><button class="btn p w" data-a="hqpostok" data-id="${esc(p.id)}" data-v="올라감">올라갔어요</button></div></article>`;
-    } else h += doneCard(today.length ? '오늘 글을 다 확인했어요' : '오늘 올릴 글은 없어요', '자동 게시 결과는 진행 탭에서 볼 수 있어요.');
+    } else h += `<div class="grp"><div class="row"><span class="m"><span class="t">${today.length ? `오늘 글 ${today.length}개 중 ${upN}개가 자동으로 올라갔어요` : '오늘 올릴 글은 없어요'}</span><span class="s">${ask.length ? '확인해 주신 글은 아래 게시 일정에 남아요.' : '안 올라간 글이 생기면 여기서 여쭤볼게요.'}</span></span></div></div>`;
     h += '</section>';
     // 글에서 계약까지 (시안 깔때기)
     const fun = [['올린 글', wk], ['연락', F.contacted], ['회신', F.replied], ['상담', F.consult], ['견적', F.quote], ['선금', F.deposit]];
@@ -638,7 +667,7 @@ window.__bigcHqLayer = (ctx) => {
     if (!V.day || !days.includes(V.day)) V.day = days.includes(T.date) ? T.date : days[0];
     h += sec('게시 일정', C.filter((c) => !c.skipped).length + '개') + '<div class="chips" role="group" aria-label="날짜">' + days.map((d) => { const n = C.filter((c) => c.date === d && !c.skipped).length; return `<button class="chip" data-a="hqday" data-v="${esc(d)}" aria-pressed="${V.day === d}">${mdShort(d)} <b class="num">${n}</b></button>`; }).join('') + '</div>';
     const list = C.filter((c) => c.date === V.day).sort((a, b) => (!!a.skipped - !!b.skipped) || a.time.localeCompare(b.time));
-    h += '<div class="grp">' + list.map((c) => { const a = acts[c.id]; return `<button class="row ${c.skipped ? 'gone' : ''}" data-a="hqpost" data-id="${esc(c.id)}"><span class="n num">${esc(c.time)}</span><span class="m"><span class="t clamp2">${esc(c.room)}</span><span class="s">${c.skipped ? '뺀 글 · 이유 보기' : esc(c.trade || '')}</span></span><span class="r">${c.skipped ? '<span class="tag">뺀 글</span>' : a ? `<span class="tag i">${esc(a.value)}</span>` : '<span class="tag">예정</span>'}</span></button>`; }).join('') + '</div>';
+    h += '<div class="grp">' + list.map((c) => { const a = acts[c.id]; return `<button class="row ${c.skipped ? 'gone' : ''}" data-a="hqpost" data-id="${esc(c.id)}"><span class="n num">${esc(c.time)}</span><span class="m"><span class="t clamp2">${esc(c.room)}</span><span class="s">${c.skipped ? '뺀 글 · 이유 보기' : esc(c.trade || '')}</span></span><span class="r">${c.skipped ? '<span class="tag">뺀 글</span>' : a ? `<span class="tag i">${esc(a.value)}</span>` : isUp(c) ? '<span class="tag i">올라감</span>' : '<span class="tag">예정</span>'}</span></button>`; }).join('') + '</div>';
     // 광고 업체
     const L = H.sales.adLeads; const cnt = (s) => L.filter((l) => leadSt(l) === s).length;
     h += sec('광고 업체', L.length + '곳') + '<div class="chips" role="group" aria-label="상태로 거르기">' + [['all', '전체', L.length]].concat(LEAD_ST.map((s) => [s, s, cnt(s)])).map(([k, n, c]) => `<button class="chip" data-a="hqleadF" data-v="${k}" aria-pressed="${V.leadF === k}">${n} <b class="num">${c}</b></button>`).join('') + '</div>';
@@ -649,7 +678,7 @@ window.__bigcHqLayer = (ctx) => {
     h += sec('MES 첫 메일', esc(M.sent) + '통 보냄') + '<div class="grp">' + take(M.rows.slice().reverse(), 'mes', 4).map((r) => `<div class="row"><span class="m"><span class="t">${esc(r.company)}</span><span class="s">${esc(r.at)} · ${esc(r.kind)}</span></span><span class="r"><span class="tag">${esc(String(r.result || '').replace(/\(.*\)/, ''))}</span></span></div>`).join('') + '</div>' + moreBtn('mes', M.rows.length, 4);
     // 유튜브 · 쇼츠 · 예시 주소 · 지난 글
     h += sec('유튜브 첫 4주', Y.length + '편') + '<div class="grp">' + take(Y, 'yt', 3).map((y) => `<div class="row"><span class="n num">${esc(y.no)}</span><span class="m"><span class="t clamp2">${esc(y.title)}</span><span class="s">${mdShort(y.date)} (${esc(y.dow)}) ${esc(y.time)} · ${esc(y.format)}</span></span><span class="r"><span class="tag">${esc(y.visibility)}</span></span></div>`).join('') + '</div>' + moreBtn('yt', Y.length, 3);
-    h += sec('쇼츠', H.promo.shorts.length + '편') + '<div class="grp">' + H.promo.shorts.map((s) => `<div class="row"><span class="m"><span class="t">${esc(s.name)}</span><span class="s">${esc(say(s.latest))}</span></span><span class="r"><span class="tag">${esc(s.versions)}판</span></span></div>`).join('') + '</div>';
+    h += sec('쇼츠', H.promo.shorts.length + '편') + '<div class="grp">' + H.promo.shorts.map((s) => { const st = s.state || '만드는 중'; const ap = H.today.approvals.find((a) => s.folder && String(a.file || '').startsWith(s.folder + '/')); const w = ap ? (acts[ap.id] ? '승인 답함 · ' + lab(acts[ap.id].value) : '승인 기다림') : st; return `<div class="row"><span class="m"><span class="t">${esc(s.name)}</span><span class="s">${s.planDate ? `${mdShort(s.planDate)} ${esc(s.planTime || '')} ${st === '올림' ? '올렸어요' : '올릴 차례'}` : '올릴 날 아직 없음'}</span></span><span class="r"><span class="tag ${ap && !acts[ap.id] ? 'a' : st === '올림' ? 'i' : ''}">${esc(w)}</span></span></div>`; }).join('') + '</div>';
     const U = H.promo.draftUrls;
     h += sec('시안 주소', U.length + '개') + '<div class="grp">' + take(U, 'urls', 4).map((u) => (/^https:\/\//.test(u.url || '') ? `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">` : '<div class="row">') + `<span class="m"><span class="t clamp2">${esc(say(u.title))}</span><span class="s clamp2">${esc(say(u.state))}</span></span><span class="chev">${IC.chev}</span>${/^https:\/\//.test(u.url || '') ? '</a>' : '</div>'}`).join('') + '</div>' + moreBtn('urls', U.length, 4);
     h += sec('지난 게시', PL.length + '개') + '<div class="grp">' + take(PL.slice().reverse(), 'plog', 5).map((p) => `<div class="row"><span class="m"><span class="t clamp2">${esc(p.room)}</span><span class="s">${esc(p.at)} · ${esc(p.version)}판</span></span></div>`).join('') + '</div>' + moreBtn('plog', PL.length, 5);
@@ -665,7 +694,7 @@ window.__bigcHqLayer = (ctx) => {
   function vDecide() {
     if (!H) return wrap(noBundle());
     const Q = qList(); const pend = Q.filter((q) => !acts[q.id]);
-    let h = '<section class="hero">' + hero('골라 주세요', pend.length, '건', pend.length ? '고르시면 본부가 이어서 진행해요. <b>추천</b>은 테두리로 표시했어요.' : '지금은 고를 것이 없어요.');
+    let h = '<section class="hero">' + hero('골라 주세요', pend.length, '건', pend.length ? '고르시면 본부가 이어서 진행해요.' + (pend.some((q) => norm(q).some((c) => c.rec)) ? ' <b>추천</b>은 테두리로 표시했어요.' : '') : '지금은 고를 것이 없어요.');
     if (pend.length) h += sec('지금 고를 것', `1 / ${pend.length}`) + qCard(pend[0], true);
     else if (!Q.length) h += doneCard('고를 것이 없어요', '본부 질문이 생기면 여기에 보여 드릴게요.');
     h += '</section>';
@@ -720,7 +749,7 @@ window.__bigcHqLayer = (ctx) => {
 
   // ---------- 시트 ----------
   const sheet = (html) => { api.openSheet(`<div class="hqs">${html}<button class="btn closeb" data-a="hqclose">닫기</button></div>`); };
-  const logRows = (L) => (L.length ? '<div class="grp" style="background:none">' + L.map((e) => `<div class="row"><span class="n num">${esc(e.at)}</span><span class="m"><span class="t">${esc(KIND[e.kind] || e.kind)} · ${esc(lab(e.value))}</span><span class="s clamp2">${esc(say(e.title || ''))}</span><span class="s">${e.sent === 'bad' ? '서버가 받지 않았어요' : e.sent ? '보냄' + (typeof e.sent === 'number' ? ` · ${e.sent}번` : '') : '휴대폰에 모아 뒀어요'}</span></span></div>`).join('') + '</div>'
+  const logRows = (L) => (L.length ? '<div class="grp" style="background:none">' + L.map((e) => `<div class="row"><span class="n num">${esc(e.at)}</span><span class="m"><span class="t">${esc(KIND[e.kind] || e.kind)} · ${esc(lab(e.value))}</span><span class="s clamp2">${esc(say(e.title || ''))}</span><span class="s">${e.sent === 'bad' ? '서버가 받지 않았어요' : e.sent ? '보냄' + (typeof e.sent === 'number' ? ` · ${e.sent}번` : '') : sentWord(e)}</span></span></div>`).join('') + '</div>'
     : '<div class="row"><span class="m"><span class="t">아직 누른 것이 없어요</span><span class="s">「했어요」나 선택지를 누르면 한 줄씩 쌓여요.</span></span></div>');
   function leadSheet(id) {
     const l = H.sales.adLeads.find((x) => x.id === id); if (!l) return;
@@ -775,7 +804,7 @@ window.__bigcHqLayer = (ctx) => {
     hqqfull: need((b) => { const q = findQ(b.dataset.id); if (q) sheet(`<h4>${esc(say(q.text))}</h4><p class="sub">${esc([fromWord(q), q.at].filter(Boolean).join(' · '))}</p>${q.where ? `<div class="txt">${esc(say(q.where))}</div>` : ''}<p class="sub">고를 수 있는 것: ${norm(q).map((c) => esc((c.key ? c.key + ' · ' : '') + lab(c.label) + (c.rec ? ' (추천)' : ''))).join(', ')}</p>`); }),
     hqstatus: need((b) => { const id = b.dataset.id, v = b.dataset.v; const l = H.sales.adLeads.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'status', v, l ? l.name : '', `${l ? l.name : ''}: 「${v}」로 바꿨어요`, { kind: 'status', value: v }); }),
     hqpostok: need((b) => { const id = b.dataset.id, v = b.dataset.v; const c = H.promo.calendar.find((x) => x.id === id); if (sheetOpen()) api.closeSheet(); V.anim = 'next'; act(id, 'post', v, c ? `${c.time} ${c.room}` : '', `${c ? c.time + ' 글: ' : ''}「${v}」로 적었어요`, { kind: 'status', value: v }); }),
-    hqask: need((b) => act(b.dataset.id, 'ask', b.dataset.v, '사업 탭', '부탁을 본부에 보낼게요', { kind: 'note', value: b.dataset.v })),
+    hqask: need((b) => act(b.dataset.id, 'ask', b.dataset.v, '구성 탭', '부탁을 본부에 보낼게요', { kind: 'note', value: b.dataset.v })),
     hqcopy: need((b) => {
       const id = b.dataset.id; let t = '';
       if (b.dataset.src === 'dm' || b.dataset.src === 'lead') { const dm = H.today.dmToday.find((x) => x.leadId === id); const l = H.sales.adLeads.find((x) => x.id === id); t = (dm && dm.draft) || (l && l.draft) || ''; }
@@ -788,6 +817,7 @@ window.__bigcHqLayer = (ctx) => {
     hqday: (b) => { V.day = b.dataset.v; api.render(); },
     hqpcol: (b) => { V.prodCol[b.dataset.id] = +b.dataset.v; api.render(); },
     hqmore: (b) => { V.more[b.dataset.k] = !V.more[b.dataset.k]; api.render(); },
+    hqflow: (b) => { V.cur = Math.max(0, V.cur + (+b.dataset.v || 0)); V.anim = 'next'; api.render(); },
     hqbseg: (b) => { V.bseg = +b.dataset.v || 0; api.render(); },
     hqtheme: (b) => { ctx.setTheme(b.dataset.v); api.render(); },
     hqtext: need((b) => {
@@ -806,7 +836,7 @@ window.__bigcHqLayer = (ctx) => {
   function tabs() {
     const st = S(); const g = groupOf(st.tab);
     if (st.tab === 'promo' || st.tab === 'hpromo' || st.tab === 'clients') lastPr = st.tab;
-    const pendQ = ownerQueue().filter((q) => !acts[q.id]).length;
+    const pendQ = flow().filter((q) => !acts[q.id]).length;
     const pendD = qList().filter((q) => !acts[q.id]).length;
     const badge = { today: pendQ, decide: pendD };
     return TABS.map(([k, n]) => `<button class="tab" role="tab" data-a="tab" data-t="${k === 'hpromo' ? lastPr : k}" data-g="${k}" aria-selected="${g === k}" aria-label="${n}${badge[k] ? ` · 남은 ${badge[k]}` : ''}">${IC[k]}<span>${n}</span>${badge[k] ? `<span class="bd num" aria-hidden="true">${badge[k]}</span>` : ''}</button>`).join('');
@@ -1484,9 +1514,9 @@ window.__bigcHqLayer = (ctx) => {
       label: '마트', shop: '망고마트', date: '11월 26일 목', src: '마트 단계별 시안',
       steps: [
         { name: '품목 정비', list: '30만 원', pilot: '21만 원', feats: [['통합 품목표', 'ok'], ['경로별 마진', 'ok'], ['재고 실사표', 'ok']], prep: '포스 품목 파일, 앱 품목 목록, 수수료율' },
-        { name: '정산 대조', list: '100만 원', pilot: '70만 원', mo: '월 15만 원', feats: [['앱 내역 올리기', 'if'], ['받을 돈 계산', 'ok'], ['차액 주문 찾기', 'ok']], prep: '최근 한 달 앱 내역, 통장 입금 내역' },
-        { name: '재고 관리', list: '180만 원', pilot: '126만 원', feats: [['공통 재고', 'ok'], ['품절과 유통기한 알림', 'ok'], ['통합 주문함 · 추가 80만 원', 'if']], prep: '재고 기준 수량, 포스 판매 파일' },
-        { name: '통합 운영', list: '380만~490만 원', pilot: '266만~343만 원', mo: '월 15만 원', feats: [['경로별 마감', 'ok'], ['권한과 변경 이력', 'ok'], ['그랩 자동 연동 · 별도 100만 원부터', 'ask']], prep: '직원별 담당 업무, 최근 3개월 판매 자료' },
+        { name: '정산 대조', list: '210만 원', pilot: '70만 원', mo: '월 15만 원', feats: [['앱 내역 올리기', 'if'], ['받을 돈 계산', 'ok'], ['차액 주문 찾기', 'ok']], prep: '최근 한 달 앱 내역, 통장 입금 내역' },
+        { name: '재고 관리', list: '360만 원', pilot: '126만 원', feats: [['공통 재고', 'ok'], ['품절과 유통기한 알림', 'ok'], ['통합 주문함 · 주문 모으기 단계로 더하기', 'if']], prep: '재고 기준 수량, 포스 판매 파일' },
+        { name: '통합 운영', list: '800만~1,030만 원', pilot: '266만~343만 원', mo: '월 15만 원', feats: [['경로별 마감', 'ok'], ['권한과 변경 이력', 'ok'], ['그랩 자동 연동 · 별도 100만 원부터', 'ask']], prep: '직원별 담당 업무, 최근 3개월 판매 자료' },
         { name: '고객 앱', label: '별도 견적', feats: [['주문 홈페이지', 'ok'], ['지난 주문 다시 담기', 'ok'], ['배달 현황', 'if']], prep: '상품 사진, 배달 지역과 요금' },
         { name: '확장 구상', label: '검토 후 제안', feats: [['부족 수량 예측', 'ask'], ['발주서 준비', 'if'], ['단골 고객 안내', 'if']], prep: '통합 운영 단계의 판매 기록' },
       ],
@@ -1496,10 +1526,10 @@ window.__bigcHqLayer = (ctx) => {
       label: '식당', shop: '한빛식당', date: '11월 26일 목', src: '식당 단계별 시안',
       steps: [
         { name: '서류 정비', list: '30만 원', pilot: '21만 원', feats: [['감독 서류함', 'ok'], ['만료일 관리', 'ok'], ['종이 기록 보관', 'ok']], prep: '직원 명단, 보관 중인 계약서와 타임카드' },
-        { name: '근무 기록과 급여', list: '250만 원', pilot: '175만 원', mo: '월 15만 원', feats: [['하루 단위 서명 기록', 'ok'], ['급여 계산과 3년 보관', 'if'], ['임금 변경 알림', 'if']], prep: '직원별 일급과 근무 형태, 최근 급여대장' },
-        { name: '재고와 원가', list: '180만 원', pilot: '126만 원', feats: [['레시피 차감', 'ok'], ['메뉴별 마진', 'ok'], ['실사 차이', 'ok']], prep: '메뉴와 레시피, 매입 단가, 포스 판매 파일' },
-        { name: '주문과 정산', list: '180만 원', pilot: '126만 원', mo: '월 15만 원', feats: [['통합 주문함', 'if'], ['받을 돈 계산', 'if'], ['차액 주문 찾기', 'ok']], prep: '최근 한 달 앱 내역, 통장 입금 내역' },
-        { name: '토탈 운영', list: '580만~750만 원', pilot: '406만~525만 원', mo: '월 25만 원', feats: [['오늘 순수익', 'ok'], ['권한과 변경 이력', 'ok'], ['그랩 자동 연동', 'ask']], prep: '직원별 담당 업무, 최근 3개월 매출과 매입' },
+        { name: '근무 기록과 급여', list: '530만 원', pilot: '175만 원', mo: '월 15만 원', feats: [['하루 단위 서명 기록', 'ok'], ['급여 계산과 3년 보관', 'if'], ['임금 변경 알림', 'if']], prep: '직원별 일급과 근무 형태, 최근 급여대장' },
+        { name: '재고와 원가', list: '360만 원', pilot: '126만 원', feats: [['레시피 차감', 'ok'], ['메뉴별 마진', 'ok'], ['실사 차이', 'ok']], prep: '메뉴와 레시피, 매입 단가, 포스 판매 파일' },
+        { name: '주문과 정산', list: '360만 원', pilot: '126만 원', mo: '월 15만 원', feats: [['통합 주문함', 'if'], ['받을 돈 계산', 'if'], ['차액 주문 찾기', 'ok']], prep: '최근 한 달 앱 내역, 통장 입금 내역' },
+        { name: '토탈 운영', list: '840만~1,440만 원', pilot: '406만~525만 원', mo: '월 25만 원', feats: [['오늘 순수익', 'ok'], ['권한과 변경 이력', 'ok'], ['그랩 자동 연동', 'ask']], prep: '직원별 담당 업무, 최근 3개월 매출과 매입' },
         { name: '확장 구상', label: '검토 후 제안', feats: [['근무표 제안', 'ask'], ['임금 변경 미리 계산', 'if'], ['발주서 준비', 'if']], prep: '토탈 운영 단계의 주문과 근무 기록' },
       ],
       tabs: [['today', '오늘', 'today', 1], ['staff', '직원', 'people', 2], ['cost', '원가', 'bowl', 3], ['settle', '정산', 'coin', 4], ['docs', '서류', 'doc', 1]],
@@ -1509,9 +1539,9 @@ window.__bigcHqLayer = (ctx) => {
       label: '여행 · 골프', shop: '해오름골프', date: '12월 1일 화', src: '여행 · 골프 단계별 시안',
       steps: [
         { name: '업무 정비', list: '30만 원', pilot: '15만 원', feats: [['문의 응대 정리', 'ok'], ['함께 보는 예약 달력', 'ok'], ['골프장 요금표 통합', 'ok']], prep: '사용 중인 메신저 계정, 최근 견적 5건' },
-        { name: '견적', list: '60만 원', pilot: '30만 원', mo: '월 10만 원', feats: [['메신저 문의를 견적으로', 'if'], ['발송 전 누락 점검', 'ok'], ['한글, 영문 견적서', 'ok']], prep: '골프장별 요금표, 차량 요금' },
-        { name: '예약과 배차', list: '150만 원', pilot: '75만 원', mo: '월 10만 원', feats: [['입금 대조', 'ok'], ['배차 중복 차단', 'ok'], ['기사 전달과 확인', 'ok']], prep: '차량과 기사 명단, 업체별 지급 시점' },
-        { name: '통합 운영', list: '240만~500만 원', pilot: '120만~250만 원', mo: '월 15만 원', feats: [['예약별 손익', 'ok'], ['기사 전용 화면', 'ok'], ['변경 이력', 'ok']], prep: '직원별 담당 업무, 최근 3개월 예약 자료' },
+        { name: '견적', list: '90만 원', pilot: '30만 원', mo: '월 10만 원', feats: [['메신저 문의를 견적으로', 'if'], ['발송 전 누락 점검', 'ok'], ['한글, 영문 견적서', 'ok']], prep: '골프장별 요금표, 차량 요금' },
+        { name: '예약과 배차', list: '230만 원', pilot: '75만 원', mo: '월 10만 원', feats: [['입금 대조', 'ok'], ['배차 중복 차단', 'ok'], ['기사 전달과 확인', 'ok']], prep: '차량과 기사 명단, 업체별 지급 시점' },
+        { name: '통합 운영', list: '360만~750만 원', pilot: '120만~250만 원', mo: '월 15만 원', feats: [['예약별 손익', 'ok'], ['기사 전용 화면', 'ok'], ['변경 이력', 'ok']], prep: '직원별 담당 업무, 최근 3개월 예약 자료' },
         { name: '고객 앱', label: '별도 견적', feats: [['총액이 보이는 예약 홈페이지', 'ok'], ['고객 전용 일정', 'ok'], ['협력 골프장 연동', 'if']], prep: '상품 사진, 협력 골프장 1곳' },
         { name: '확장 구상', label: '검토 후 제안', feats: [['지연 사전 감지', 'ask'], ['일정 재계산', 'if'], ['승인 후 발송', 'if']], prep: '통합 운영 단계의 예약 기록' },
       ],
@@ -1524,9 +1554,9 @@ window.__bigcHqLayer = (ctx) => {
       steps: [
         { name: '답변 정비', list: '50만 원', pilot: '25만 원', inc: '카나나(카카오톡 채널)에 넣어 드림까지', feats: [['반복 질문 정리', 'ok'], ['안내 카드와 링크', 'ok'], ['확인일과 출처', 'ok']], prep: '반복되는 메신저 대화, 지금 쓰는 안내 글' },
         { name: '개인 페이지', list: '60만 원', flat: true, feats: [['질문 하나씩 묻는 안내', 'ok'], ['한 장 페이지', 'ok'], ['상담 예약', 'ok']], prep: '소개 글, 업무 범위, 상담 가능한 시간' },
-        { name: '답변 관리', list: '220만 원', pilot: '110만 원', mo: '월 5만 원', feats: [['예전 안내를 읽은 고객', 'ok'], ['확인일 지난 안내 잠금', 'ok'], ['한 번에 바뀌는 링크', 'ok']], prep: '정리된 안내, 안내마다 확인할 주기와 출처' },
-        { name: '고객과 서류', list: '260만 원', pilot: '130만 원', mo: '월 5만 원', feats: [['빠진 서류 표시', 'ok'], ['첫 비용 계산', 'ok'], ['만료일과 사본 관리', 'if']], prep: '업무별 서류 목록, 진행 중인 고객 명단' },
-        { name: '통합 운영', list: '640만~800만 원', pilot: '320만~400만 원', mo: '월 10만 원', feats: [['오늘 직접 응대할 문의', 'ok'], ['수수료 장부', 'ok'], ['변경 이력', 'ok']], prep: '최근 3개월 문의와 수수료 내역' },
+        { name: '답변 관리', list: '330만 원', pilot: '110만 원', mo: '월 5만 원', feats: [['예전 안내를 읽은 고객', 'ok'], ['확인일 지난 안내 잠금', 'ok'], ['한 번에 바뀌는 링크', 'ok']], prep: '정리된 안내, 안내마다 확인할 주기와 출처' },
+        { name: '고객과 서류', list: '360만 원', pilot: '130만 원', mo: '월 5만 원', feats: [['빠진 서류 표시', 'ok'], ['첫 비용 계산', 'ok'], ['만료일과 사본 관리', 'if']], prep: '업무별 서류 목록, 진행 중인 고객 명단' },
+        { name: '통합 운영', list: '840만~1,200만 원', pilot: '320만~400만 원', mo: '월 10만 원', feats: [['오늘 직접 응대할 문의', 'ok'], ['수수료 장부', 'ok'], ['변경 이력', 'ok']], prep: '최근 3개월 문의와 수수료 내역' },
         { name: '확장 구상', label: '검토 후 제안', feats: [['회신 초안', 'ask'], ['공지 변경 알림', 'ask'], ['외국인 고객', 'if']], prep: '통합 운영 단계의 안내와 문의 기록' },
       ],
       tabs: [['today', '오늘', 'today', 1], ['guide', '안내', 'chat', 1], ['page', '페이지', 'globe', 2], ['clients', '고객', 'people', 4], ['book', '장부', 'coin', 5]],
@@ -1537,9 +1567,9 @@ window.__bigcHqLayer = (ctx) => {
       foot: '값은 현장 상담 후 확정해요. 서버, 도메인, TV와 휴대폰 같은 기기, 기계 신호 장치 비용은 계약 전에 별도로 안내해 드려요.',
       steps: [
         { name: '업무 정비', list: '160만 원', pilot: '80만 원', feats: [['현장 진단 1쪽', 'ok'], ['오더 양식 통일', 'ok'], ['품목 · 자재 코드', 'ok']], prep: '최근 한 달 오더, 품목 목록, 작업지시서 견본' },
-        { name: '오더와 납기', list: '400만 원', pilot: '200만 원', mo: '월 15만 원', feats: [['오더 한 곳 등록', 'ok'], ['끝나는 날 계산', 'ok'], ['지시량 확인', 'ok']], prep: '진행 중인 오더, 기계 목록과 하루 생산량' },
-        { name: '현장 입력과 현황판', list: '480만 원', pilot: '240만 원', mo: '월 15만 원', feats: [['휴대폰 현장 입력', 'ok'], ['사무실 TV 현황판', 'ok'], ['작업 기준 카드', 'if']], prep: '기계와 금형 목록, 조별 근무표, TV 1대' },
-        { name: '자재와 불량 추적', list: '520만 원', pilot: '260만 원', mo: '월 15만 원', feats: [['이동 기록 재고', 'ok'], ['부족 예고', 'ok'], ['LOT 추적과 8D 자료', 'if']], prep: '자재 목록과 현재 재고, 원자재 LOT 표기 방식' },
+        { name: '오더와 납기', list: '600만 원', pilot: '200만 원', mo: '월 15만 원', feats: [['오더 한 곳 등록', 'ok'], ['끝나는 날 계산', 'ok'], ['지시량 확인', 'ok']], prep: '진행 중인 오더, 기계 목록과 하루 생산량' },
+        { name: '현장 입력과 현황판', list: '600만 원', pilot: '240만 원', mo: '월 15만 원', feats: [['휴대폰 현장 입력', 'ok'], ['사무실 TV 현황판', 'ok'], ['작업 기준 카드', 'if']], prep: '기계와 금형 목록, 조별 근무표, TV 1대' },
+        { name: '자재와 불량 추적', list: '600만 원', pilot: '260만 원', mo: '월 15만 원', feats: [['이동 기록 재고', 'ok'], ['부족 예고', 'ok'], ['LOT 추적과 8D 자료', 'if']], prep: '자재 목록과 현재 재고, 원자재 LOT 표기 방식' },
         { name: '통합 운영', list: '1,600만~2,000만 원', pilot: '800만~1,000만 원', mo: '월 30만 원', feats: [['대표 화면과 본사 보고', 'ok'], ['권한과 변경 기록', 'ok'], ['본사 ERP 연계 · 별도 견적', 'ask']], prep: '조직도와 역할별 담당자, 최근 3개월 오더와 출고' },
         { name: '확장 구상', label: '검토 후 제안', feats: [['기계 신호 연결', 'ask'], ['고객사 조회', 'if'], ['여러 공장 비교', 'if']], prep: '통합 운영 단계의 생산 기록' },
       ],
@@ -1553,8 +1583,8 @@ window.__bigcHqLayer = (ctx) => {
         { name: '운영 정비', list: '50만 원', pilot: '25만 원', feats: [['자주 받는 질문 정리', 'ok'], ['업체 목록과 검색 등록', 'ok'], ['AI 답변 진단표', 'ok']], prep: '지금 쓰는 카페 · 밴드 · 대화방 주소, 자주 받는 질문' },
         { name: '커뮤니티 열기', list: '160만 원', pilot: '80만 원', mo: '월 5만 원', feats: [['공개 게시판과 회원', 'ok'], ['금지선 필터', 'ok'], ['새 글과 문의 알림', 'if']], prep: '커뮤니티 이름과 도메인(대표님 명의), 게시판 주제' },
         { name: '업체 목록과 광고', list: '360만 원', pilot: '180만 원', mo: '월 10만 원', feats: [['업체 등록과 심사', 'ok'], ['글 옆 업체 연결', 'ok'], ['등록비와 배너 자리', 'ok']], prep: '첫 업체 10곳 명단, 등록비와 배너 정책' },
-        { name: '검색과 AI 인용', list: '200만 원', pilot: '100만 원', mo: '월 15만 원', feats: [['질문 페이지 20~30개', 'ok'], ['검색과 AI가 읽는 구조', 'ok'], ['같은 질문으로 매달 측정', 'if']], prep: '답하고 싶은 질문 30개, 확인할 수 있는 공식 출처' },
-        { name: '통합 운영', list: '600만~800만 원', pilot: '300만~400만 원', mo: '월 20만 원', feats: [['견적 요청과 업체 배정', 'if'], ['수수료 건별 기록', 'ok'], ['영어 화면과 월 보고', 'ok']], prep: '수수료 정책, 영어 담당자, 최근 석 달 문의 기록' },
+        { name: '검색과 AI 인용', list: '300만 원', pilot: '100만 원', mo: '월 15만 원', feats: [['질문 페이지 20~30개', 'ok'], ['검색과 AI가 읽는 구조', 'ok'], ['같은 질문으로 매달 측정', 'if']], prep: '답하고 싶은 질문 30개, 확인할 수 있는 공식 출처' },
+        { name: '통합 운영', list: '840만~1,200만 원', pilot: '300만~400만 원', mo: '월 20만 원', feats: [['견적 요청과 업체 배정', 'if'], ['수수료 건별 기록', 'ok'], ['영어 화면과 월 보고', 'ok']], prep: '수수료 정책, 영어 담당자, 최근 석 달 문의 기록' },
         { name: '확장 구상', label: '검토 후 제안', feats: [['공식 출처 변경 감지', 'ask'], ['수정안과 운영자 승인', 'if'], ['읽은 회원에게 알림', 'if']], prep: '통합 운영 단계의 답 페이지, 회원 알림 동의' },
       ],
       tabs: [['today', '오늘', 'today', 1], ['faq', '질문', 'chat', 1], ['board', '게시판', 'list', 2], ['biz', '업체', 'store', 3], ['seo', '검색', 'find', 4]],
@@ -2112,7 +2142,7 @@ window.__bigcHqLayer = (ctx) => {
       const inner = `<span class="num" style="width:46px;flex:none;font-weight:700">${r.tm}</span><div class="m"><div class="t">${esc(r.src)} · ${esc(r.id)}</div><div class="s"><span class="num">${r.n}</span>품목 · <span class="num">${peso(r.amt)}</span></div></div><span class="pill ${cls}">${esc(stt)}</span>`;
       rows.push(h ? `<button class="row" data-a="hosu">${inner}</button>` : `<div class="row">${inner}</div>`);
     });
-    return `<div class="pad"><div class="hd"><h2 class="title">주문</h2><span class="d">통합 주문함 · 추가 80만 원</span></div>
+    return `<div class="pad"><div class="hd"><h2 class="title">주문</h2><span class="d">통합 주문함 · 주문 모으기 단계</span></div>
       <div class="grp">${rows.join('')}</div>
       <p style="font-size:14px;color:var(--sub);margin:10px 2px 0">앱 주문은 화면 캡처나 글로 올려 이 목록에 모아요.</p>
       ${o.lv < 4 ? lockCard(4, '메신저 글을 주문으로 옮기기 · 기사별 배차') : ''}
