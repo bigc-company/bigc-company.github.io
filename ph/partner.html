@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../_s/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../_s/favicon-16.png">
+<link rel="apple-touch-icon" href="../_s/apple-touch-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -451,6 +454,11 @@ section{padding:56px 0}
 <script>
 // Contact routes. Empty = not shown. Fill messenger with the Facebook page user name (m.me/<name>), viber with +63 number.
 const CONTACT = { messenger: "61597193698071", viber: "+639603971554", email: "hello@bigclab.com" };
+// (WO-142) links shared by every page: Messenger opens with a ready message (?text=, same as the KR site),
+// Viber shows the number on the button so PC visitors without the app can still read it.
+const bigcM = (t) => 'https://m.me/' + CONTACT.messenger + (t ? '?text=' + encodeURIComponent(t) : '');
+const bigcV = () => 'viber://chat?number=' + encodeURIComponent(CONTACT.viber);
+const bigcVShow = () => CONTACT.viber.replace(/^\+63(\d{3})(\d{3})(\d{4})$/, '+63 $1 $2 $3');
 
 // Theme: follows the device; the button cycles auto -> light -> dark. Stored per viewer only.
 (function(){
@@ -486,8 +494,9 @@ function bigcContacts(){
   document.querySelectorAll('.contact').forEach(box => {
     const subj = box.dataset.subject || 'Question from bigclab.com';
     const out = [];
-    if (CONTACT.messenger) out.push(`<a class="btn fill" href="https://m.me/${CONTACT.messenger}" target="_blank" rel="noopener">${ic.messenger}Message us on Messenger</a>`);
-    if (CONTACT.viber) out.push(`<a class="btn line" href="viber://chat?number=${encodeURIComponent(CONTACT.viber)}">${ic.viber}Viber</a>`);
+    const msg = box.dataset.msg || 'Hi bigC, I saw your page at bigclab.com/ph and have a question.';
+    if (CONTACT.messenger) out.push(`<a class="btn fill" data-m href="${bigcM(msg)}" target="_blank" rel="noopener">${ic.messenger}Message us on Messenger</a>`);
+    if (CONTACT.viber) out.push(`<a class="btn line" href="${bigcV()}">${ic.viber}Viber ${bigcVShow()}</a>`);
     if (CONTACT.email) out.push(`<a class="btn ${out.length ? 'line' : 'fill'}" data-mail href="mailto:${CONTACT.email}?subject=${encodeURIComponent(subj)}">${ic.email}${CONTACT.email}</a>`);
     box.innerHTML = out.join('');
   });
@@ -498,9 +507,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!(CONTACT.messenger || CONTACT.viber)) return;
   document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message or email us.'; });
   document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Message us'; });
+  // footer: Messenger and Viber before the email address
+  document.querySelectorAll('.foot a[href^="mailto:"]').forEach(a => {
+    if (CONTACT.messenger) a.insertAdjacentHTML('beforebegin', `<a href="${bigcM('')}" target="_blank" rel="noopener">Messenger</a>`);
+    if (CONTACT.viber) a.insertAdjacentHTML('beforebegin', `<a href="${bigcV()}">Viber ${bigcVShow()}</a>`);
+  });
 });
 
-// WO-090 showcase. Real-size sample screens for 5 businesses, ported from the Korean showroom PC 2nd edition.
+// WO-090 showcase. Real-size sample screens for 5 businesses, ported from the KR showroom PC 2nd edition.
 // Markup hooks: <div class="gal" data-gal="restaurant,grocery,..." [data-bp] [data-links]></div> · <a class="thumb pic" data-thumb="key">
 // All names and numbers are sample data.
 (function(){
@@ -527,7 +541,7 @@ const hours = () => '<div style="padding:4px 16px 14px"><div class="sb" style="m
 
 const S = {
  restaurant: {
-  n:'Restaurants', q:"Every branch's sales and stock on one screen.", page:'restaurant.html', url:'sample · Kusina Group · cash count',
+  n:'Restaurants', q:"Every branch's sales and stock on one screen.", fr:'₱55,000', page:'restaurant.html', url:'sample · Kusina Group · cash count',
   title:'Cash count', sub:'Every branch, every shift, POS cash vs the count',
   notes:[['PC · Owner','Every shift at every branch in one list: POS cash, the count and the difference. Short shifts turn red.'],['Phone · Branch manager','The manager counts the drawer bill by bill and sends it. The phone shows the POS cash to match.'],['Both screens update','When a count comes in, the owner\'s screen changes with it. Shifts not yet counted stay grey.']],
   pc(){ return side('Kusina Group','Sample · 4 branches',[{t:'Today'},{t:'Branches'},{t:'Cash count',on:1,n:1},{t:'Stock',n:2},{t:'Transfers'},{t:'Delivery payouts',n:1},'STAFF',{t:'Staff'},{t:'Time records'},'SETTINGS',{t:'Branch setup'},{t:'POS data'}],['Owner','Admin'])+
@@ -550,9 +564,9 @@ const S = {
   ev:{t:'Ortigas night · count sent',x:'L. Lopez · ₱19,460 · matches the POS',sel:'tbody tr:nth-child(6)',fx(ap){ const r=ap.querySelector('tbody tr:nth-child(6)'); if(!r) return; const td=r.children; td[3].textContent='₱19,460'; td[4].textContent='0'; td[5].innerHTML=P(['ok','Matched']); const k=ap.querySelector('.kc:nth-child(2)'); k.classList.remove('warn'); k.querySelector('.v').innerHTML='8<small>/8</small>'; k.querySelector('.s').textContent='All shifts counted'; }}
  },
  grocery: {
-  n:'Grocery stores', q:'Counter, GrabMart and foodpanda sales, all taken off the same stock count.', page:'grocery.html', url:'sample · Sari Fresh Mart · payout check',
+  n:'Grocery stores', q:'One stock count for your counter, GrabMart and foodpanda sales.', fr:'₱10,000', page:'grocery.html', url:'sample · Sari Fresh Mart · payout check',
   title:'Payout check', sub:'Apps and counter vs what reached the bank',
-  notes:[['PC · Owner','Each app and the counter, matched to what reached the bank. Only the gaps stay red.'],['Phone · Staff','Staff see what is low or sold out on the shelf, and which apps you sell it on.'],['Both screens update','When staff add an item to the app fix list, the owner sees it on the same screen.']],
+  notes:[['PC · Owner','Each app and the counter, matched to what reached the bank. Only the gaps stay red.'],['Phone · Staff','Staff see what is low or sold out on the shelf, and which apps you sell it on.'],['Both screens update','If staff add an item to the app fix list, the owner sees it on the same screen.']],
   pc(){ return side('Sari Fresh Mart','Sample · 1 store',[{t:'Today'},{t:'Orders'},{t:'Payout check',on:1,n:1},{t:'Stock',n:3},{t:'Reorder'},'APPS',{t:'GrabMart'},{t:'foodpanda'},'SETTINGS',{t:'Items and prices'},{t:'App reports'}],['Owner','Admin'])+
    '<div class="mn">'+top('Payout check · Nov 16 to 22','GrabMart · foodpanda · counter',['Last week','November ▾'],'Export to Excel')+
    '<div class="bd">'+kpis([{l:'Orders this week',v:'1,248',s:'Apps 412 · counter 836'},{l:'App sales',v:'₱223,600',s:'Before commission'},{l:'Missing from deposits',v:'₱2,920',s:'foodpanda ₱2,280 · cash ₱640',c:'bad'},{l:'Sold out, sold on apps',v:'1<small> item</small>',s:'Eggs, tray of 30 · turn off in 2 apps',c:'warn'}])+
@@ -571,9 +585,9 @@ const S = {
   ev:{t:'Lisa · marked eggs to turn off in apps',x:'GrabMart and foodpanda',sel:'.al .ac:nth-child(2)',fx(ap){ const b=ap.querySelector('.al .ac:nth-child(2) .bt'); if(b){ b.textContent='On the turn-off list'; b.classList.add('o'); } }}
  },
  travel: {
-  n:'Travel and golf tours', q:"Every group's quote, deposit and pickup in one place.", page:'travel.html', url:'sample · Clark Golf Trips · booking board',
+  n:'Travel and golf tours', q:"Every group's quote, deposit and pickup in one place.", fr:'₱10,000', page:'travel.html', url:'sample · Clark Golf Trips · booking board',
   title:'Booking board', sub:'Vans, tee times and deposits for the week',
-  notes:[['PC · Office','Vans and tee times for the week on one board. A double-booked van turns red the moment it happens.'],['Phone · Driver','Drivers see only their own trips: time, place and number of guests.'],['Both screens update',"Change the van in the office, and the driver's phone and the guests' trip note change with it."]],
+  notes:[['PC · Office','Vans and tee times for the week on one board. A double-booked van shows in red.'],['Phone · Driver','Drivers see only their own trips: time, place and number of guests.'],['Both screens update',"Change the van in the office, and the driver's phone and the guests' trip note change with it."]],
   pc(){ const d=['Mon 30','Tue 1','Wed 2','Thu 3','Fri 4','Sat 5','Sun 6'];
     const rows=[['Van 1','12 seats · Ramon'],['Van 2','12 seats · Jun'],['Coaster','25 seats · Mario'],['Course A tee times','Morning'],['Course B tee times','Afternoon']];
     const B={0:[[1,2,'Santos family · 5','NAIA → Clark',''],[4,1,'Lim group · 4','05:40 hotel',''],[6,1,'Lim group · 06:00','','t'],[6,1,'Garcia · 06:00','Double booked','bad u']],
@@ -595,9 +609,9 @@ const S = {
   ev:{t:'Driver Jun · guests on board',x:'Garcia group · 4 pax · 05:52',sel:'.bk.bad',fx(ap){ const b=ap.querySelector('.bk.bad'); if(b){ b.classList.remove('bad'); b.innerHTML='<b>Garcia · Van 2</b>On board 05:52'; } const k=ap.querySelector('.kc:nth-child(3)'); if(k){ k.classList.remove('bad'); k.querySelector('.v').textContent='0'; k.querySelector('.s').textContent='Garcia group moved to Van 2'; } }}
  },
  office: {
-  n:'Real estate and visa offices', q:'Saved answers for the questions you get daily, plus a document checklist for every client.', page:'office.html', url:'sample · Makati Homes & Visa · inbox',
+  n:'Real estate and visa offices', q:'Saved answers for the questions you get daily, plus a document checklist for every client.', fr:'₱15,000', page:'office.html', url:'sample · Makati Homes & Visa · inbox',
   title:'Inbox', sub:'Repeat questions answered from one saved answer',
-  notes:[['PC · Office','Repeat questions grouped together. Each saved answer shows the day it was last checked.'],['Phone · Client','Clients open a link you send, pick their situation and see the papers to bring. Nothing to install.'],['Both screens update','When an answer changes, you see by name who got the old one and can send the new line.']],
+  notes:[['PC · Office','Repeat questions grouped together. Each saved answer shows the day it was last checked.'],['Phone · Client','Clients open a link you send, pick their situation and see the papers to bring. Nothing to install.'],['Both screens update','If an answer changes, you see by name who got the old one and can send the new line.']],
   pc(){ return side('Makati Homes & Visa','Sample office',[{t:'Today'},{t:'Inbox',on:1,n:9},{t:'Saved answers'},{t:'Client papers',n:2},{t:'Calendar'},'LISTINGS',{t:'Condos'},{t:'Lease end dates'},'SETTINGS',{t:'Staff'}],['Front desk · Mia','Admin'])+
    '<div class="mn">'+top('Inbox','27 today · 4 asked more than once',['Today','All ▾'],'+ New answer')+
    '<div class="bd"><div class="ix">'+
@@ -611,9 +625,9 @@ const S = {
   ev:{t:'K. Tanaka · booked a visit',x:'Dec 2, 10:00 · visa extension',sel:'.qi.on'}
  },
  factory: {
-  n:'Factories', q:'Track each work order with output entered right on the shop floor.', page:'factory.html', url:'sample · plant · production today',
+  n:'Factories', q:'Track each work order with output your line staff enter on the shop floor.', fr:'₱35,000', page:'factory.html', url:'sample · plant · production today',
   title:'Production today', sub:'Each order with floor output, material and rejects',
-  notes:[['PC · Office','Each order with its floor output, material and rejects in one line. Orders that will ship late turn red before ship day.'],['Phone · Line staff','Operators pick the loom and log a stop or restart in three taps. English, Korean or Vietnamese.'],['Both screens update','One entry on the floor updates the office screen and the wall TV.']],
+  notes:[['PC · Office','Each order with its floor output, material and rejects in one line. Orders that will ship late turn red before ship day.'],['Phone · Line staff','Operators pick the loom and log a stop or restart in three taps. English, Korean or Vietnamese.'],['Both screens update','Enter it once on the floor, and the office screen and the wall TV both update.']],
   pc(){ const L=[['Loom 1','Running','92%'],['Loom 2','Running','88%'],['Loom 3','Running','90%'],['Loom 4','Waiting','yarn','id'],['Loom 5','Running','103%'],['Loom 6','Running','91%'],['Loom 7','Stopped','beam change','st'],['Loom 8','Running','98%'],['Loom 9','Running','86%'],['Loom 10','Running','90%'],['Loom 11','Stopped','check','st'],['Loom 12','Running','87%']];
    return side('Sample Textile','Sample plant',[{t:'Today',on:1},{t:'Orders'},{t:'Work orders',n:1},{t:'Looms',n:2},{t:'Material by lot'},{t:'Rejects'},'SHIPPING',{t:'Ship dates'},{t:'Trace records'},'SETTINGS',{t:'Language and access'}],['Plant manager','Admin'])+
    '<div class="mn">'+top('Production today','Fri, Nov 27 · Shift B',['English ▾','Show on wall TV'],'')+
@@ -778,7 +792,7 @@ function gallery(root){
     const tvb=seg.querySelector('[data-v="tv"]'); tvb.hidden=!s.tv; if(!s.tv&&dev==='tv') setDev('pc');
     sig.innerHTML=''; tap.classList.remove('done'); hint.hidden=false; firing=false;
     $('.notes').innerHTML=s.notes.map(n=>'<div><p class="k2">'+n[0]+'</p><p>'+n[1]+'</p></div>').join('');
-    const go=$('.go'); if(go){ go.href=s.page; go.textContent='See the '+s.n.toLowerCase()+' page →'; }
+    const go=$('.go'); if(go){ go.href=s.page; go.textContent='First step from '+s.fr+' · See the '+s.n.toLowerCase()+' page →'; }
     requestAnimationFrame(()=>{ fitAll(show); placeTap(); scan(); });
   }
   const ilist=$('.ilist');
@@ -903,17 +917,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   <p class="lead" style="margin-top:12px;max-width:760px">Each page has a sample screen the owner can tap through. "Copy message" copies the line and the link together.</p>
   <div class="links">
     <div class="card box"><a class="thumb pic" href="restaurant.html" data-thumb="restaurant" aria-label="Open the restaurant sample page"></a><p class="k">Restaurants with branches</p><p class="h3">Every branch's sales and stock on one screen.</p><div class="msg" id="l-restaurant">Hi! I know a team called bigC. They set up a dashboard where you can see the sales and stock of all your branches in one place, using the POS you already have. Here's a sample:</div><a class="url" href="restaurant.html" data-link>restaurant.html</a><div class="acts"><button class="btn fill" type="button" data-copylink="restaurant.html">Copy link</button><button class="btn line" type="button" data-copymsg="restaurant">Copy message</button></div><p class="copied" aria-live="polite"></p></div>
-    <div class="card box"><a class="thumb pic" href="grocery.html" data-thumb="grocery" aria-label="Open the grocery sample page"></a><p class="k">Grocery stores and minimarts</p><p class="h3">Counter, GrabMart and foodpanda sales, all taken off the same stock count.</p><div class="msg" id="l-grocery">Hi! I know a team called bigC. They put your counter sales, GrabMart and foodpanda orders, stock and payouts on one screen, using the POS you already have. Here's a sample:</div><a class="url" href="grocery.html" data-link>grocery.html</a><div class="acts"><button class="btn fill" type="button" data-copylink="grocery.html">Copy link</button><button class="btn line" type="button" data-copymsg="grocery">Copy message</button></div><p class="copied" aria-live="polite"></p></div>
+    <div class="card box"><a class="thumb pic" href="grocery.html" data-thumb="grocery" aria-label="Open the grocery sample page"></a><p class="k">Grocery stores and minimarts</p><p class="h3">One stock count for your counter, GrabMart and foodpanda sales.</p><div class="msg" id="l-grocery">Hi! I know a team called bigC. They put your counter sales, GrabMart and foodpanda orders, stock and payouts on one screen, using the POS you already have. Here's a sample:</div><a class="url" href="grocery.html" data-link>grocery.html</a><div class="acts"><button class="btn fill" type="button" data-copylink="grocery.html">Copy link</button><button class="btn line" type="button" data-copymsg="grocery">Copy message</button></div><p class="copied" aria-live="polite"></p></div>
     <div class="card box"><a class="thumb pic" href="travel.html" data-thumb="travel" aria-label="Open the travel sample page"></a><p class="k">Travel agencies and golf tours</p><p class="h3">Every group's quote, deposit and pickup in one place.</p><div class="msg" id="l-travel">Hi! I know a team called bigC. They set up one screen for your quotes, deposits, pickups and tee times, so each group's trip is in one place. Here's a sample:</div><a class="url" href="travel.html" data-link>travel.html</a><div class="acts"><button class="btn fill" type="button" data-copylink="travel.html">Copy link</button><button class="btn line" type="button" data-copymsg="travel">Copy message</button></div><p class="copied" aria-live="polite"></p></div>
     <div class="card box"><a class="thumb pic" href="office.html" data-thumb="office" aria-label="Open the office sample page"></a><p class="k">Real estate, visa and service offices</p><p class="h3">Saved answers for the questions you get daily, plus a document checklist for every client.</p><div class="msg" id="l-office">Hi! I know a team called bigC. They set up saved answers for the questions your clients ask every day, plus a checklist of each client's documents and expiry dates. Here's a sample:</div><a class="url" href="office.html" data-link>office.html</a><div class="acts"><button class="btn fill" type="button" data-copylink="office.html">Copy link</button><button class="btn line" type="button" data-copymsg="office">Copy message</button></div><p class="copied" aria-live="polite"></p></div>
-    <div class="card box"><a class="thumb pic" href="factory.html" data-thumb="factory" aria-label="Open the factory sample page"></a><p class="k">Factories</p><p class="h3">Track each work order with output entered right on the shop floor.</p><div class="msg" id="l-factory">Hi! I know a team called bigC. They set up a system where line staff enter output on a phone, and the office sees orders, output and material stock on one screen. Here's a sample:</div><a class="url" href="factory.html" data-link>factory.html</a><div class="acts"><button class="btn fill" type="button" data-copylink="factory.html">Copy link</button><button class="btn line" type="button" data-copymsg="factory">Copy message</button></div><p class="copied" aria-live="polite"></p></div>
+    <div class="card box"><a class="thumb pic" href="factory.html" data-thumb="factory" aria-label="Open the factory sample page"></a><p class="k">Factories</p><p class="h3">Track each work order with output your line staff enter on the shop floor.</p><div class="msg" id="l-factory">Hi! I know a team called bigC. They set up a system where line staff enter output on a phone, and the office sees orders, output and material stock on one screen. Here's a sample:</div><a class="url" href="factory.html" data-link>factory.html</a><div class="acts"><button class="btn fill" type="button" data-copylink="factory.html">Copy link</button><button class="btn line" type="button" data-copymsg="factory">Copy message</button></div><p class="copied" aria-live="polite"></p></div>
   </div>
 </div></section>
 
 <section class="hero" style="padding-top:0"><div class="wrap grid">
   <div>
     <h2 class="h2" style="margin-bottom:16px">Introduce a business. Get 20% of what they pay us.</h2>
-    <p class="lead">You make the introduction. We handle the mockup, pricing, contract and the build. When the client pays, you get your share.</p>
+    <p class="lead">You make the introduction. We handle the mockup, pricing, contract and the build. You get your share after the client pays.</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:28px">
       <a class="btn fill" href="#join">Become a partner</a>
       <a class="btn line" href="index.html">See what we build</a>
@@ -932,7 +946,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     <div class="line"><span>Downpayment, 50%</span><span class="num">your 20%: <b id="c-dep">₱5,500</b></span></div>
     <div class="line"><span>Balance, 50%</span><span class="num">your 20%: <b id="c-bal">₱5,500</b></span></div>
     <div class="tot"><span>You get</span><b class="num" id="c-tot">₱11,000</b></div>
-    <p class="mute">Paid after each client payment arrives. Withholding tax may apply; the written agreement explains how.</p>
+    <p class="mute">Paid after each client payment arrives. Withholding tax may apply; we explain how in the written agreement.</p>
   </div>
 </div></section>
 
@@ -952,7 +966,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         <li>Travel agencies and golf tour operators</li>
         <li>Real estate, visa and other service offices</li>
         <li>Factories that run work orders on paper or Excel</li>
-        <li>Any business that runs its numbers on Excel or paper</li>
+        <li>Other businesses that run their numbers on Excel or paper</li>
       </ul>
     </div>
   </div>
@@ -975,8 +989,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       <p class="h3">How the 20% works</p>
       <ul>
         <li>20% of what the client pays for the build (downpayment and balance). Monthly care is not included.</li>
-        <li>Downpayment and balance are paid separately, so you get paid twice</li>
-        <li>The first partner to register a business gets the credit</li>
+        <li>We pay the 20% on each client's first contract with bigC. We pay no commission on later orders from the same client (next steps or new features).</li>
+        <li>The client pays the downpayment and balance separately, so we pay you twice</li>
+        <li>The first partner whose referral we record gets the credit</li>
+        <li>No joining fee. We never ask partners for money.</li>
         <li>You decide who to introduce and when</li>
       </ul>
     </div>
@@ -988,7 +1004,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   <div class="ol">
     <div class="card box"><p class="n">1</p><p class="h3">Ask first</p><p>Make sure the owner is okay with us contacting them.</p></div>
     <div class="card box"><p class="n">2</p><p class="h3">Send us the details</p><p>Business name, owner's name and number, number of branches, and the POS they use.</p></div>
-    <div class="card box"><p class="n">3</p><p class="h3">We confirm</p><p>We reply to confirm the business is registered under your name.</p></div>
+    <div class="card box"><p class="n">3</p><p class="h3">We confirm</p><p>We reply to confirm we've recorded the business under your name.</p></div>
     <div class="card box"><p class="n">4</p><p class="h3">We take it from there</p><p>We contact the owner and build the mockup. Join the first meeting if you'd like.</p></div>
   </div>
 </div></section>
@@ -1004,7 +1020,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section id="join" style="padding-top:0"><div class="wrap"><div class="mid">
   <h2 class="h2">Become a partner</h2>
   <p class="lead" style="margin-top:8px"><span data-reach-us>Email us</span> with your name and the kind of businesses you know. We'll send the short written agreement and set up a quick call before your first referral.</p>
-  <div class="contact" data-subject="Partner" style="margin-top:20px"></div>
+  <p class="mute" style="margin-top:8px">No joining fee. We never ask partners for money.</p>
+  <div class="contact" data-subject="Partner" data-msg="Hi bigC, I'd like to become a partner.&#10;My name: &#10;Businesses I know: " style="margin-top:20px"></div>
 </div></div></section>
 </main>
 

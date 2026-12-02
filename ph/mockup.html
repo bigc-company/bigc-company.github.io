@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../_s/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../_s/favicon-16.png">
+<link rel="apple-touch-icon" href="../_s/apple-touch-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -96,6 +99,11 @@ section{padding:56px 0}
 <script>
 // Contact routes. Empty = not shown. Fill messenger with the Facebook page user name (m.me/<name>), viber with +63 number.
 const CONTACT = { messenger: "61597193698071", viber: "+639603971554", email: "hello@bigclab.com" };
+// (WO-142) links shared by every page: Messenger opens with a ready message (?text=, same as the KR site),
+// Viber shows the number on the button so PC visitors without the app can still read it.
+const bigcM = (t) => 'https://m.me/' + CONTACT.messenger + (t ? '?text=' + encodeURIComponent(t) : '');
+const bigcV = () => 'viber://chat?number=' + encodeURIComponent(CONTACT.viber);
+const bigcVShow = () => CONTACT.viber.replace(/^\+63(\d{3})(\d{3})(\d{4})$/, '+63 $1 $2 $3');
 
 // Theme: follows the device; the button cycles auto -> light -> dark. Stored per viewer only.
 (function(){
@@ -131,8 +139,9 @@ function bigcContacts(){
   document.querySelectorAll('.contact').forEach(box => {
     const subj = box.dataset.subject || 'Question from bigclab.com';
     const out = [];
-    if (CONTACT.messenger) out.push(`<a class="btn fill" href="https://m.me/${CONTACT.messenger}" target="_blank" rel="noopener">${ic.messenger}Message us on Messenger</a>`);
-    if (CONTACT.viber) out.push(`<a class="btn line" href="viber://chat?number=${encodeURIComponent(CONTACT.viber)}">${ic.viber}Viber</a>`);
+    const msg = box.dataset.msg || 'Hi bigC, I saw your page at bigclab.com/ph and have a question.';
+    if (CONTACT.messenger) out.push(`<a class="btn fill" data-m href="${bigcM(msg)}" target="_blank" rel="noopener">${ic.messenger}Message us on Messenger</a>`);
+    if (CONTACT.viber) out.push(`<a class="btn line" href="${bigcV()}">${ic.viber}Viber ${bigcVShow()}</a>`);
     if (CONTACT.email) out.push(`<a class="btn ${out.length ? 'line' : 'fill'}" data-mail href="mailto:${CONTACT.email}?subject=${encodeURIComponent(subj)}">${ic.email}${CONTACT.email}</a>`);
     box.innerHTML = out.join('');
   });
@@ -143,6 +152,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!(CONTACT.messenger || CONTACT.viber)) return;
   document.querySelectorAll('[data-reach]').forEach(e => { e.textContent = 'Message or email us.'; });
   document.querySelectorAll('[data-reach-us]').forEach(e => { e.textContent = 'Message us'; });
+  // footer: Messenger and Viber before the email address
+  document.querySelectorAll('.foot a[href^="mailto:"]').forEach(a => {
+    if (CONTACT.messenger) a.insertAdjacentHTML('beforebegin', `<a href="${bigcM('')}" target="_blank" rel="noopener">Messenger</a>`);
+    if (CONTACT.viber) a.insertAdjacentHTML('beforebegin', `<a href="${bigcV()}">Viber ${bigcVShow()}</a>`);
+  });
 });
 </script>
 <title>bigC company · Branch Mockup</title>
@@ -268,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <footer class="foot"><div class="wrap">
   <span><b>bigC company</b></span>
   <a href="mailto:hello@bigclab.com">hello@bigclab.com</a>
-  <span>Sample numbers. Your real numbers replace them once you share POS access.</span>
+  <span>Sample numbers. We swap in your real numbers once you share POS access.</span>
 </div></footer>
 
 <script>
@@ -321,6 +335,8 @@ $('i-eye').textContent = 'Mockup for ' + SHOP.name;
 $('i-lead').textContent = SHOP.branches.length + ' branches' + (SHOP.commissary ? ' and the ' + SHOP.commissary.toLowerCase() : '') + ', read from ' + SHOP.pos + '. Tap the tabs to look around.';
 $('a-date').textContent = SHOP.date;
 $('p-mail').href = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent('Mockup for ' + SHOP.name) + '&body=' + encodeURIComponent('Hi bigC,\n\nWe looked at the mockup for ' + SHOP.name + '. We\'d like to talk about next steps.\n\n');
+// (WO-142) Messenger first when it is set (same message); email stays in the footer
+if (CONTACT.messenger) { const pm = $('p-mail'); pm.href = bigcM('Hi bigC,\n\nWe looked at the mockup for ' + SHOP.name + '. We\'d like to talk about next steps.'); pm.target = '_blank'; pm.rel = 'noopener'; }
 $('s-pos').textContent = API ? 'Loyverse has an official API. With an access token from your Back Office, these numbers update automatically.' : SHOP.pos + ': we start from your daily export file. If your POS adds an API later, we can switch to it.';
 const src = API ? [
   ['Branch list', 'GET /stores', 'api', 'Each Loyverse store becomes a branch' + (SHOP.commissary ? ', including the ' + SHOP.commissary.toLowerCase() + '.' : '.')],
