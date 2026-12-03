@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>공장 생산관리(MES) · 오더 접수, 재고 확인과 발주, 생산, 출고까지 · bigC company</title>
-<meta name="description" content="바이어 오더가 들어오면 원자재 재고부터 확인하고, 모자란 만큼만 발주합니다. 생산과 출고까지 같은 오더 번호로 이어서 보는 공장 생산관리(MES) 예시 화면입니다.">
+<meta name="description" content="바이어 오더가 들어오면 원자재 재고부터 확인하고, 부족 수량을 확인해 발주를 지시합니다. 생산과 출고까지 같은 오더 번호로 이어서 보는 공장 생산관리(MES) 예시 화면입니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="bigC company">
 <meta property="og:url" content="https://bigclab.com/v/mes/">
 <meta property="og:title" content="오더 접수, 재고 확인과 발주, 생산, 출고까지 한 화면에서 · 공장 생산관리(MES)">
-<meta property="og:description" content="오더가 들어오면 원자재 재고부터 확인하고, 모자란 만큼만 발주합니다. 생산과 출고까지 같은 오더 번호로 이어서 봅니다. 로그인 없이 3분 데모.">
+<meta property="og:description" content="오더가 들어오면 원자재 재고부터 확인하고, 부족 수량을 확인해 발주를 지시합니다. 생산과 출고까지 같은 오더 번호로 이어서 봅니다. 로그인 없이 3분 데모.">
 <meta property="og:image" content="https://bigclab.com/v/mes/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -138,7 +138,7 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
 
       <ol class="flow" aria-label="오더부터 출고까지 네 단계">
         <li><b>바이어 오더 접수</b><span>바이어 엑셀 오더를 붙여 넣으면 빠진 칸을 먼저 알려 줍니다.</span></li>
-        <li class="key"><b>원자재 재고 확인 · 발주</b><span>오더에 드는 원자재를 계산해 재고와 맞춰 보고, 모자란 만큼만 발주합니다. 입고(ETD · ETA) · 불출 · 남은 재고까지 봅니다.</span><small>원사 출처 · 원산지 서류도 오더 번호로 모읍니다. <a href="#origin">원산지 영상 보기 ↓</a></small></li>
+        <li class="key"><b>원자재 재고 확인 · 발주</b><span>오더에 드는 원자재를 계산해 부족 수량을 확인하고 발주를 지시합니다. 입고(ETD · ETA) · 불출 · 남은 재고까지 봅니다.</span><small>원사 출처 · 원산지 서류도 오더 번호로 모읍니다. <a href="#origin">원산지 영상 보기 ↓</a></small></li>
         <li><b>생산</b><span>작업지시를 내리고, 현장은 휴대폰으로 입력합니다. 늦어질 오더는 출고 전에 알림이 옵니다. 공장 밖에서도 휴대폰 앱으로 실시간으로 봅니다.</span></li>
         <li><b>출고</b><span>패킹리스트와 출고 검수를 거쳐 내보내고, 바이어에게 보낼 영문 회신 문장도 바로 만듭니다.</span></li>
       </ol>
@@ -153,18 +153,18 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
           <div class="ol-h"><span class="t">오더 목록 · 나일론 210D</span><span>쓸 수 있는 원사 <b data-ol-n>200</b>kg</span></div>
           <div class="ol-bar"><i data-ol-bar style="transform:scaleX(.4)"></i></div>
           <ul class="ol-list">
-            <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">잡아 둔 원사 120kg</span></li>
+            <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">다른 오더 할당 120kg</span></li>
             <li class="ol-r" data-ol-r><span class="a">W-1140<span>20mm · 30,000m</span></span><span class="b">원사 300kg 필요</span><span class="chip ok">재고 있음</span></li>
             <li class="ol-r" data-ol-r><span class="a">W-1141<span>25mm · 25,600m</span></span><span class="b">원사 320kg 필요</span><span class="chip short">부족 120kg · 발주 필요</span></li>
           </ul>
-          <p class="ol-f">새 오더 전: 창고 620kg − 잡아 둔 120kg = 500kg<br>운송 중인 원사는 빼고 본 값</p>
+          <p class="ol-f">새 오더 전: 창고 620kg − 할당 120kg = 500kg<br>운송 중인 원사는 빼고 본 값</p>
         </div>
-        <p class="stk">다른 오더에 잡힌 양을 빼면 쓸 수 있는 원사는 <b>500kg</b>입니다. 웨빙 규격을 골라 보십시오.</p>
+        <p class="stk">다른 오더에 할당된 양을 빼면 쓸 수 있는 원사는 <b>500kg</b>입니다. 웨빙 규격을 골라 보십시오.</p>
         <div class="seg" role="group" aria-label="웨빙 규격"><button type="button" data-w="0" aria-pressed="true">210×420 · 20mm</button><button type="button" data-w="1" aria-pressed="false">210×420 · 25mm</button></div>
         <p class="big" aria-live="polite">500kg으로 만들 수 있는 양<b id="calc-n">약 50,000m</b></p>
         <p class="fx" id="calc-f">1m당 원사 10.0g 기준 · 500kg ÷ 10.0g</p>
-        <p class="kick">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.<small>오더를 넣으면 그 줄에 재고 판단과 모자란 kg이 바로 나옵니다.</small></p>
-        <p class="more">재봉사 · 이밴드 · 스트링 · 메쉬 · 폼도 같은 방식으로 계산합니다. 오더 수량을 넣으면 모자란 양과 발주할 양까지 나옵니다. <a href="https://bigclab.com/mes/#stock">데모에서 바꿔 보기 →</a></p>
+        <p class="kick">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.<small>오더를 넣으면 그 줄에 재고 판단과 부족 수량이 바로 나옵니다.</small></p>
+        <p class="more">재봉사 · 이밴드 · 스트링 · 메쉬 · 폼도 같은 방식으로 계산합니다. 오더 수량을 넣으면 부족 수량과 발주 예상량까지 나옵니다. <a href="https://bigclab.com/mes/#stock">데모에서 바꿔 보기 →</a></p>
       </div>
     </div>
   </div>

@@ -1495,23 +1495,23 @@ window.__cuts={show,state:()=>({i,auto,ready,inView,paused:v.paused,src:v.curren
   .rm-big b{font-size:34px}
 }
 </style>
-  <div class="sh"><h2>오더가 들어오면 재고부터 확인합니다</h2><p>원자재를 쌓아 두고 쓰는 공장은 오더를 받으면 재고부터 봅니다. 이 오더에 원자재가 얼마나 드는지, 지금 재고로 되는지, 모자라면 얼마를 더 사야 하는지가 한 화면에 나옵니다. 남은 재고로 완제품을 얼마나 더 만들 수 있는지도 함께 봅니다. 업종을 바꿔 가며 눌러 보십시오.</p></div>
+  <div class="sh"><h2>오더가 들어오면 재고부터 확인합니다</h2><p>원자재를 쌓아 두고 쓰는 공장은 오더를 받으면 재고부터 봅니다. 이 오더에 원자재가 얼마나 드는지, 지금 재고로 되는지, 부족 수량과 발주 예상량이 한 화면에 나옵니다. 남은 재고로 완제품을 얼마나 더 만들 수 있는지도 함께 봅니다. 업종을 바꿔 가며 눌러 보십시오.</p></div>
   <div class="rl" id="rl">
     <div class="scr"><div class="app"><div class="ab"><b>가람 웨빙 VINA (가명)</b><nav><span class="on">오더</span><span>원자재</span></nav><span class="aw">예시 화면</span></div><div class="ac">
       <div data-ol role="img" aria-label="예시 화면 — 오더 목록에 새 오더 W-1140(20mm 30,000m, 원사 300kg)이 들어오면 「재고 있음」, 이어서 W-1141(25mm 25,600m, 원사 320kg)이 들어오면 「부족 120kg · 발주 필요」로 표시되고, 쓸 수 있는 원사가 500kg에서 200kg으로 줄어듭니다.">
         <div class="ol-h"><span class="t">오더 목록 · 나일론 210D</span><span>쓸 수 있는 원사 <b data-ol-n>200</b>kg</span></div>
         <div class="ol-bar"><i data-ol-bar style="transform:scaleX(.4)"></i></div>
         <ul class="ol-list">
-          <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">잡아 둔 원사 120kg</span></li>
+          <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">다른 오더 할당 120kg</span></li>
           <li class="ol-r" data-ol-r><span class="a">W-1140<span>20mm · 30,000m</span></span><span class="b">원사 300kg 필요</span><span class="chip ok">재고 있음</span></li>
           <li class="ol-r" data-ol-r><span class="a">W-1141<span>25mm · 25,600m</span></span><span class="b">원사 320kg 필요</span><span class="chip short">부족 120kg · 발주 필요</span></li>
         </ul>
-        <p class="ol-f">새 오더 전: 창고 620kg − 잡아 둔 120kg = 500kg<br>운송 중인 원사는 빼고 본 값</p>
+        <p class="ol-f">새 오더 전: 창고 620kg − 할당 120kg = 500kg<br>운송 중인 원사는 빼고 본 값</p>
       </div>
     </div></div></div>
     <div class="rl-k">
       <p class="k1">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.</p>
-      <p class="k2">새 오더를 목록에 넣으면 그 줄에 재고 판단이 붙습니다. 다른 오더에 잡힌 양을 빼면 쓸 수 있는 나일론 210D 원사는 500kg이고, 이 양으로 웨빙을 아래만큼 만들 수 있습니다.</p>
+      <p class="k2">새 오더를 목록에 넣으면 그 줄에 재고 판단이 붙습니다. 다른 오더에 할당된 양을 빼면 쓸 수 있는 나일론 210D 원사는 500kg이고, 이 양으로 웨빙을 아래만큼 만들 수 있습니다.</p>
       <div class="rl-n"><div><small>210×420 · 20mm</small><b data-cu="50000"><i>약</i><span>50,000</span><em>m</em></b></div><div><small>210×420 · 25mm</small><b data-cu="40000"><i>약</i><span>40,000</span><em>m</em></b></div></div>
       <p class="k3">모자라면 그 줄에 부족한 kg과 「발주 필요」가 바로 나옵니다. 아래 화면에서 업종과 수량을 바꿔 볼 수 있습니다.</p>
     </div>
@@ -1552,8 +1552,8 @@ new IntersectionObserver(es=>{const v=es[0].isIntersecting;
     <ol class="rm-seq" aria-label="오더가 들어온 뒤 원자재를 보는 순서">
       <li><i>1</i><b>오더 접수</b>바이어 오더 등록</li>
       <li><i>2</i><b>필요량 계산</b>규격과 수량으로 자동 계산</li>
-      <li><i>3</i><b>재고 확인</b>다른 오더에 잡힌 양은 빼고</li>
-      <li><i>4</i><b>모자란 만큼 발주</b>운송 중인 물량부터 반영</li>
+      <li><i>3</i><b>재고 확인</b>다른 오더 할당량은 빼고</li>
+      <li><i>4</i><b>부족 수량 확인 · 발주 지시</b>운송 중인 물량부터 반영</li>
       <li><i>5</i><b>입고</b>ETD · ETA · 선적 정보</li>
       <li><i>6</i><b>불출 · 사용</b>어느 오더에 얼마 썼는지</li>
       <li><i>7</i><b>남은 재고</b>완제품으로 얼마나 더 만들 수 있는지</li>
@@ -1645,26 +1645,26 @@ function draw(){
   document.getElementById('rm-co').textContent=I.co+' (가명)';
   const anyBuy=N.some(x=>x.buy>0),anyCover=N.some(x=>x.cover>0);
   const rows=N.map(x=>{const u=x.m.u,res=x.buy>0?`<span class="tg r">${f(x.buy)}${u} 발주 필요</span>`:x.cover>0?`<span class="tg y">운송 중 물량으로 채움</span>`:`<span class="tg g">재고로 충분</span>`;
-    return `<tr><td><b>${x.m.name}</b></td><td class="n" data-l="필요량">${f(x.nd)}${u}</td><td class="n" data-l="재고">${f(x.s.on)}${u}</td><td class="n" data-l="다른 오더에 잡힘">−${f(x.s.held)}${u}</td><td class="n" data-l="쓸 수 있는 양"><b>${f(x.usable)}${u}</b></td><td>${res}</td></tr>`}).join('');
+    return `<tr><td><b>${x.m.name}</b></td><td class="n" data-l="필요량">${f(x.nd)}${u}</td><td class="n" data-l="재고">${f(x.s.on)}${u}</td><td class="n" data-l="다른 오더 할당">−${f(x.s.held)}${u}</td><td class="n" data-l="쓸 수 있는 양"><b>${f(x.usable)}${u}</b></td><td>${res}</td></tr>`}).join('');
   let msg,btn='';
   if(anyBuy){const b=N.filter(x=>x.buy>0);
-    msg=`운송 중인 물량까지 넣어도 모자랍니다. 모자란 만큼만 발주합니다: ${b.map(x=>`${x.m.name} <b class="n">${f(x.buy)}${x.m.u}</b>`).join(', ')} (발주 단위로 올림).`;
-    btn=S.po?`<span class="okline">✓ 발주 요청을 만들었습니다. 입고 현황에 「공급처 회신 대기」로 올라갔습니다</span>`:`<button type="button" class="abtn" id="rm-po">모자란 만큼 발주 요청 만들기</button>`;}
+    msg=`운송 중인 물량까지 넣어도 모자랍니다. 부족 수량 기준 발주 예상량: ${b.map(x=>`${x.m.name} <b class="n">${f(x.buy)}${x.m.u}</b>`).join(', ')} (발주 단위로 올림).`;
+    btn=S.po?`<span class="okline">✓ 발주 지시를 만들었습니다. 입고 현황에 「공급처 회신 대기」로 올라갔습니다</span>`:`<button type="button" class="abtn" id="rm-po">발주 지시 만들기</button>`;}
   else if(anyCover){const c=N.filter(x=>x.cover>0);
     msg=`지금 재고로는 모자라지만, 운송 중인 물량이 들어오면 채워집니다: ${c.map(x=>{const g=x.m.ships.find(s=>s[5]==='go');return `${x.m.name} ${f(x.cover)}${x.m.u} (ETA ${md(g[3])})`}).join(', ')}. 추가 발주는 없습니다.`;
-    btn=S.res?`<span class="okline">✓ ${o.no}에 재고를 잡아 두었습니다. 다른 오더는 남은 양만 씁니다</span>`:`<button type="button" class="abtn" id="rm-res">이 오더에 재고 잡기</button>`;}
+    btn=S.res?`<span class="okline">✓ ${o.no}에 재고를 할당했습니다. 다른 오더는 남은 양만 씁니다</span>`:`<button type="button" class="abtn" id="rm-res">이 오더에 재고 할당</button>`;}
   else{msg=`지금 재고로 충분합니다. 이 오더에 쓰고 남는 양은 아래 「만들 수 있는 양」에서 봅니다.`;
-    btn=S.res?`<span class="okline">✓ ${o.no}에 재고를 잡아 두었습니다. 다른 오더는 남은 양만 씁니다</span>`:`<button type="button" class="abtn" id="rm-res">이 오더에 재고 잡기</button>`;}
+    btn=S.res?`<span class="okline">✓ ${o.no}에 재고를 할당했습니다. 다른 오더는 남은 양만 씁니다</span>`:`<button type="button" class="abtn" id="rm-res">이 오더에 재고 할당</button>`;}
   const ord=`<div class="rm-ord"><div><h5><span class="no">1</span>새 오더 ${o.no} · ${sp.name}</h5><p>${o.buyer} · 출고 예정 ${md(21)} · 수량을 바꿔 보십시오</p></div><div class="rm-q" role="group" aria-label="오더 수량">${o.qty.map((x,k)=>`<button type="button" data-q="${k}" aria-pressed="${k===qi}">${f(x)}${I.out}</button>`).join('')}</div></div>`;
-  const tbl=`<h5 style="font-size:14px;font-weight:700;margin-bottom:6px"><span class="no">2</span><span class="no">3</span>이 오더에 드는 원자재와 지금 재고</h5><div class="sc"><table class="rm-need"><thead><tr><th>원자재</th><th class="r">필요량</th><th class="r">재고</th><th class="r">다른 오더에 잡힘</th><th class="r">쓸 수 있는 양</th><th>판단</th></tr></thead><tbody>${rows}</tbody></table></div>
+  const tbl=`<h5 style="font-size:14px;font-weight:700;margin-bottom:6px"><span class="no">2</span><span class="no">3</span>이 오더에 드는 원자재와 지금 재고</h5><div class="sc"><table class="rm-need"><thead><tr><th>원자재</th><th class="r">필요량</th><th class="r">재고</th><th class="r">다른 오더 할당</th><th class="r">쓸 수 있는 양</th><th>판단</th></tr></thead><tbody>${rows}</tbody></table></div>
    <div class="rm-res"><p><span class="no">4</span>${msg}</p>${btn}</div>`;
   const shipBox=`<div class="box"><h5><span><span class="no">5</span>입고 현황</span><small>ETD · ETA · 선적</small></h5><ul class="rm-li">${I.mats.map(m=>m.ships.map(s=>`<li><span class="r1"><span>${m.name} ${s[0]} · <span class="n">${f(s[1])}${m.u}</span></span><span class="rm-st ${s[5]}">${s[5]==='in'?'입고 완료':s[2]>0?'선적 대기':'운송 중'}</span></span><span class="r2">ETD ${md(s[2])} · ETA ${md(s[3])} · ${s[4]}</span></li>`).join('')).join('')}${S.po?N.filter(x=>x.buy>0).map(x=>`<li class="new"><span class="r1"><span>${x.m.name} 추가 발주 · <span class="n">${f(x.buy)}${x.m.u}</span></span><span class="rm-st wt">회신 대기</span></span><span class="r2">${x.m.sup} · ETD · ETA는 공급처 회신 뒤 입력</span></li>`).join(''):''}</ul></div>`;
   const issBox=`<div class="box"><h5><span><span class="no">6</span>불출 · 오더별 사용</span><small>창고에서 현장으로</small></h5><ul class="rm-li">${I.mats.map(m=>m.issues.map(s=>`<li><span class="r1"><span>${s[0]} · ${m.name}</span><span class="n">${f(s[1])}${m.u}</span></span><span class="r2">${s[2]}</span></li>`).join('')).join('')}</ul></div>`;
-  const stkBox=`<div class="box"><h5><span><span class="no">7</span>남은 재고</span><small>입고 − 불출</small></h5><ul class="rm-li">${I.mats.map(m=>{const s=st(m);return `<li><span class="r1"><span>${m.name}</span><span class="n">${f(s.on)}${m.u}</span></span><span class="r2">입고 ${f(s.rin)} − 불출 ${f(s.out)} · 다른 오더에 잡힘 ${f(s.held)} · 운송 중 ${f(s.inb)}</span></li>`}).join('')}</ul></div>`;
+  const stkBox=`<div class="box"><h5><span><span class="no">7</span>남은 재고</span><small>입고 − 불출</small></h5><ul class="rm-li">${I.mats.map(m=>{const s=st(m);return `<li><span class="r1"><span>${m.name}</span><span class="n">${f(s.on)}${m.u}</span></span><span class="r2">입고 ${f(s.rin)} − 불출 ${f(s.out)} · 다른 오더 할당 ${f(s.held)} · 운송 중 ${f(s.inb)}</span></li>`}).join('')}</ul></div>`;
   const Y=yieldOf(I,ci),cs=I.specs[ci];
   const fx=Y.r.map((x,k)=>`${x.m.name} ${S.held?'쓸 수 있는 재고 ':''}${f(x.a)}${x.m.u} ÷ ${I.per} ${useTxt(x.m,cs.use[k])} = 약 ${f(fl(x.y))}${I.out}${I.mats.length>1&&k===Y.b?' (먼저 떨어짐)':''}`).join('<br>');
   const calc=`<div class="rm-calc"><div class="rm-big"><small>쓸 수 있는 재고로 만들 수 있는 양 · ${cs.name}</small><b><i>약</i>${f(Y.y)}<em>${I.out}</em></b><p class="f">${fx}</p>
-    <div class="rm-opt"><label><input type="checkbox" id="rm-h" ${S.held?'checked':''}>다른 오더에 잡힌 양 빼고 보기${S.res?' (이 오더 포함)':''}</label><label><input type="checkbox" id="rm-i" ${S.inb?'checked':''}>운송 중인 물량 더하기</label></div></div>
+    <div class="rm-opt"><label><input type="checkbox" id="rm-h" ${S.held?'checked':''}>다른 오더 할당량 빼고 보기${S.res?' (이 오더 포함)':''}</label><label><input type="checkbox" id="rm-i" ${S.inb?'checked':''}>운송 중인 물량 더하기</label></div></div>
     <div><p style="font-size:13px;color:#566266;margin-bottom:8px">규격을 누르면 큰 숫자가 바뀝니다</p><div class="rm-sp" role="group" aria-label="규격">${I.specs.map((s,k)=>{const y=yieldOf(I,k);return `<button type="button" data-c="${k}" aria-pressed="${k===ci}"><span class="s">${s.name}</span><span class="v">약 ${f(y.y)}${I.out}</span><span class="u">${I.per} ${s.use.map((u,j)=>`${I.mats[j].name} ${useTxt(I.mats[j],u)}`).join(' · ')}</span>${I.mats.length>1?`<span class="bn">먼저 떨어지는 원자재: ${I.mats[y.b].name}</span>`:''}</button>`}).join('')}</div></div></div>`;
   document.getElementById('rm-stage').innerHTML=ord+tbl+`<div class="rm-3">${shipBox}${issBox}${stkBox}</div>`+calc;
 }
