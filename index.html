@@ -131,6 +131,14 @@ section.blk{padding-block:120px 0}
 .trade .uses{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:4px}
 .trade .uses span{font-size:14px;color:var(--muted)}
 .trade .uses p{font-size:16px;font-weight:500}
+/* WO-164 interior: one wide card with two ways in (showroom · live app) */
+.trade.wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr) 220px}
+.trade.wide:hover{transform:none}
+.trade.wide .t{max-width:640px}
+.trade .sub{font-size:16px;line-height:1.6;color:var(--muted)}
+.trade .gos{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:2px}
+.trade .gos .go{display:inline-flex;align-items:center;min-height:44px;margin-top:0}
+.trade .gos .go:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* finder: one word -> the matching card */
 .find{display:flex;flex-direction:column;gap:12px;max-width:760px;margin-bottom:36px}
@@ -271,6 +279,8 @@ footer b{color:var(--ink);font-weight:600}
   .trade{grid-template-columns:1fr;padding:22px 22px 0;gap:20px}
   .trade .t{padding-bottom:0}
   .trade .ph{height:260px;justify-self:center;width:220px;border-radius:22px 22px 0 0;border-right:1px solid var(--line)}
+  .trade.wide{grid-template-columns:1fr;padding-right:22px}
+  .trade .gos{flex-direction:column}
   .tabs{display:flex}
   .tab{flex:1;padding:0 10px}
   .find{margin-bottom:28px}
@@ -580,7 +590,7 @@ html.dv-pc .dv-backsp{display:block}
       <div class="blk-h">
         <p class="eyebrow">찾아보기</p>
         <h2>가장 번거로운 일부터 찾아보십시오</h2>
-        <p>업종별 단계 시안 여섯 가지와, 업종과 상관없이 맡기실 수 있는 일을 함께 보여 드립니다. 단계마다 화면과 값이 있습니다.</p>
+        <p>업종별 단계 시안 일곱 가지와, 업종과 상관없이 맡기실 수 있는 일을 함께 보여 드립니다. 단계마다 화면과 값이 있습니다.</p>
       </div>
 
       <form class="find" id="findForm" role="search">
@@ -598,7 +608,7 @@ html.dv-pc .dv-backsp{display:block}
       </form>
 
       <div class="tabs" role="tablist" aria-label="찾는 방법">
-        <button type="button" class="tab" role="tab" id="tab-trade" aria-controls="panel-trade" aria-selected="true">업종으로 찾기<span class="ct">6</span></button>
+        <button type="button" class="tab" role="tab" id="tab-trade" aria-controls="panel-trade" aria-selected="true">업종으로 찾기<span class="ct">7</span></button>
         <button type="button" class="tab" role="tab" id="tab-task" aria-controls="panel-task" aria-selected="false" tabindex="-1">하는 일로 찾기<span class="ct">6</span></button>
       </div>
 
@@ -634,6 +644,13 @@ html.dv-pc .dv-backsp{display:block}
               <div class="price"><span>첫 단계 · 업무 정비</span><b>80<small>만 원부터</small></b><span>통합 운영 값은 현장 진단 뒤 정합니다</span></div><span class="go">데모와 단계별 값 →</span></div>
             <div class="ph"><img src="_hub/img/ph-mes.jpg" width="220" height="351" alt="현장 휴대폰 직기 입력 화면: L-14 가동으로 바꿔 보내기" loading="lazy"></div>
           </a>
+          <div class="trade wide" id="t-interior">
+            <div class="t"><span class="name">인테리어 · 시설 공사</span><h3>공사 중에 바뀐 금액, 청구서에 빠짐없이 들어갑니까?</h3>
+              <p class="sub">견적 내역 · 변경 공사 · 청구를 한 현장 기록으로 묶었습니다. 모든 기능을 예시 자료로 눌러 보시거나, 업무 앱을 견본 현장으로 바로 써 보실 수 있습니다.</p>
+              <div class="price"><span>첫 단계 · 견적과 내역</span><b>60<small>만 원부터</small></b><span>3단계까지 · 월 이용료 5만 원부터</span></div>
+              <div class="gos"><a class="go" href="./interior/">모든 기능 눌러 보기 →</a><a class="go" href="./interior/app/">업무 앱 바로 써 보기 →</a></div></div>
+            <a class="ph" href="./interior/app/" tabindex="-1" aria-hidden="true"><img src="_hub/img/ph-interior.jpg" width="220" height="351" alt="" loading="lazy"></a>
+          </div>
         </div>
       </div>
 
@@ -805,6 +822,7 @@ html.dv-pc .dv-backsp{display:block}
     ['t-agent',0,'부동산 · 비자 사무실',['부동산','비자','중개','임대','월세','이민']],
     ['t-community',0,'커뮤니티 · 검색 노출',['커뮤니티','단톡','카톡방','대화방','회원','교민']],
     ['t-mes',0,'공장 생산관리',['공장','생산','제조','봉제','섬유','직기','mes','erp','납기']],
+    ['t-interior',0,'인테리어 · 시설 공사',['인테리어','리모델링','시공','공사','견적서','변경공사','도배','타일','시설']],
     ['k-money',1,'돈이 맞는지',['입금','정산','통장','매출','미수','수금','대조','외상','결제','돈','순수익','이익','마진','원가']],
     ['k-schedule',1,'예약과 일정',['예약','일정','스케줄','배차','달력','캘린더','노쇼','방문','미용실','헤어','네일','병원','치과','클리닉','스튜디오']],
     ['k-staff',1,'직원 · 근무 · 급여',['직원','근무','출근','퇴근','급여','월급','알바','타임카드','근태','교대','카페','청소','경비']],

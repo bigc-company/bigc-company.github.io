@@ -32,7 +32,7 @@
   const ORDER = REGION === 'vn'
     ? ['kakao', 'zalo', 'email', 'telegram', 'whatsapp', 'viber', 'tel', 'sms', 'messenger']
     : ['kakao', 'telegram', 'viber', 'messenger', 'whatsapp', 'sms', 'tel', 'email', 'zalo'];
-  const TRADES = ['골프 여행사', '마트 · 배달', '식당', '부동산 · 비자 사무실', '공장 생산관리(MES)', '커뮤니티 · 검색 노출', '홈페이지', '그 밖의 업무'];  // (177) no 「한인」
+  const TRADES = ['골프 여행사', '마트 · 배달', '식당', '부동산 · 비자 사무실', '공장 생산관리(MES)', '커뮤니티 · 검색 노출', '인테리어 · 시설 공사', '홈페이지', '그 밖의 업무'];  // (177) no 「한인」
   const WANTS = ['단계와 값 상담', '맞춤 시안 요청', '현장 방문 상담'];
 
   const st = { trade: TRADE, want: '', stage: '', price: '', text: '', from: '' };
