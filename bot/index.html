@@ -210,6 +210,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .b-crumb{font-size:14px}
   .b-ft{margin-top:56px;padding-bottom:120px}
 }
+/* WO-175 한글조판 (#397b): words stay whole, heading lines even. No body-wide text-wrap:pretty (it moved line ends and made new 「한 / 화면」 breaks) — lone last words are held with &nbsp; where they occur */
+body{word-break:keep-all}
+h1,h2,h3,h4,h5,summary{text-wrap:balance}
 /* WO-169: one lockup size on every page — 45px, 38px on phones <=400 (same as the first page) */
 @media (max-width:400px){.b-lk{height:38px}}
 @media (prefers-reduced-motion:reduce){.b-btn{transition:none}.b-btn:hover{transform:none}}
@@ -305,7 +308,7 @@ const MART={
   if(st.pains.includes('review')&&q.mo===15)o.push('리뷰 도우미 월 값은 월 관리에 포함');
   if(st.pains.includes('exp'))o.push('입고 묶음(로트)마다 따로 보려면 +50만 원');
   if(q.tong)o.push('통합 운영은 정가 800만~1,030만 원. 채널·품목 수를 듣고 정합니다.');
-  if(st.a1===2)o.push('<span class="r">입력하는 사람이 5명 이상이면 권한 화면이 늘어 값이 조금 오를 수 있습니다. 상담에서 확인해 드립니다.</span>');
+  if(st.a1===2)o.push('<span class="r">입력하는 사람이 5명 이상이면 권한 화면이 늘어 값이 조금 오를 수 있습니다. 상담에서 확인해 드립니다.</span>');
   return o;},
  list:[['품목 정비 (300품목까지)',30,21],['정산 대조',210,70,15],['재고 관리(유통기한 임박 목록 포함)',360,126],['재고 관리 + 주문 모으기',550,182,15],['재고 + 정산 대조 묶음 — 쓰던 포스는 그대로',530,175,15],['통합 운영(주문·재고·정산)','800~1,030','266~343',15],['근무 기록과 서명 (통합에 더하면 70 → 49)',210,70],['리뷰 답글 도우미 + 품목 정비',50,35,5]],
  more:[['하루 주문은 몇 건쯤 됩니까? (매장·배달 합쳐서)',['20건 이하','20~80건','80건 넘게'],'하루 주문'],
@@ -335,7 +338,7 @@ const FOOD={
   papers:'계약서·보건증·허가증의 있고 없음과 만료일을 직원별로 한 장에 모읍니다.',
   cost:'팔린 메뉴만큼 재료를 빼고, 매장·배달K·그랩의 마진을 나란히 봅니다.',
   settle:'배달K·그랩 주문을 한 화면에 모으고, 통장 입금과 주문 한 건까지 맞춥니다.',
-  idk:'대표님들이 가장 먼저 고르시는 근무 기록과 급여부터 보여 드립니다.',
+  idk:'대표님들이 가장 먼저 고르시는 근무 기록과 급여부터 보여 드립니다.',
  },
  en:{
   claim:['Time record · Maria','Sep 19 · 10:00–21:00 · Signed by Maria ✓'],
@@ -361,14 +364,14 @@ const FOOD={
   let items=[],mo=0,n15=0,tong=false;
   if(wage&&cost&&settle){items.push(['토탈 운영 — 근무·급여·원가·정산·서류',580,'tot']);mo=25;tong=true;}
   else{
-   if(wage){items.push(['근무 기록과 급여',250,'wage']);mo=15;n15++;}
+   if(wage){items.push(['근무 기록과 급여',250,'wage']);mo=15;n15++;}
    else if(has('timecard')){items.push(['근무 기록과 서명',100,'tc']);mo=5;}
    if(cost)items.push(['재고와 원가',180,'cost']);
    if(settle){items.push(['주문과 정산',180,'settle']);mo=15;n15++;}
    if(has('papers'))items.push(['서류 정비',30,'doc']);
   }
   const s=st.a0,b=st.a1,ap=st.a2,ADD={1:{wage:50,tot:70,doc:10},2:{wage:100,tot:140,doc:20}};let adj=false;
-  const NL={'토탈 운영 — 근무·급여·원가·정산·서류':840,'근무 기록과 급여':530,'근무 기록과 서명':210,'재고와 원가':360,'주문과 정산':360};
+  const NL={'토탈 운영 — 근무·급여·원가·정산·서류':840,'근무 기록과 급여':530,'근무 기록과 서명':210,'재고와 원가':360,'주문과 정산':360};
   let old=0;
   items=items.map(([n,v,t])=>{let x=v,y=NL[n]||v;
    if(s>0&&ADD[s][t]){x+=ADD[s][t];y+=ADD[s][t];adj=true;}
@@ -388,7 +391,7 @@ const FOOD={
   if(q.adj){const w=[];if(st.a0>0)w.push('직원 '+this.more[0][1][st.a0]);if(st.a1===1)w.push('지점 2~3곳');if(st.a2===1)w.push('배달 앱 3개 이상');o.push(w.join(' · ')+'을 반영한 값입니다.');}
   if(q.ask)o.push('<span class="r">지점이 4곳 이상이면 상담 견적입니다. 위 값은 한 지점 기준입니다.</span>');
   return o;},
- list:[['근무 기록과 서명',210,70,5],['서류 정비',30,21],['근무 기록과 급여',530,175,15],['재고와 원가',360,126],['주문과 정산',360,126,15],['토탈 운영 — 근무·급여·원가·정산·서류','840~1,440','406~525',25]],
+ list:[['근무 기록과 서명',210,70,5],['서류 정비',30,21],['근무 기록과 급여',530,175,15],['재고와 원가',360,126],['주문과 정산',360,126,15],['토탈 운영 — 근무·급여·원가·정산·서류','840~1,440','406~525',25]],
  more:[['직원은 모두 몇 명입니까? (홀·주방·배달 합쳐서)',['15명 이하','16~40명','41명 이상'],'직원'],
        ['지점은 몇 곳입니까?',['1곳','2~3곳','4곳 이상'],'지점'],
        ['배달 앱은 몇 개 쓰십니까? (배달K·그랩·푸드판다 등)',['2개 이하','3개 이상'],'배달 앱']],
@@ -402,7 +405,7 @@ const FOOD={
 const GOLF={
  who:'골프 여행사를 하십니다', ph:'예: 마닐라골프투어', ask:'여행사 일에서 이런 일이 있으십니까?', place:'회사', paperTW:'종이와 화이트보드로', enLabel:'기사·가이드·골프장 연락 · English',
  pains:[
-  ['quote','견적을 보내고 입금받은 뒤에, 캐디팁·초과 시간 같은 빠진 항목을 다시 말씀드린다','견적 누락'],
+  ['quote','견적을 보내고 입금받은 뒤에, 캐디팁·초과 시간 같은 빠진 항목을 다시 말씀드린다','견적 누락'],
   ['rate','골프장마다 요금표 모양이 달라, 카트·캐디 포함인지 매번 다시 확인한다','골프장 요금표'],
   ['inquiry','메신저 문의마다 날짜·인원·항공편을 다시 여쭙느라 회신이 늦어진다','문의 응대'],
   ['dispatch','같은 시간에 밴 한 대를 두 팀에 잡은 적이 있다','배차 겹침'],
@@ -412,13 +415,13 @@ const GOLF={
  tools:[['kakao','메신저'],['excel','엑셀'],['paper','종이·화이트보드'],['pos','다른 프로그램'],['none','따로 안 함']],
  before:Object.assign({},BEFORE0,{kakao:['대화방에 흩어진 문의와 일정','한 달력에 모입니다'],paper:['종이와 화이트보드','휴대폰 한 화면에 남습니다'],pos:['쓰시던 프로그램','그대로 두고 빠진 부분만 붙입니다']}),
  fix:{
-  quote:'요금표에서 항목이 저절로 붙고, 빠진 항목이 있으면 견적이 나가지 않습니다.',
+  quote:'요금표에서 항목이 저절로 붙고, 빠진 항목이 있으면 견적이 나가지 않습니다.',
   rate:'골프장마다 다른 요금표를 한 장에 맞추고, 카트·캐디·캐디팁 포함 여부를 표시합니다.',
   inquiry:'문의가 오면 날짜·인원·항공편을 먼저 여쭙고, 정리해서 담당자에게 넘깁니다.',
-  dispatch:'같은 시간에 두 팀이 잡히면 막고, 비어 있는 차를 보여 드립니다.',
+  dispatch:'같은 시간에 두 팀이 잡히면 막고, 비어 있는 차를 보여 드립니다.',
   deposit:'받을 돈과 들어온 돈을 나란히 두고, 기사가 확인한 시각이 남습니다.',
-  profit:'받은 돈에서 골프장·차량에 줄 돈을 빼고, 팀마다 순수익을 보여 드립니다.',
-  idk:'대표님들이 가장 먼저 고르시는 견적 누락 점검부터 보여 드립니다.',
+  profit:'받은 돈에서 골프장·차량에 줄 돈을 빼고, 팀마다 순수익을 보여 드립니다.',
+  idk:'대표님들이 가장 먼저 고르시는 견적 누락 점검부터 보여 드립니다.',
  },
  en:{
   quote:['Golf course · Blue Hill','Caddie tip for 4 players: please confirm the rate'],
@@ -430,12 +433,12 @@ const GOLF={
   idk:['Golf course · Blue Hill','Caddie tip for 4 players: please confirm the rate'],
  },
  mini(p){switch(p){
-  case 'rate': return {h:'골프장 요금표 한 장',r:'주말 18홀',b:R('블루힐','₱5,200','카트·캐디·캐디팁 따로','r')+R('선밸리','₱6,800','카트·캐디 포함','g')+`<p class="quote">견적을 만들 때 「따로」인 항목이 저절로 붙습니다. 골프장마다 항목별 또는 1인 합산 중 고르실 수 있습니다.</p>`};
+  case 'rate': return {h:'골프장 요금표 한 장',r:'주말 18홀',b:R('블루힐','₱5,200','카트·캐디·캐디팁 따로','r')+R('선밸리','₱6,800','카트·캐디 포함','g')+`<p class="quote">견적을 만들 때 「따로」인 항목이 저절로 붙습니다. 골프장마다 항목별 또는 1인 합산 중 고르실 수 있습니다.</p>`};
   case 'inquiry': return {h:'우리 여행사 채널 · 빠른 회신',r:'12월',b:`<p class="quote">“12월 골프 4명 견적 부탁드립니다”</p><div class="draft"><b>바로 가는 안내</b><br>안녕하십니까. 아래 세 가지를 알려 주시면 견적을 준비해 드립니다. ① 날짜 ② 인원 ③ 항공편</div><p class="quote">“11일 도착, 14일 출발입니다”</p>`+R('날짜','12월 11일 ~ 14일','','g')+R('인원','골프 4 · 동반 1','','g')+R('항공편','확인 필요','','r')};
   case 'dispatch': return {h:'배정 · 12월 12일 토',r:'겹침 1',b:R('밴 A','05:40 ~ 20:15','박 대표님','g')+R('밴 A','11:00 두 번째 배정','최 대표님','r')+R('밴 B','비어 있음','','g')+R('가이드 미나','10:00 동반 1명 관광')+`<span class="alert">겹친 배정은 저장되지 않습니다 · 밴 B로 바꿀 수 있습니다</span>`};
   case 'deposit': return {h:'박 대표님 일행 · 입금 확인',r:'12월 11일~14일',b:R('받을 돈','₩4,194,000')+R('들어온 돈','₩4,000,000')+R('<b>모자란 돈</b>','<b>₩194,000</b>','','r')+`<span class="alert">전액 입금 뒤에 예약이 확정됩니다</span>`+R('밴 A · 로델','14:02 확인','','g')+R('가이드 · 미나','확인 대기','','r')};
   case 'profit': return {h:'대표 화면',r:'12월 12일 토',b:`<div class="kp"><div><small>받은 돈</small><b>₩12,480,000</b></div><div><small>줄 돈</small><b>₩9,960,000</b></div><div><small>예상 순수익</small><b class="g">₩2,520,000</b></div></div>`+R('미수금','0건','','g')+R('기사 미확인','1건','','r')+R('선밸리 상품','마진 3%','요금 조정 검토','r')};
-  default: return {h:'박 대표님 일행 · 3박 4일',r:'확인 1건',b:`<p class="big">₩4,146,000</p>`+R('그린피','₱20,800','4명')+R('카트','₱2,600','2대')+R('캐디','₱2,400','4명')+R('<b>캐디팁</b>','<b>값 없음</b>','4명','r')+R('밴','₱8,500','05:40 ~ 20:15')+R('초과 3시간','₱2,040')+`<span class="alert">빠진 항목을 넣어야 견적이 나갑니다</span>`};
+  default: return {h:'박 대표님 일행 · 3박 4일',r:'확인 1건',b:`<p class="big">₩4,146,000</p>`+R('그린피','₱20,800','4명')+R('카트','₱2,600','2대')+R('캐디','₱2,400','4명')+R('<b>캐디팁</b>','<b>값 없음</b>','4명','r')+R('밴','₱8,500','05:40 ~ 20:15')+R('초과 3시간','₱2,040')+`<span class="alert">빠진 항목을 넣어야 견적이 나갑니다</span>`};
  }},
  
  quote(pains){
@@ -490,7 +493,7 @@ const WEB={
   english:'한국어와 영어를 같은 페이지에 두고, 손님이 눌러서 바꿔 봅니다.',
   old:'예전 홈페이지의 내용을 옮기고, 주소(도메인)는 대표님 명의로 둡니다.',
   img:'받으신 사진으로 메뉴판·행사 이미지를 만들고, 가격이 바뀌면 글자만 바꿔 다시 뽑습니다.',
-  idk:'대표님들이 가장 먼저 고르시는 한 장 홈페이지부터 보여 드립니다.',
+  idk:'대표님들이 가장 먼저 고르시는 한 장 홈페이지부터 보여 드립니다.',
  },
  en:{
   ask:['Our shop · Open today','9:00 – 21:00 · Bay Plaza, Unit 3 · Directions'],
@@ -503,7 +506,7 @@ const WEB={
  },
  mini(p){switch(p){
   case 'price': return {h:'메뉴·가격 고치기',r:'11월 27일',b:R('김치찌개','₱350 → ₱380','고침','g')+R('비빔밥','₱420')+R('삼겹살 세트','₱1,290')+R('페이스북 메뉴 사진','9월 가격 · 내리기','','r')+R('홈페이지에 반영','10:12 · 바로','','g')};
-  case 'map': return {h:'구글 지도에 붙일 정보',r:'확인 2건',b:R('웹사이트','없음 → 홈페이지 주소','','r')+R('전화번호','옛 번호','','r')+R('영업시간','맞음','','g')+R('사진','2019년 3장')+`<p class="quote">수정 요청은 대표님 계정으로 합니다. 검색 순위는 약속드리지 않습니다.</p>`};
+  case 'map': return {h:'구글 지도에 붙일 정보',r:'확인 2건',b:R('웹사이트','없음 → 홈페이지 주소','','r')+R('전화번호','옛 번호','','r')+R('영업시간','맞음','','g')+R('사진','2019년 3장')+`<p class="quote">수정 요청은 대표님 계정으로 합니다. 검색 순위는 약속드리지 않습니다.</p>`};
   case 'english': return {h:'한 장 홈페이지',r:'한국어 · English',b:R('김치찌개','₱380','한국어')+R('Kimchi stew','₱380','English')+R('배달','파사이 · 마카티','한국어')+R('Delivery','Pasay · Makati','English')+`<p class="quote">번역은 사람이 다듬고, 대표님이 확인하신 뒤 올립니다.</p>`};
   case 'old': return {h:'예전 홈페이지 점검',r:'확인 3건',b:R('주소(도메인) 명의','확인 필요','','r')+R('마지막 수정','2022년 3월','','r')+R('휴대폰 화면','글자가 잘림','','r')+R('옮긴 뒤','대표님 명의 · 1년 약 2만 원','','g')};
   case 'img': return {h:'메뉴판 · 행사 이미지',r:'1080 × 1440',b:R('주말 삼겹살 세트','₱1,290','토·일')+R('들어갈 사진','받으신 사진 2장')+R('문구','같이 다듬음','','g')+R('크기','메신저 · 페이스북 두 가지')};
@@ -522,7 +525,7 @@ const WEB={
  notes(q,st){const o=[];
   if(q.items.some(i=>i[0].startsWith('메뉴판')))o.push('사진은 받으신 것으로 만들고, 촬영이 필요하면 따로 말씀드립니다.');
   if(q.consult&&q.items.some(i=>i[0].startsWith('메뉴판')))o.push('메뉴판·이미지는 장당 10만~30만 원입니다.');
-  if(q.range)o.push('처음 세 곳은 견적에서 10%를 빼 드립니다. 대신 사용 후기와 사례 공개를 부탁드리며, 상호는 가릴 수 있습니다.');
+  if(q.range)o.push('처음 세 곳은 견적에서 10%를 빼 드립니다. 대신 사용 후기와 사례 공개를 부탁드리며, 상호는 가릴 수 있습니다.');
   if(st.a0===2||st.a1===2)o.push('메뉴·상품이 많거나 다른 언어를 더하시면, 상담에서 범위를 함께 정합니다.');
   if(st.a2===0)o.push('주소(도메인)는 대표님 명의로 사시고, 1년에 약 2만 원입니다.');
   if(st.a2===2)o.push('지금 주소의 명의를 먼저 함께 확인합니다.');
@@ -552,12 +555,12 @@ const REALTY={
  before:Object.assign({},BEFORE0,{kakao:['대화방마다 다시 쓰던 설명','안내 링크 하나로 모입니다'],paper:['수첩에 적던 손님과 서류','휴대폰 한 화면에 남습니다'],pos:['쓰시던 프로그램','그대로 두고 빠진 부분만 붙입니다']}),
  fix:{
   ask:'자주 오는 질문을 안내 하나씩으로 정리하고, 메신저에는 링크 한 줄만 보내시면 됩니다.',
-  prep:'상담 전에 손님이 체류 기간·예산·지역을 고르고, 고른 내용이 대표님께 정리돼 옵니다.',
+  prep:'상담 전에 손님이 체류 기간·예산·지역을 고르고, 고른 내용이 대표님께 정리돼 옵니다.',
   stale:'안내를 고치면 예전 안내를 읽은 손님이 표시되고, 이미 보낸 링크도 새 내용으로 열립니다.',
-  docs:'업무마다 필요한 서류를 정해 두고, 손님마다 남은 서류만 보여 드립니다.',
+  docs:'업무마다 필요한 서류를 정해 두고, 손님마다 남은 서류만 보여 드립니다.',
   expiry:'비자·체류·여권 만료일을 미리 알려 드리고, 사본은 보관 기한이 지나면 지웁니다.',
-  fee:'건별로 받은 돈과 받을 돈, 들어올 날을 남깁니다. 통장과 메신저는 쓰시던 대로 두시면 됩니다.',
-  idk:'대표님들이 가장 먼저 고르시는 답변 정비부터 보여 드립니다.',
+  fee:'건별로 받은 돈과 받을 돈, 들어올 날을 남깁니다. 통장과 메신저는 쓰시던 대로 두시면 됩니다.',
+  idk:'대표님들이 가장 먼저 고르시는 답변 정비부터 보여 드립니다.',
  },
  en:{
   ask:['Guide · Visa extension','Where to apply, month by month · Checked Nov 26'],
@@ -569,7 +572,7 @@ const REALTY={
   idk:['Guide · Visa extension','Where to apply, month by month · Checked Nov 26'],
  },
  mini(p){switch(p){
-  case 'prep': return {h:'상담 전 질문 · 비자 연장',r:'예약 1건',b:`<p class="quote">“마닐라에 오신 지 몇 개월째이십니까?”</p>`+R('체류','2개월 ~ 5개월','손님이 고름','g')+R('예산','월 ₱45,000 안팎')+R('원하는 지역','BGC · 마카티')+R('상담 예약','12월 2일 10:00','15분','g')+`<p class="quote">고른 내용이 상담 전에 대표님께 정리돼 옵니다.</p>`};
+  case 'prep': return {h:'상담 전 질문 · 비자 연장',r:'예약 1건',b:`<p class="quote">“마닐라에 오신 지 몇 개월째이십니까?”</p>`+R('체류','2개월 ~ 5개월','손님이 고름','g')+R('예산','월 ₱45,000 안팎')+R('원하는 지역','BGC · 마카티')+R('상담 예약','12월 2일 10:00','15분','g')+`<p class="quote">고른 내용이 상담 전에 대표님께 정리돼 옵니다.</p>`};
   case 'stale': return {h:'예전 안내를 읽은 손님',r:'관광비자 연장',b:R('김지훈','10월 2일 읽음','','g')+R('이수민','10월 14일 읽음','아직 모름','r')+R('최은영','11월 3일 읽음','아직 모름','r')+R('한도윤','11월 11일 읽음','','g')+`<span class="alert">11월 20일에 안내가 바뀜 · 모르는 두 분께 다시 보냅니다</span>`};
   case 'docs': return {h:'이수민 님 · 콘도 임대',r:'1건 남음',b:`<p class="big">₱138,500</p>`+R('보증금','₱90,000','2개월')+R('선납 월세','₱45,000','1개월')+R('여권 사본','확인','','g')+R('계약서 서명','확인','','g')+R('<b>선일자 수표</b>','<b>11장 남음</b>','','r')+`<span class="alert">남은 서류는 사진으로 올리시면 됩니다</span>`};
   case 'expiry': return {h:'다가오는 만료',r:'30일 안 2건',b:R('김지훈 · 체류','12월 6일','9일 남음','r')+R('최은영 · 비자','12월 18일','21일 남음','r')+R('박정우 · 여권','2월 20일','','g')+`<p class="quote">만료 30일 전에 먼저 알려 드립니다. 사본은 계약이 끝나고 30일 뒤 지웁니다.</p>`};
@@ -625,7 +628,7 @@ const OTHER={
   stock:'들어오고 나간 수량을 적으면 남은 수량이 바로 보이고, 모자라기 전에 알려 드립니다.',
   repeat:'자주 묻는 질문의 안내를 한 장에 모으고, 메신저에는 주소 한 줄만 보내시면 됩니다.',
   find:'소개·위치·문의를 한 장에 한국어와 영어로 담고, 구글 지도에 붙일 정보를 정리해 드립니다.',
-  idk:'가장 작게 시작하실 수 있는 돈 맞추기부터 보여 드립니다.',
+  idk:'가장 작게 시작하실 수 있는 돈 맞추기부터 보여 드립니다.',
  },
  en:{
   money:['Payments · This week','Received ₱84,500 · Still due ₱21,000 (2)'],
@@ -641,7 +644,7 @@ const OTHER={
   case 'staff': return {h:'이번 주 근무',r:'3명',b:R('마리아','38시간','지각 1','r')+R('조셉','40시간','','g')+R('안나','24시간','시간제')+`<p class="quote">근무 시간은 휴대폰 서명으로 남고, 급여 계산식은 계약 뒤 함께 정합니다.</p>`};
   case 'stock': return {h:'남은 수량',r:'모자람 2',b:R('A-03 포장 상자','120개','','g')+R('<b>B-12 소모품</b>','<b>4개</b>','10개 아래','r')+R('C-07 라벨','2묶음','','r')+R('지난주 나간 것','B-12 · 26개')+`<span class="alert">주문할 목록을 아침에 먼저 보여 드립니다</span>`};
   case 'repeat': return {h:'반복된 질문',r:'최근 30일',b:R('몇 시까지 하세요','31번','','r')+R('주차 되나요','17번','','r')+R('가격이 얼마예요','14번','','r')+R('어디에 있어요','12번')+`<span class="alert">네 가지 안내를 한 장에 모으면 주소 한 줄로 끝납니다</span>`};
-  case 'find': return {h:'구글 지도에 보이는 정보',r:'확인 3건',b:R('웹사이트','없음 → 한 장 홈페이지','','r')+R('전화번호','옛 번호','','r')+R('영업시간','맞음','','g')+R('영어 소개','없음','','r')+`<p class="quote">수정 요청은 대표님 계정으로 합니다. 검색 순위는 약속드리지 않습니다.</p>`};
+  case 'find': return {h:'구글 지도에 보이는 정보',r:'확인 3건',b:R('웹사이트','없음 → 한 장 홈페이지','','r')+R('전화번호','옛 번호','','r')+R('영업시간','맞음','','g')+R('영어 소개','없음','','r')+`<p class="quote">수정 요청은 대표님 계정으로 합니다. 검색 순위는 약속드리지 않습니다.</p>`};
   default: return {h:'이번 주 돈 맞추기',r:'맞춰 볼 2건',b:`<p class="big">₱105,500</p>`+R('들어온 돈','₱84,500','8건','g')+R('<b>받을 돈</b>','<b>₱21,000</b>','2건','r')+R('김지훈 님','₱12,000','11월 30일')+R('이수민 님','₱9,000','12월 3일')+`<span class="alert">통장 입금과 맞지 않는 1건을 먼저 보여 드립니다</span>`};
  }},
  
@@ -651,8 +654,8 @@ const OTHER={
   const xl=st&&st.tool==='excel';
   return xl?{items:[['엑셀 자동화',0]],range:'15만~30만 원',k:'xl2'}:{items:[['웹 업무 프로그램',0]],range:'120만~250만 원',k:'web'};
  },
- notes(q,st){const o=['처음 세 곳은 견적에서 10%를 빼 드립니다. 대신 사용 후기와 사례 공개를 부탁드리며, 상호는 가릴 수 있습니다.'];
-  if(q.k==='web')o.push('엑셀로 먼저 시작하시려면 엑셀 자동화 15만~30만 원부터 하실 수 있습니다.');
+ notes(q,st){const o=['처음 세 곳은 견적에서 10%를 빼 드립니다. 대신 사용 후기와 사례 공개를 부탁드리며, 상호는 가릴 수 있습니다.'];
+  if(q.k==='web')o.push('엑셀로 먼저 시작하시려면 엑셀 자동화 15만~30만 원부터 하실 수 있습니다.');
   if(q.k==='xl2')o.push('시트가 흩어져 있으면 엑셀 단순 정리 7만~10만 원으로 먼저 바로잡습니다.');
   if(q.k!=='home')o.push('값은 일의 양을 듣고 이 범위 안에서 정합니다.');
   return o;},
@@ -697,8 +700,8 @@ function resultCard(){
  const bf=st.tool&&st.tool!=='idk'?c.before[st.tool]:null;
  if(bf)h+=`<p class="before"><b>${bf[0]}</b><span>→ ${bf[1]}</span></p>`;
  h+=`<div class="en"><span class="k">${c.enLabel||'직원·기사 휴대폰 · English'}</span><b>${c.en[v][0]}</b><span>${c.en[v][1]}</span></div>`;
- if(q.consult){h+=`<div class="price"><div class="l"><span>맞는 것 · ${q.items.map(i=>i[0]).join(' + ')}</span></div><div class="deal"><b>가격은 상담 문의</b></div><small>대표님이 원하시는 기능만 골라 맞춤으로 개발해 드립니다.</small>${rest.length?`<small>나머지 ${rest.length}가지(${rest.map(short).join(' · ')})는 쓰시면서 하나씩 더하실 수 있습니다.</small>`:''}${c.notes(q,st).map(n=>`<small>${n}</small>`).join('')}</div><span class="tag">화면은 예시</span></div></div>`;return h;}
- const restL=rest.length?`<small>나머지 ${rest.length}가지(${rest.map(short).join(' · ')})는 쓰시면서 하나씩 더하실 수 있습니다.</small>`:'';
+ if(q.consult){h+=`<div class="price"><div class="l"><span>맞는 것 · ${q.items.map(i=>i[0]).join(' + ')}</span></div><div class="deal"><b>가격은 상담 문의</b></div><small>대표님이 원하시는 기능만 골라 맞춤으로 개발해 드립니다.</small>${rest.length?`<small>나머지 ${rest.length}가지(${rest.map(short).join(' · ')})는 쓰시면서 하나씩 더하실 수 있습니다.</small>`:''}${c.notes(q,st).map(n=>`<small>${n}</small>`).join('')}</div><span class="tag">화면은 예시</span></div></div>`;return h;}
+ const restL=rest.length?`<small>나머지 ${rest.length}가지(${rest.map(short).join(' · ')})는 쓰시면서 하나씩 더하실 수 있습니다.</small>`:'';
  const lst=`<details class="more"><summary>다른 단계 값 보기</summary><div class="pl">${c.list.map(([n,v,pv,m])=>`<div class="row"><span>${n}${m?`<em>월 ${m}만</em>`:''}</span><span>${pv?`<s>${v}만</s> ${pv}만 원`:`${v}만 원`}</span></div>`).join('')}</div></details>`;
  
  if(q.range){const on=q.items.map(i=>i[0]);h+=`<div class="price"><div class="l"><span>${st.first&&rest.length?'가장 먼저 · ':'맞는 첫 단계 · '}${q.items[0][0]}</span></div><div class="deal"><b>${q.range}</b></div><small class="cus">대표님이 원하시는 기능만 골라 맞춤으로 개발해 드립니다.</small>${restL}${c.notes(q,st).map(n=>`<small>${n}</small>`).join('')}${c.shelf?`<details class="more"><summary>다른 단계 값 보기</summary><div class="pl">${c.shelf.map(([n,v])=>`<div class="row${on.includes(n)?' on':''}"><span>${n}</span><span>${v}</span></div>`).join('')}</div></details>`:''}</div><span class="tag">화면은 예시 · 값은 실제 가격</span></div></div>`;return h;}
@@ -751,19 +754,19 @@ function render(scroll){
  document.documentElement.style.setProperty('--brand',st.color);
  $('bar').style.width=({start:5,photo:10,q1:20,other:60,q2:45,q2b:60,q3:75}[st.step]||100)+'%';
  $('foot').hidden=st.step==='summary';
- let h=bot('안녕하십니까. 매장 상황을 몇 가지 여쭙겠습니다. 번호만 누르시면 1분이면 끝납니다. 모르시면 「모르겠어요」를 누르십시오.')+bot('어떻게 시작하시겠습니까?');
- if(st.step==='start')h+=`<div class="grid2"><button type="button" class="entry" data-entry="photo"><b>사진 한 장</b><span>쓰시는 엑셀·장부·메신저 주문 화면. 이름과 금액은 가려도 됩니다</span></button><button type="button" class="entry" data-entry="q"><b>질문 3개</b><span>번호만 고르시면 바로 화면이 나옵니다</span></button></div>`;
+ let h=bot('안녕하십니까. 매장 상황을 몇 가지 여쭙겠습니다. 번호만 누르시면 1분이면 끝납니다. 모르시면 「모르겠어요」⁠를 누르십시오.')+bot('어떻게 시작하시겠습니까?');
+ if(st.step==='start')h+=`<div class="grid2"><button type="button" class="entry" data-entry="photo"><b>사진 한 장</b><span>쓰시는 엑셀·장부·메신저 주문 화면. 이름과 금액은 가려도 됩니다</span></button><button type="button" class="entry" data-entry="q"><b>질문 3개</b><span>번호만 고르시면 바로 화면이 나옵니다</span></button></div>`;
  else if(st.entry)h+=me(st.entry==='photo'?'사진으로 할게요':'질문 3개','start','entry');
- if(st.entry==='photo'){h+=bot('사진은 이 글을 올린 bigC company 1:1 채팅으로 보내 주십시오. 어느 숫자가 맞지 않는지 진단 카드 한 장으로 보여 드립니다. 진단 카드는 무료이고, 받으셨다고 맡기실 필요는 없습니다.');
+ if(st.entry==='photo'){h+=bot('사진은 이 글을 올린 bigC company 1:1 채팅으로 보내 주십시오. 어느 숫자가 맞지 않는지 진단 카드 한 장으로 보여 드립니다. 진단 카드는 무료이고, 받으셨다고 맡기실 필요는 없습니다.');
   if(st.step==='photo')h+=`<div class="acts"><button type="button" class="btn ghost" data-entry="q">질문으로 할게요</button></div>`;}
  if(st.entry==='q'){
   h+=bot('어떤 일을 하시는 곳입니까?');
   if(st.step==='q1')h+=opts(INDS,'ind','q2');
   else if(st.ind)h+=me(lab(INDS,st.ind),'q1','ind');
  }
- if(st.ind&&!c){h+=bot('이 업종은 눌러 보는 화면을 준비하고 있습니다. 고르신 내용으로 바로 물어보실 수 있습니다.');if(st.step==='other')h+=`<div class="acts"><button type="button" class="btn" data-go="summary">이 정리로 물어보기</button></div>`;}
+ if(st.ind&&!c){h+=bot('이 업종은 눌러 보는 화면을 준비하고 있습니다. 고르신 내용으로 바로 물어보실 수 있습니다.');if(st.step==='other')h+=`<div class="acts"><button type="button" class="btn" data-go="summary">이 정리로 물어보기</button></div>`;}
  if(c){
-  h+=bot(c.ask)+`<p class="why">해당하는 것을 모두 골라 주십시오.</p>`;
+  h+=bot(c.ask)+`<p class="why">해당하는 것을 모두 골라 주십시오.</p>`;
   if(st.step==='q2'){h+='<div class="opts" role="group" aria-label="매장 고충">';c.pains.forEach((p,i)=>h+=`<button type="button" class="opt multi" data-pick="${p[0]}" aria-pressed="${st.pick.includes(p[0])}"><b>${i+1}</b><span>${p[1]}</span></button>`);
    h+=`<button type="button" class="opt idk multi" data-pick="idk" aria-pressed="${st.pick.includes('idk')}"><b>${c.pains.length+1}</b><span>잘 모르겠어요</span></button></div>`;
    h+=`<div class="acts"><button type="button" class="btn" id="next2" ${st.pick.length?'':'disabled'}>${st.pick.length?`${st.pick.includes('idk')?'':st.pick.length+'개 '}골랐습니다 · 다음`:'하나 이상 골라 주십시오'}</button></div>`;}
@@ -771,7 +774,7 @@ function render(scroll){
  }
  
  if(c&&st.step!=='q2'&&st.pains.filter(p=>p!=='idk').length>1){
-  h+=bot('이 가운데 가장 먼저 덜고 싶은 것 하나는 무엇입니까?')+`<p class="why">나머지는 쓰시면서 하나씩 더하실 수 있습니다.</p>`;
+  h+=bot('이 가운데 가장 먼저 덜고 싶은 것 하나는 무엇입니까?')+`<p class="why">나머지는 쓰시면서 하나씩 더하실 수 있습니다.</p>`;
   if(st.step==='q2b'){h+='<div class="opts">';st.pains.forEach((k,i)=>h+=`<button type="button" class="opt" data-first="${k}"><b>${i+1}</b><span>${lab(c.pains,k)}</span></button>`);h+='</div>';}
   else if(st.first)h+=me(short(st.first),'q2b','first');
  }
@@ -782,7 +785,7 @@ function render(scroll){
  }
  if(c&&st.tool&&st.step!=='q2b'){
   const n=st.pains.filter(p=>p!=='idk').length;
-  h+=bot(n>1?`고르신 고충 ${n}가지가 이렇게 바뀝니다. 위 단추로 하나씩 보실 수 있습니다.`:n?'이렇게 바뀝니다.':'대표님들이 가장 많이 고르시는 묶음으로 보여 드립니다.');
+  h+=bot(n>1?`고르신 고충 ${n}가지가 이렇게 바뀝니다. 위 단추로 하나씩 보실 수 있습니다.`:n?'이렇게 바뀝니다.':'대표님들이 가장 많이 고르시는 묶음으로 보여 드립니다.');
   h+=resultCard();
   if(st.step==='result')h+=`<div class="acts"><button type="button" class="btn" data-go="summary">이 정리로 물어보기</button><button type="button" class="btn ghost" data-go="m4">더 정확하게 (4문항 · 상호를 넣으면 ${c.place||'매장'} 이름으로)</button></div>`;
  }
@@ -795,7 +798,7 @@ function render(scroll){
   else if(st[key]!=null)h+=me(st[key]<0?'모르겠어요':list[st[key]],s,key);
  });
  if(c&&(cur>=3||(st.step==='summary'&&st.moreDone))){
-  h+=bot(`상호와 좋아하시는 색을 알려 주십시오. 시안에 ${c.place||'매장'} 이름을 넣어 드립니다.`)+`<p class="why">가명도 됩니다. 비워 두셔도 됩니다.</p>`;
+  h+=bot(`상호와 좋아하시는 색을 알려 주십시오. 시안에 ${c.place||'매장'} 이름을 넣어 드립니다.`)+`<p class="why">가명도 됩니다. 비워 두셔도 됩니다.</p>`;
   if(st.step==='m7')h+=`<div class="field"><input id="storeName" type="text" maxlength="24" placeholder="${c.ph}" value="${esc(st.name)}" aria-label="상호"><div class="sw" role="group" aria-label="색">${COLORS.map(x=>`<button type="button" data-color="${x[0]}" style="background:${x[0]}" aria-label="${x[1]}" aria-pressed="${st.color===x[0]}"></button>`).join('')}</div><button type="button" class="btn" id="redraw">다시 그리기</button></div>`;
   else if(st.moreDone){h+=me(st.name?esc(st.name):'—','m7','name');h+=bot('알려 주신 상황으로 다시 그렸습니다.')+resultCard();
    if(st.step==='result2')h+=`<div class="acts"><button type="button" class="btn" data-go="summary">이 정리로 물어보기</button></div>`;}
@@ -842,4 +845,4 @@ render();
 window.__bot={st,render,T};
 })();
 </script>
-<div class="b-ft" role="contentinfo"><div class="b-wrap"><div class="b-fl"><span><b>bigC company</b> · 상담과 진행은 온라인으로 어디서나 합니다. 필리핀 · 베트남은 방문 상담도 가능합니다</span><span>화면 속 이름과 숫자는 예시이고, 값은 실제 가격입니다. <span class="nb">© 2026 bigC company</span> <span class="nb">· 무단 복제와 배포를 금합니다</span></span></div></div></div><script>document.addEventListener("click",function(e){var a=e.target.closest("[data-k=ask]");if(a&&window.bigcAsk){e.preventDefault();bigcAsk.open({})}});</script><script src="../_s/config.js"></script><script src="../_s/shell.js" data-root="../" data-page="bot" data-trade="" data-region="ph" defer></script></body></html>
+<div class="b-ft" role="contentinfo"><div class="b-wrap"><div class="b-fl"><span><b>bigC company</b> · 상담과 진행은 온라인으로 어디서나 합니다. 필리핀 · 베트남은 방문 상담도 가능합니다</span><span>화면 속 이름과 숫자는 예시이고, 값은 실제 가격입니다. <span class="nb">© 2026 bigC company</span>&nbsp;· <span class="nb">무단 복제와 배포를 금합니다</span></span></div></div></div><script>document.addEventListener("click",function(e){var a=e.target.closest("[data-k=ask]");if(a&&window.bigcAsk){e.preventDefault();bigcAsk.open({})}});</script><script src="../_s/config.js"></script><script src="../_s/shell.js" data-root="../" data-page="bot" data-trade="" data-region="ph" defer></script></body></html>

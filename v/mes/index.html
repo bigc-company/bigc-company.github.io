@@ -35,6 +35,7 @@ ol.flow li{background:var(--card);border:1px solid var(--ln);border-radius:12px;
 ol.flow li::before{content:counter(f);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:800;font-size:14px;display:grid;place-items:center}
 ol.flow b{display:block;font-size:16px}
 ol.flow span{display:block;font-size:15px;color:var(--sub);line-height:1.55}
+ol.flow span span{display:inline;font-size:inherit} /* WO-175: a no-wrap group inside a step line stays in the line */
 ol.flow li.key{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 ol.flow small{display:block;margin-top:6px;font-size:14px;color:var(--sub)}
 ol.flow small a{color:var(--acc);font-weight:700;text-decoration:none}
@@ -139,7 +140,7 @@ body{overflow-wrap:anywhere;text-wrap:pretty}h1,h2,.calc .hd b{text-wrap:balance
 
       <ol class="flow" aria-label="오더부터 출고까지 네 단계">
         <li><b>바이어 오더 접수</b><span>바이어 엑셀 오더를 붙여 넣으면 빠진 칸을 먼저 알려 줍니다.</span></li>
-        <li class="key"><b>원자재 재고 확인 · 발주</b><span>오더에 드는 원자재를 계산해 부족 수량을 확인하고 발주를 지시합니다. <span style="white-space:nowrap">입고(ETD&nbsp;·&nbsp;ETA)</span> · 불출 · 남은 재고까지 봅니다.</span><small>원사 출처 · 원산지 서류도 오더 번호로 모읍니다. <a href="#origin">원산지 영상 보기 ↓</a></small></li>
+        <li class="key"><b>원자재 재고 확인 · 발주</b><span>오더에 드는 원자재를 계산해 부족 수량을 확인하고 발주를 지시합니다. <span style="white-space:nowrap">입고(ETD&nbsp;·&nbsp;ETA)</span>&nbsp;· 불출 · 남은 재고까지 봅니다.</span><small>원사 출처 · 원산지 서류도 오더 번호로 모읍니다. <a href="#origin">원산지 영상 보기 ↓</a></small></li>
         <li><b>생산</b><span>작업지시를 내리고, 현장은 휴대폰으로 입력합니다. 늦어질 오더는 출고 전에 알림이 옵니다. 공장 밖에서도 휴대폰 앱으로 실시간으로 봅니다.</span></li>
         <li><b>출고</b><span>패킹리스트와 출고 검수를 거쳐 내보내고, 바이어에게 보낼 영문 회신 문장도 바로&nbsp;만듭니다.</span></li>
       </ol>
