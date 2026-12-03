@@ -10,12 +10,38 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* bigC company — English pages. Standard (261): Pretendard (Latin = Inter), grey page, white cards, one accent (#3182F6), light/dark by device + switch. */
+/* bigC company — English pages. Standard (261): Pretendard (WO-198: loaded from fonts/; Inter only for glyphs Pretendard lacks, e.g. ₱), grey page, white cards, one accent (#2B64E3, WO-198 AA), light/dark by device + switch. */
+/* WO-198: Pretendard (OFL, official dynamic subsets, fonts/ next to the page = site/ph/fonts/). Regenerate: 검수/WO-198/tools/fontcss.py */
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.68.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.68.woff2) format('woff2');unicode-range:U+2541-254b,U+25a4-25a9,U+25b1,U+25b5,U+25b9,U+25bf,U+25c1,U+25c3,U+25c9-25ca,U+25cc,U+25ce,U+25d0-25d1,U+25e6,U+25ef,U+260f,U+261d,U+261f,U+262f,U+2660,U+2664,U+2667-2669,U+266d,U+266f,U+2716,U+271a,U+273d,U+2756,U+2776-277f,U+278a-2793}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.69.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.69.woff2) format('woff2');unicode-range:U+2479-2487,U+249c-24d1,U+24d3-24d7,U+24d9-24e9,U+24eb-24f4,U+2500-2501,U+2503,U+250c-2513,U+2515-2516,U+2518-2540}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.70.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.70.woff2) format('woff2');unicode-range:U+215b-215e,U+2162-2169,U+2170-2179,U+2195-2199,U+21b0-21b4,U+21bc,U+21c0,U+21c4-21c5,U+21cd,U+21cf-21d4,U+21e0-21e3,U+21e6-21e9,U+2200,U+2202-2203,U+2206-2209,U+220b-220c,U+220f,U+2211,U+2213,U+221a,U+221d-2220,U+2222,U+2225-2227,U+2229-222c,U+222e,U+2234-2237,U+223d,U+2243,U+2245,U+2248,U+2250-2253,U+225a,U+2260-2262,U+2264-2267,U+226a-226b,U+226e-2273,U+2276-2277,U+2279-227b,U+2280-2287,U+228a-228b,U+2295-2297,U+22a3-22a5,U+22bb-22bc,U+22ce-22cf,U+22da-22db,U+22ee-22ef,U+2306,U+2312,U+2314,U+2467-2478}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.71.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.71.woff2) format('woff2');unicode-range:U+81-82,U+84,U+a2-a5,U+a7-a8,U+aa,U+ac,U+b1-b3,U+b6,U+b8-ba,U+bc-be,U+c0,U+c2,U+c6-cb,U+ce-d0,U+d4,U+d8-d9,U+db-dc,U+de-df,U+e6,U+eb,U+ee-f0,U+f4,U+f7-f9,U+fb,U+fe-ff,U+111,U+126-127,U+132-133,U+138,U+13f-142,U+149-14b,U+152-153,U+166-167,U+2010,U+2015-2016,U+2018-2019,U+201b,U+201f-2021,U+2025,U+2030,U+2033-2036,U+203c,U+203e,U+2042,U+2074,U+207a-207f,U+2081-2084,U+2109,U+2113,U+2116,U+2121,U+2126,U+212b,U+2153-2154}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.72.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.72.woff2) format('woff2');unicode-range:U+e8,U+2160,U+2194}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.73.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.73.woff2) format('woff2');unicode-range:U+2466,U+25a1,U+25a3,U+261c}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.74.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.74.woff2) format('woff2');unicode-range:U+131,U+2032,U+2465,U+2642}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.75.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.75.woff2) format('woff2');unicode-range:U+b4,U+20a9,U+20ac,U+2190,U+24d8,U+2502,U+2514,U+2592,U+25c7-25c8,U+2663}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.76.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.76.woff2) format('woff2');unicode-range:U+2161,U+2228,U+2299,U+2464,U+2517,U+2640}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.77.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.77.woff2) format('woff2');unicode-range:U+2103,U+2463,U+25c6,U+25cb,U+266c}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.78.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.78.woff2) format('woff2');unicode-range:U+2039-203a,U+223c,U+25b3,U+25b7,U+25bd,U+25cf,U+266a}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.79.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.79.woff2) format('woff2');unicode-range:U+b0,U+e9,U+2193,U+2462,U+260e,U+261e}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.80.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.80.woff2) format('woff2');unicode-range:U+e0,U+e2,U+2460-2461,U+25a0}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.81.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.81.woff2) format('woff2');unicode-range:U+24,U+60,U+2191,U+2606}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.82.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.82.woff2) format('woff2');unicode-range:U+d7,U+ea,U+fc,U+2192,U+25bc}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.83.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.83.woff2) format('woff2');unicode-range:U+e7,U+2022,U+203b,U+25c0,U+2605,U+2661,U+672c,U+8a9e}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.84.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.84.woff2) format('woff2');unicode-range:U+2665,U+4e2d,U+6587,U+65e5}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.85.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.85.woff2) format('woff2');unicode-range:U+5e,U+25b2,U+25b6}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.86.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.86.woff2) format('woff2');unicode-range:U+3c-3d,U+2026,U+24d2}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.87.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.87.woff2) format('woff2');unicode-range:U+23,U+25,U+5f,U+a9,U+bca4}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.88.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.88.woff2) format('woff2');unicode-range:U+26,U+2b,U+3e,U+40,U+7e,U+b108}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.89.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.89.woff2) format('woff2');unicode-range:U+d,U+7c,U+ad6d,U+c9d1,U+d30c}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.90.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.90.woff2) format('woff2');unicode-range:U+b9c8,U+baa8,U+c120,U+c5b4,U+ce58,U+d06c,U+d2b8,U+d55c}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.91.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.91.woff2) format('woff2');unicode-range:U+20-22,U+27-2a,U+2c-3b,U+3f,U+41-5d,U+61-7b,U+7d,U+a0-a1,U+ab,U+ad-ae,U+b7,U+bb,U+bf,U+2013-2014,U+201c-201d,U+2122,U+d558}
 :root{
-  --bg:#F2F4F6; --card:#FFFFFF; --card2:#F9FAFB; --ink:#191F28; --sub:#4E5968; --mute:#6B7684;
+  /* WO-198: AA 4.5:1 on every light surface (WO-191 partner values made shared) */
+  --bg:#F2F4F6; --card:#FFFFFF; --card2:#F9FAFB; --ink:#191F28; --sub:#4E5968; --mute:#5F6977;
   --line:#E5E8EB; --line2:#D1D6DB;
-  --acc:#3182F6; --acc-ink:#1B64DA; --on-acc:#FFFFFF; --acc-soft:rgba(49,130,246,.10);
-  --bad:#D93D3D; --bad-soft:rgba(217,61,61,.09); --ok:#12805C;
+  --acc:#2B64E3; --acc-ink:#1F4FC0; --on-acc:#FFFFFF; --acc-soft:rgba(43,100,227,.10);
+  --bad:#C62828; --on-bad:#FFFFFF; --bad-soft:rgba(198,40,40,.09); --ok:#0E7352;
   --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px -12px rgba(0,0,0,.12);
   --f:"Pretendard","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r:16px; --ease:cubic-bezier(.2,.8,.2,1);
@@ -25,19 +51,20 @@
   --bg:#101013; --card:#1B1C20; --card2:#222329; --ink:#ECEDEF; --sub:#B0B6BE; --mute:#8B929B;
   --line:#2C2E34; --line2:#3A3D44;
   --acc:#4C9AFF; --acc-ink:#7DB4FF; --on-acc:#0B1020; --acc-soft:rgba(76,154,255,.14);
-  --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.12); --ok:#3DD598;
+  --bad:#FF6B6B; --on-bad:#2A0B0B; --bad-soft:rgba(255,107,107,.12); --ok:#3DD598;
   --shadow:none; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#101013; --card:#1B1C20; --card2:#222329; --ink:#ECEDEF; --sub:#B0B6BE; --mute:#8B929B;
   --line:#2C2E34; --line2:#3A3D44;
   --acc:#4C9AFF; --acc-ink:#7DB4FF; --on-acc:#0B1020; --acc-soft:rgba(76,154,255,.14);
-  --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.12); --ok:#3DD598;
+  --bad:#FF6B6B; --on-bad:#2A0B0B; --bad-soft:rgba(255,107,107,.12); --ok:#3DD598;
   --shadow:none; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;word-break:keep-all;text-wrap:pretty}
+h1,h2,h3,h4,summary{text-wrap:balance}
 a{color:inherit}
 h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
@@ -222,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
 .tabbar button svg{width:22px;height:22px}
 .tabbar button[aria-selected="true"]{color:var(--acc)}
 .tabbar button{position:relative}
-.tabbar button b{position:absolute;top:6px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:13px;line-height:18px;text-align:center}
+.tabbar button b{position:absolute;top:6px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:var(--on-bad);font-size:13px;line-height:18px;text-align:center}
 
 /* sources */
 .src{padding:20px}
@@ -400,5 +427,5 @@ $('a-body').addEventListener('click', e => {
 draw();
 </script>
 
-<script src="../_s/config.js"></script><script src="../_s/shell.js" data-root="../" data-page="ph" data-trade="" data-region="ph" defer></script><p style="margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.6">© 2026 bigC company · 화면·문구·구성의 무단 복제와 배포를 금합니다.</p></body>
+<script src="../_s/config.js"></script><script src="../_s/shell.js" data-root="../" data-page="ph" data-trade="" data-region="ph" defer></script><p style="margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.6">© 2026 bigC company · 화면·문구·구성의 무단 복제와 배포를&nbsp;금합니다.</p></body>
 </html>
