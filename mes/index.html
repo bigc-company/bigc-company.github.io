@@ -458,8 +458,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 :focus-visible{outline:2px solid var(--go);outline-offset:2px}
 .n{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.w{max-width:1248px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
-@media (max-width:640px){.w{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+.w{max-width:1200px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}  /* WO-169: body left edge = header lockup (b-wrap 1200 / 20px, phones too) */
 
 /* top */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -1075,7 +1074,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 }
 @media (prefers-reduced-motion:reduce){.b-btn{transition:none}.b-btn:hover{transform:none}}
 
-.b-nav{gap:22px}.b-hd{z-index:30}
+.b-nav{gap:22px}.b-nav a{white-space:nowrap;flex:none}.b-brand{flex:none}.b-hd{z-index:30}
+/* WO-169: one header line at PC 1440 (nine links broke into 「찾아보 / 기」 and squeezed the crumb) — under 1600px keep five: 찾아보기 · 질문 하나의 길 · 3분 데모 · 비용 · 질문 */
+@media (max-width:1599px){.b-nav a.n.m:nth-child(2),.b-nav a.n.m:nth-child(5),.b-nav a.n.m:nth-child(6),.b-nav a.n.m:nth-child(7){display:none}}
 @media (max-width:1240px){.b-nav a.n.m{display:none}}
 html{scroll-padding-top:88px}
 /* (#342b) phone: shorter scroll — tighter vertical rhythm on one 8px step; first screen on one left edge, no ragged wrap */

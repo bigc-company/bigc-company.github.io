@@ -55,6 +55,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .b-crumb{font-size:14px}
   .b-ft{margin-top:56px;padding-bottom:120px}
 }
+/* WO-169: one lockup size on every page — 45px, 38px on phones <=400 (same as the first page) */
+@media (max-width:400px){.b-lk{height:38px}}
 @media (prefers-reduced-motion:reduce){.b-btn{transition:none}.b-btn:hover{transform:none}}
 
 /* Interior stage-1 draft. Standard look (9-1): Pretendard, gray page, white cards, one accent. */
@@ -79,14 +81,16 @@ a{color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 .n{font-variant-numeric:tabular-nums;white-space:nowrap}
-.w{max-width:1200px;margin:0 auto;padding:0 32px}
+.w{max-width:1200px;margin:0 auto;padding:0 20px}  /* WO-169: same left edge as bigclab.com */
 .k{font-size:15px;font-weight:600;color:var(--ac);letter-spacing:-.01em}
 .ln{display:inline-block;font:600 12px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--soft);background:var(--sub);border:1px solid var(--line);border-radius:5px;padding:4px 6px;margin-right:8px;white-space:nowrap;vertical-align:1px}
 
 /* top */
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
-.top .w{height:60px;display:flex;align-items:center;gap:28px}
-.logo{font-weight:700;font-size:17px;letter-spacing:-.02em}
+.top .w{height:72px;display:flex;align-items:center;gap:28px}
+.logo{line-height:0;flex:none}.logo svg{height:45px;width:auto;display:block;margin-left:-8px}  /* WO-169 lockup 45px, 38px on phones <=400 */
+@media (max-width:400px){.logo svg{height:38px}}
+:root{--logo-ink:#0f1416;--logo-acc:#0b7a6e;--logo-sub:#58636a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab}}:root[data-theme="dark"]{--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab}
 .top nav{margin-left:auto;display:flex;gap:24px}
 .top nav a{text-decoration:none;color:var(--soft);font-size:15px;font-weight:500;padding:10px 0}
 .top nav a:hover{color:var(--ink)}
@@ -334,7 +338,8 @@ textarea{resize:vertical;line-height:1.6;font-size:15px}
   .ft{position:static}
 }
 @media (max-width:760px){
-  .w{padding:0 16px}
+  .w{padding:0 20px}
+  .top .w{height:60px}
   .top nav{display:none}.top .w{justify-content:space-between}
   .hero{padding:40px 0 56px}
   .hero h1{font-size:32px}
@@ -455,7 +460,7 @@ body.cards{background:#fff;margin:0}
 
 /* Interior showroom (WO-156). On top of the stage-1 draft css (tokens, app scenes) + the showroom brand header.
    Own classes start with i- so they never touch the stage-1 scene classes. */
-:root{--b-f:var(--sans);--hh:64px;--ok:#0E8A5F;--ok-pale:#E6F5EE;--wn:#B25E00;--wn-pale:#FFF2E0;--bad:#C2362B;--bad-pale:#FDECEA}
+:root{--b-f:var(--sans);--hh:72px;--ok:#0E8A5F;--ok-pale:#E6F5EE;--wn:#B25E00;--wn-pale:#FFF2E0;--bad:#C2362B;--bad-pale:#FDECEA}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#46C08F;--ok-pale:#14302A;--wn:#F0A64A;--wn-pale:#33260F;--bad:#F07A6E;--bad-pale:#3A1C19}}
 :root[data-theme="dark"]{--ok:#46C08F;--ok-pale:#14302A;--wn:#F0A64A;--wn-pale:#33260F;--bad:#F07A6E;--bad-pale:#3A1C19}
 :root{--b-bg:var(--bg);--b-ln:var(--line)}
@@ -465,7 +470,7 @@ body{background:var(--bg)}
 .b-nav{display:flex;align-items:center;gap:6px}
 .b-nav .i-thm{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;flex:none}
 .b-nav .i-thm i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
-.i-w{max-width:1200px;margin:0 auto;padding:0 32px}
+.i-w{max-width:1200px;margin:0 auto;padding:0 20px}  /* WO-169: body left edge = header lockup (b-wrap 20px) */
 .i-k{font-size:15px;font-weight:600;color:var(--ac);letter-spacing:-.01em}
 .i-sec{padding:88px 0 0}
 .i-sh{max-width:760px;margin-bottom:32px}
@@ -904,7 +909,8 @@ a.i-fc:hover{transform:translateY(-3px);box-shadow:var(--sh)}
   .i-apv{position:static}
 }
 @media (max-width:760px){
-  .i-w{padding:0 16px}
+  :root{--hh:60px}
+  .i-w{padding:0 20px}
   .b-nav a.n{display:none}
   .i-sec{padding-top:64px}
   .i-sh h2{font-size:27px}
