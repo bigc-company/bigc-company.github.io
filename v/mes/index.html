@@ -122,6 +122,7 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
 @media (min-width:441px) and (max-width:959px){.vid{border-radius:18px;margin:0 16px}.note{margin:8px 16px 0}}
 .top .lk{display:block;line-height:0;margin-left:-8px;flex:none}.top .lk svg{height:45px;width:auto;display:block}@media (max-width:400px){.top .lk svg{height:38px}}  /* WO-169 brand spot: lockup top-left */
 .top{width:min(1200px,100vw);margin-left:calc(50% - min(600px,50vw));padding:0 20px;min-height:72px;box-sizing:border-box}@media (max-width:760px){.top{min-height:60px}}  /* WO-169: header on the bigclab.com grid (1200 / 20px), lockup at the same spot as every page */
+body{overflow-wrap:anywhere;text-wrap:pretty}h1,h2,.calc .hd b{text-wrap:balance}.go,.go2,.chip,.tag,.kko{white-space:nowrap}.more a,.flow small a{display:inline-block;padding:11px 0;margin:-11px 0}  /* WO-174 한글조판: 어절 줄바꿈 + 외톨이 줄 막기 */
 :root{--logo-ink:#0f1416;--logo-acc:#0b7a6e;--logo-sub:#58636a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab}}:root[data-theme="dark"]{--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="../../_s/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../../_s/favicon-16.png"><link rel="apple-touch-icon" href="../../_s/apple-touch-icon-180.png"></head>
@@ -131,16 +132,16 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
 
   <div class="wrap">
     <div class="txt">
-      <h1>바이어 오더부터 출고까지,<br>공장 일을 한 화면에서 봅니다.</h1>
+      <h1>바이어 오더부터 출고까지,<br>공장 일을 한&nbsp;화면에서&nbsp;봅니다.</h1>
       <p class="lead">원자재를 재고로 두고 생산하는 공장의 생산관리 프로그램입니다. 오더가 들어오면 재고부터 확인하고, 생산과 출고까지 같은 오더 번호로 이어서 봅니다.</p>
 
       <a class="go" href="https://bigclab.com/mes/">3분 데모 직접 보기 <small>로그인 없음</small> →</a>
 
       <ol class="flow" aria-label="오더부터 출고까지 네 단계">
         <li><b>바이어 오더 접수</b><span>바이어 엑셀 오더를 붙여 넣으면 빠진 칸을 먼저 알려 줍니다.</span></li>
-        <li class="key"><b>원자재 재고 확인 · 발주</b><span>오더에 드는 원자재를 계산해 부족 수량을 확인하고 발주를 지시합니다. 입고(ETD · ETA) · 불출 · 남은 재고까지 봅니다.</span><small>원사 출처 · 원산지 서류도 오더 번호로 모읍니다. <a href="#origin">원산지 영상 보기 ↓</a></small></li>
+        <li class="key"><b>원자재 재고 확인 · 발주</b><span>오더에 드는 원자재를 계산해 부족 수량을 확인하고 발주를 지시합니다. <span style="white-space:nowrap">입고(ETD&nbsp;·&nbsp;ETA)</span> · 불출 · 남은 재고까지 봅니다.</span><small>원사 출처 · 원산지 서류도 오더 번호로 모읍니다. <a href="#origin">원산지 영상 보기 ↓</a></small></li>
         <li><b>생산</b><span>작업지시를 내리고, 현장은 휴대폰으로 입력합니다. 늦어질 오더는 출고 전에 알림이 옵니다. 공장 밖에서도 휴대폰 앱으로 실시간으로 봅니다.</span></li>
-        <li><b>출고</b><span>패킹리스트와 출고 검수를 거쳐 내보내고, 바이어에게 보낼 영문 회신 문장도 바로 만듭니다.</span></li>
+        <li><b>출고</b><span>패킹리스트와 출고 검수를 거쳐 내보내고, 바이어에게 보낼 영문 회신 문장도 바로&nbsp;만듭니다.</span></li>
       </ol>
 
       <a class="go2" href="https://bigclab.com/mes/#stock">데모에서 원자재 화면 바로 보기 →</a>
@@ -148,7 +149,7 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
 
     <div class="side">
       <div class="calc" id="calc">
-        <div class="hd"><b>지금 재고로 몇 미터 뽑을 수 있나</b><span class="tag">예시 값</span></div>
+        <div class="hd"><b>지금 재고로 몇&nbsp;미터 뽑을 수 있나</b><span class="tag">예시 값</span></div>
         <div class="ol" data-ol role="img" aria-label="예시 화면 — 오더 목록에 새 오더 W-1140(20mm 30,000m, 원사 300kg)이 들어오면 「재고 있음」, 이어서 W-1141(25mm 25,600m, 원사 320kg)이 들어오면 「부족 120kg · 발주 필요」로 표시되고, 쓸 수 있는 원사가 500kg에서 200kg으로 줄어듭니다.">
           <div class="ol-h"><span class="t">오더 목록 · 나일론 210D</span><span>쓸 수 있는 원사 <b data-ol-n>200</b>kg</span></div>
           <div class="ol-bar"><i data-ol-bar style="transform:scaleX(.4)"></i></div>
@@ -157,14 +158,14 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
             <li class="ol-r" data-ol-r><span class="a">W-1140<span>20mm · 30,000m</span></span><span class="b">원사 300kg 필요</span><span class="chip ok">재고 있음</span></li>
             <li class="ol-r" data-ol-r><span class="a">W-1141<span>25mm · 25,600m</span></span><span class="b">원사 320kg 필요</span><span class="chip short">부족 120kg · 발주 필요</span></li>
           </ul>
-          <p class="ol-f">새 오더 전: 창고 620kg − 할당 120kg = 500kg<br>운송 중인 원사는 빼고 본 값</p>
+          <p class="ol-f">새 오더 전: 창고 620kg − 할당 120kg&nbsp;= 500kg<br>운송 중인 원사는 빼고 본 값</p>
         </div>
         <p class="stk">새 오더를 넣기 전, 다른 오더 할당량을 빼면 쓸 수 있는 원사는 <b>500kg</b>입니다. 웨빙 규격을 골라 보십시오.</p>
         <div class="seg" role="group" aria-label="웨빙 규격"><button type="button" data-w="0" aria-pressed="true">210×420 · 20mm</button><button type="button" data-w="1" aria-pressed="false">210×420 · 25mm</button></div>
         <p class="big" aria-live="polite">500kg으로 만들 수 있는 양<b id="calc-n">약 50,000m</b></p>
         <p class="fx" id="calc-f">1m당 원사 10.0g 기준 · 500kg ÷ 10.0g</p>
         <p class="kick">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.<small>오더를 넣으면 그 줄에 재고 판단과 부족 수량이 바로 나옵니다.</small></p>
-        <p class="more">재봉사 · 이밴드 · 스트링 · 메쉬 · 폼도 같은 방식으로 계산합니다. 오더 수량을 넣으면 부족 수량과 발주 예정량까지 나옵니다. <a href="https://bigclab.com/mes/#stock">데모에서 바꿔 보기 →</a></p>
+        <p class="more">재봉사 · 이밴드 · 스트링 · 메쉬 · 폼도 같은 방식으로 계산합니다. 오더 수량을 넣으면 부족 수량과 발주 예정량까지 나옵니다. <a href="https://bigclab.com/mes/#stock">데모에서 바꿔&nbsp;보기&nbsp;→</a></p>
       </div>
     </div>
   </div>
@@ -182,7 +183,7 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
       <p class="lead">바이어가 원사 · 원단 출처를 서류로 요구하는 일이 늘었다는 보도가 이어집니다. 원산지 증명서뿐 아니라, 오더마다 어떤 원사를 썼고 공급자가 누구인지까지 묻습니다.</p>
 
       <ul class="do" aria-label="원산지 서류에서 하는 일">
-        <li>오더 번호 하나로 원사 · 원단 LOT, 공급자, 원산지, 서류를 한 장에 모읍니다.</li>
+        <li>오더 번호 하나로 원사 · 원단 LOT, 공급자, 원산지, 서류를 한&nbsp;장에 모읍니다.</li>
         <li>빠진 서류는 선적 전에 빨간 칸으로 먼저 보여 드립니다.</li>
         <li>작업자는 휴대폰에서 현지어로 입력하고, 쓰시는 ERP는 그대로 둡니다.</li>
       </ul>
