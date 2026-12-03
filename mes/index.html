@@ -1495,7 +1495,7 @@ window.__cuts={show,state:()=>({i,auto,ready,inView,paused:v.paused,src:v.curren
   .rm-big b{font-size:34px}
 }
 </style>
-  <div class="sh"><h2>오더가 들어오면 재고부터 확인합니다</h2><p>원자재를 쌓아 두고 쓰는 공장은 오더를 받으면 재고부터 봅니다. 이 오더에 원자재가 얼마나 드는지, 지금 재고로 되는지, 부족 수량과 발주 예상량이 한 화면에 나옵니다. 남은 재고로 완제품을 얼마나 더 만들 수 있는지도 함께 봅니다. 업종을 바꿔 가며 눌러 보십시오.</p></div>
+  <div class="sh"><h2>오더가 들어오면 재고부터 확인합니다</h2><p>이 오더에 원자재가 얼마나 드는지, 지금 재고로 되는지, 부족 수량과 발주 예정량이 한 화면에 나옵니다. 남은 재고로 완제품을 얼마나 더 만들 수 있는지도 함께 봅니다. 업종을 바꿔 가며 눌러 보십시오.</p></div>
   <div class="rl" id="rl">
     <div class="scr"><div class="app"><div class="ab"><b>가람 웨빙 VINA (가명)</b><nav><span class="on">오더</span><span>원자재</span></nav><span class="aw">예시 화면</span></div><div class="ac">
       <div data-ol role="img" aria-label="예시 화면 — 오더 목록에 새 오더 W-1140(20mm 30,000m, 원사 300kg)이 들어오면 「재고 있음」, 이어서 W-1141(25mm 25,600m, 원사 320kg)이 들어오면 「부족 120kg · 발주 필요」로 표시되고, 쓸 수 있는 원사가 500kg에서 200kg으로 줄어듭니다.">
@@ -1511,9 +1511,9 @@ window.__cuts={show,state:()=>({i,auto,ready,inView,paused:v.paused,src:v.curren
     </div></div></div>
     <div class="rl-k">
       <p class="k1">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.</p>
-      <p class="k2">새 오더를 목록에 넣으면 그 줄에 재고 판단이 붙습니다. 다른 오더에 할당된 양을 빼면 쓸 수 있는 나일론 210D 원사는 500kg이고, 이 양으로 웨빙을 아래만큼 만들 수 있습니다.</p>
+      <p class="k2">새 오더를 목록에 넣으면 그 줄에 재고 판단이 붙습니다. 넣기 전에는 다른 오더 할당량을 빼고 쓸 수 있는 나일론 210D 원사가 500kg이고, 이 양으로 웨빙을 아래만큼 만들 수 있습니다.</p>
       <div class="rl-n"><div><small>210×420 · 20mm</small><b data-cu="50000"><i>약</i><span>50,000</span><em>m</em></b></div><div><small>210×420 · 25mm</small><b data-cu="40000"><i>약</i><span>40,000</span><em>m</em></b></div></div>
-      <p class="k3">모자라면 그 줄에 부족한 kg과 「발주 필요」가 바로 나옵니다. 아래 화면에서 업종과 수량을 바꿔 볼 수 있습니다.</p>
+      <p class="k3">재고가 부족하면 그 줄에 부족 수량과 「발주 필요」가 바로 나옵니다. 아래 화면에서 업종과 수량을 바꿔 볼 수 있습니다.</p>
     </div>
   </div>
 <script>
@@ -1648,10 +1648,10 @@ function draw(){
     return `<tr><td><b>${x.m.name}</b></td><td class="n" data-l="필요량">${f(x.nd)}${u}</td><td class="n" data-l="재고">${f(x.s.on)}${u}</td><td class="n" data-l="다른 오더 할당">−${f(x.s.held)}${u}</td><td class="n" data-l="쓸 수 있는 양"><b>${f(x.usable)}${u}</b></td><td>${res}</td></tr>`}).join('');
   let msg,btn='';
   if(anyBuy){const b=N.filter(x=>x.buy>0);
-    msg=`운송 중인 물량까지 넣어도 모자랍니다. 부족 수량 기준 발주 예상량: ${b.map(x=>`${x.m.name} <b class="n">${f(x.buy)}${x.m.u}</b>`).join(', ')} (발주 단위로 올림).`;
+    msg=`운송 중인 물량을 더해도 부족합니다. 발주 예정량(발주 단위로 올림): ${b.map(x=>`${x.m.name} <b class="n">${f(x.buy)}${x.m.u}</b>`).join(', ')}.`;
     btn=S.po?`<span class="okline">✓ 발주 지시를 만들었습니다. 입고 현황에 「공급처 회신 대기」로 올라갔습니다</span>`:`<button type="button" class="abtn" id="rm-po">발주 지시 만들기</button>`;}
   else if(anyCover){const c=N.filter(x=>x.cover>0);
-    msg=`지금 재고로는 모자라지만, 운송 중인 물량이 들어오면 채워집니다: ${c.map(x=>{const g=x.m.ships.find(s=>s[5]==='go');return `${x.m.name} ${f(x.cover)}${x.m.u} (ETA ${md(g[3])})`}).join(', ')}. 추가 발주는 없습니다.`;
+    msg=`지금 재고로는 부족하지만, 운송 중인 물량이 들어오면 채워집니다: ${c.map(x=>{const g=x.m.ships.find(s=>s[5]==='go');return `${x.m.name} ${f(x.cover)}${x.m.u} (ETA ${md(g[3])})`}).join(', ')}. 추가 발주는 없습니다.`;
     btn=S.res?`<span class="okline">✓ ${o.no}에 재고를 할당했습니다. 다른 오더는 남은 양만 씁니다</span>`:`<button type="button" class="abtn" id="rm-res">이 오더에 재고 할당</button>`;}
   else{msg=`지금 재고로 충분합니다. 이 오더에 쓰고 남는 양은 아래 「만들 수 있는 양」에서 봅니다.`;
     btn=S.res?`<span class="okline">✓ ${o.no}에 재고를 할당했습니다. 다른 오더는 남은 양만 씁니다</span>`:`<button type="button" class="abtn" id="rm-res">이 오더에 재고 할당</button>`;}
