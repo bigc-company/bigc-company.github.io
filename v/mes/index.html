@@ -55,6 +55,35 @@ ol.flow small a{color:var(--acc);font-weight:700;text-decoration:none}
 .calc .fx{margin:6px 0 0;font-size:14px;color:var(--sub)}
 .calc .more{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--ln);font-size:14px;color:var(--sub)}
 .calc .more a{color:var(--acc);font-weight:700;text-decoration:none}
+/* WO-172: order list motion (a new order line comes in -> stock check -> green 「재고 있음」 / orange 「부족 · 발주 필요」), count-up, kick line */
+:root{--ok:#1b7a43;--ok-s:#e6f4ec;--warn:#a34e00;--warn-s:#fdf0e3;--ease:cubic-bezier(.22,.8,.24,1)}
+@media (prefers-color-scheme:dark){:root{--ok:#6fd49a;--ok-s:#123222;--warn:#f3a65e;--warn-s:#3a2410}}
+.ol{margin:12px 0 0;border:1px solid var(--ln);border-radius:12px;background:var(--bg);padding:10px 12px 12px}
+.ol-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--sub)}
+.ol-h .t{font-weight:700;color:var(--ink)}
+.ol-h b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.ol-bar{height:6px;border-radius:3px;background:var(--ln);margin:6px 0 10px;overflow:hidden}
+.ol-bar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:3px;transform-origin:left center;will-change:transform}
+.ol-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ol-r{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a a" "b c";align-items:center;gap:4px 10px;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;transition:opacity .5s var(--ease),transform .5s var(--ease),border-color .3s,box-shadow .3s}
+.ol-r .a{grid-area:a;font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ol-r .a span{font-weight:500;color:var(--sub);margin-left:6px}
+.ol-r .b{grid-area:b;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ol-r .chip{grid-area:c}
+.ol-r.wait{opacity:0;transform:translateY(-10px)}
+.ol-r.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.chip{position:relative;display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--bg);color:var(--sub);border:1px solid var(--ln)}
+.chip.ok{background:var(--ok-s);color:var(--ok);border-color:transparent}
+.chip.ok::before{content:"✓";margin-right:4px}
+.chip.short{background:var(--warn-s);color:var(--warn);border-color:transparent}
+.chip.chk{background-image:linear-gradient(90deg,transparent 30%,rgba(27,100,218,.18) 50%,transparent 70%);background-size:300% 100%;background-repeat:no-repeat;animation:olsw 1s linear infinite}
+.chip.pop{animation:olpop .4s var(--ease)}
+@keyframes olsw{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes olpop{0%{transform:scale(.88);opacity:.4}100%{transform:scale(1);opacity:1}}
+.ol-f{margin:8px 0 0;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.calc .kick{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--acc-s);color:var(--ink);font-size:17px;font-weight:800;line-height:1.45;letter-spacing:-.01em;text-wrap:balance}
+.calc .kick small{text-wrap:pretty;display:block;margin-top:2px;font-size:14px;font-weight:500;color:var(--sub);letter-spacing:0}
+@media (prefers-reduced-motion:reduce){.ol *,.ol-r,.chip{transition:none!important;animation:none!important}}
 .sec{margin-top:34px}
 .vid{position:relative;background:#f2f4f6;aspect-ratio:4/5;overflow:hidden}
 .vid video{width:100%;height:100%;display:block;object-fit:cover}
@@ -120,10 +149,21 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
     <div class="side">
       <div class="calc" id="calc">
         <div class="hd"><b>지금 재고로 몇 미터 뽑을 수 있나</b><span class="tag">예시 값</span></div>
-        <p class="stk">다른 오더에 잡힌 양을 빼고 쓸 수 있는 나일론 210D 원사가 <b>500kg</b>입니다. 웨빙 규격을 골라 보십시오.</p>
+        <div class="ol" data-ol role="img" aria-label="예시 화면 — 오더 목록에 새 오더 W-1140(20mm 30,000m, 원사 300kg)이 들어오면 「재고 있음」, 이어서 W-1141(25mm 25,600m, 원사 320kg)이 들어오면 「부족 120kg · 발주 필요」로 표시되고, 쓸 수 있는 원사가 500kg에서 200kg으로 줄어듭니다.">
+          <div class="ol-h"><span class="t">오더 목록 · 나일론 210D</span><span>쓸 수 있는 원사 <b data-ol-n>200</b>kg</span></div>
+          <div class="ol-bar"><i data-ol-bar style="transform:scaleX(.4)"></i></div>
+          <ul class="ol-list">
+            <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">잡아 둔 원사 120kg</span></li>
+            <li class="ol-r" data-ol-r><span class="a">W-1140<span>20mm · 30,000m</span></span><span class="b">원사 300kg 필요</span><span class="chip ok">재고 있음</span></li>
+            <li class="ol-r" data-ol-r><span class="a">W-1141<span>25mm · 25,600m</span></span><span class="b">원사 320kg 필요</span><span class="chip short">부족 120kg · 발주 필요</span></li>
+          </ul>
+          <p class="ol-f">새 오더 전: 창고 620kg − 잡아 둔 120kg = 500kg<br>운송 중인 원사는 빼고 본 값</p>
+        </div>
+        <p class="stk">다른 오더에 잡힌 양을 빼면 쓸 수 있는 원사는 <b>500kg</b>입니다. 웨빙 규격을 골라 보십시오.</p>
         <div class="seg" role="group" aria-label="웨빙 규격"><button type="button" data-w="0" aria-pressed="true">210×420 · 20mm</button><button type="button" data-w="1" aria-pressed="false">210×420 · 25mm</button></div>
-        <p class="big" aria-live="polite">만들 수 있는 양<b id="calc-n">약 50,000m</b></p>
+        <p class="big" aria-live="polite">500kg으로 만들 수 있는 양<b id="calc-n">약 50,000m</b></p>
         <p class="fx" id="calc-f">1m당 원사 10.0g 기준 · 500kg ÷ 10.0g</p>
+        <p class="kick">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.<small>오더를 넣으면 그 줄에 재고 판단과 모자란 kg이 바로 나옵니다.</small></p>
         <p class="more">재봉사 · 이밴드 · 스트링 · 메쉬 · 폼도 같은 방식으로 계산합니다. 오더 수량을 넣으면 모자란 양과 발주할 양까지 나옵니다. <a href="https://bigclab.com/mes/#stock">데모에서 바꿔 보기 →</a></p>
       </div>
     </div>
@@ -170,14 +210,44 @@ footer{padding:22px 16px 0;color:var(--mu);font-size:13px;text-align:center}
   var p = v.play(); if (p && p.catch) p.catch(function () {});
   v.addEventListener('click', function () { if (v.paused) v.play(); else v.pause(); });
   /* 예시 값 (#387b 관리자 예): 나일론 210D 500kg → 20mm 약 5만m, 25mm는 폭에 비례해 약 4만m (본부 결정) */
-  var W = [[10.0, '50,000'], [12.5, '40,000']], c = document.getElementById('calc');
+  var W = [[10.0, 50000], [12.5, 40000]], c = document.getElementById('calc');
+  /* WO-172: count-up and order-list motion. Start when the card comes into view, loop, stop when it leaves; reduced motion = the final scene (static markup) */
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  function tween(a, b, ms, fn) { var t0 = performance.now(), id; (function step(t) { var k = Math.min(1, (t - t0) / ms); fn(a + (b - a) * (1 - Math.pow(1 - k, 3))); if (k < 1) id = requestAnimationFrame(step); })(t0); return function () { cancelAnimationFrame(id); }; }
+  var cn = document.getElementById('calc-n'), cur = W[0][1], stopN = null;
+  function showN(v, anim) { if (stopN) stopN(); if (RM || !anim) { cur = v; cn.textContent = '약 ' + fmt(v) + 'm'; return; } stopN = tween(cur, v, 700, function (x) { cur = x; cn.textContent = '약 ' + fmt(Math.round(x / 10) * 10) + 'm'; }); }
   c.addEventListener('click', function (e) {
     var b = e.target.closest('[data-w]'); if (!b) return;
     var k = +b.getAttribute('data-w');
     [].forEach.call(c.querySelectorAll('[data-w]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    document.getElementById('calc-n').textContent = '약 ' + W[k][1] + 'm';
+    showN(W[k][1], true);
     document.getElementById('calc-f').textContent = '1m당 원사 ' + W[k][0].toFixed(1) + 'g 기준 · 500kg ÷ ' + W[k][0].toFixed(1) + 'g';
   });
+  var ol = document.querySelector('[data-ol]'); if (!ol || RM) return;
+  var on = false, T = [], stopM = null, seen = false, mv = 500;
+  var mn = ol.querySelector('[data-ol-n]'), bar = ol.querySelector('[data-ol-bar]'), R = ol.querySelectorAll('[data-ol-r]');
+  function meter(v) { mv = v; mn.textContent = fmt(v); bar.style.transform = 'scaleX(' + (v / 500).toFixed(3) + ')'; }
+  function chip(r, cls, t) { var x = R[r].querySelector('.chip'); x.className = 'chip ' + cls; x.textContent = t; }
+  function row(r, cls, add) { R[r].classList[add ? 'add' : 'remove'](cls); }
+  function reset() { T.forEach(clearTimeout); T = []; if (stopM) stopM(); meter(500); [1, 2].forEach(function (r) { row(r, 'wait', 1); row(r, 'now', 0); chip(r, 'chk', '재고 확인 중'); }); }
+  function at(ms, f) { T.push(setTimeout(f, ms)); }
+  function run() {
+    reset();
+    at(300, function () { row(1, 'wait', 0); row(1, 'now', 1); });
+    at(1300, function () { chip(1, 'ok pop', '재고 있음'); stopM = tween(500, 200, 900, function (x) { meter(Math.round(x)); }); });
+    at(2500, function () { row(1, 'now', 0); });
+    at(3000, function () { row(2, 'wait', 0); row(2, 'now', 1); });
+    at(4000, function () { chip(2, 'short pop', '부족 120kg · 발주 필요'); });
+    at(5400, function () { row(2, 'now', 0); });
+    at(9000, run);
+  }
+  reset();
+  new IntersectionObserver(function (es) {
+    var v = es[0].isIntersecting;
+    if (v && !on) { on = true; run(); if (!seen) { seen = true; cur = 0; showN(W[+(c.querySelector('[aria-pressed="true"]').getAttribute('data-w'))][1], true); } }
+    else if (!v && on) { on = false; reset(); }
+  }, { threshold: 0.35 }).observe(ol);
 })();
 </script>
 <script src="../../_s/config.js"></script><script src="../../_s/shell.js" data-root="../../" data-page="v" data-trade="" data-region="ph" defer></script><p style="margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.6">© 2026 bigC company · 화면·문구·구성의 무단 복제와 배포를 금합니다.</p></body>

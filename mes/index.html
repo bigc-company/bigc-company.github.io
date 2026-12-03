@@ -1435,6 +1435,43 @@ window.__cuts={show,state:()=>({i,auto,ready,inView,paused:v.paused,src:v.curren
 .rm-hint{display:none;margin:0 0 6px;font-size:13px;color:var(--soft)}
 .rm-note{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;font-size:14px;color:var(--soft)}
 .rm-note b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+/* WO-172: order list motion (new order line -> stock check -> green 「재고 있음」 / orange 「부족 · 발주 필요」) + kick line. Same numbers as /v/mes/ */
+.rl{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:center;margin-bottom:40px}
+.rl .app{max-width:none;color-scheme:light}
+.rl .ac{padding:14px 16px 16px}
+.ol-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:#566266}
+.ol-h .t{font-weight:700;color:#0E1517}
+.ol-h b{font:600 17px var(--mono);color:#0E1517}
+.ol-bar{height:6px;border-radius:3px;background:#E3E9EA;margin:6px 0 12px;overflow:hidden}
+.ol-bar i{display:block;height:100%;width:100%;background:#0D5E5A;border-radius:3px;transform-origin:left center;will-change:transform}
+.ol-list{display:grid;gap:8px}
+.ol-r{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a c" "b c";align-items:center;gap:2px 12px;border:1px solid #DCE3E4;border-radius:10px;padding:10px 12px;background:#fff;transition:opacity .5s var(--ease),transform .5s var(--ease),border-color .3s,box-shadow .3s}
+.ol-r .a{grid-area:a;font-size:14px;font-weight:700;white-space:nowrap}
+.ol-r .a span{font-weight:500;font-size:13px;color:#566266;margin-left:8px;font-variant-numeric:tabular-nums}
+.ol-r .b{grid-area:b;font-size:13px;color:#566266;white-space:nowrap}
+.ol-r .chip{grid-area:c}
+.ol-r.wait{opacity:0;transform:translateY(-10px)}
+.ol-r.now{border-color:#0D5E5A;box-shadow:0 0 0 1px #0D5E5A}
+.chip{position:relative;display:inline-flex;align-items:center;height:30px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:#F4F6F6;color:#566266;border:1px solid #DCE3E4}
+.chip.ok{background:#E4F2E8;color:#1B6E3A;border-color:transparent}
+.chip.ok::before{content:"✓";margin-right:4px}
+.chip.short{background:#FDF0E3;color:#A34E00;border-color:transparent}
+.chip.chk{background-image:linear-gradient(90deg,transparent 30%,rgba(13,94,90,.18) 50%,transparent 70%);background-size:300% 100%;background-repeat:no-repeat;animation:olsw 1s linear infinite}
+.chip.pop{animation:olpop .4s var(--ease)}
+@keyframes olsw{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes olpop{0%{transform:scale(.88);opacity:.4}100%{transform:scale(1);opacity:1}}
+.ol-f{margin-top:10px;font-size:13px;color:#566266;font-variant-numeric:tabular-nums}
+.rl-k .k1{font-size:clamp(22px,2.2vw,28px);line-height:1.3;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
+.rl-k .k2{margin-top:12px;color:var(--soft)}
+.rl-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.rl-n div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.rl-n small{display:block;font-size:13px;color:var(--soft)}
+.rl-n b{display:block;font:600 26px/1.25 var(--mono);color:var(--go);letter-spacing:-.02em;white-space:nowrap}
+.rl-n b i{font:600 18px var(--sans);font-style:normal;margin-right:4px}.rl-n b em{font:600 14px var(--sans);font-style:normal;color:var(--ink);margin-left:4px}
+.rl-k .k3{margin-top:14px;font-size:14px;color:var(--soft)}
+@media (max-width:900px){.rl{grid-template-columns:minmax(0,1fr);gap:24px}}@media (max-width:400px){.rl-n{grid-template-columns:minmax(0,1fr)}.rl .ab nav{display:none}}
+@media (max-width:640px){.ol-r{grid-template-areas:"a a" "b c";gap:4px 10px}.rl .ac{padding:12px}.rl-n b{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.rl *{transition:none!important;animation:none!important}}
 @media (max-width:1000px){.rm-seq{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:900px){.rm-3{grid-template-columns:1fr}.rm-calc{grid-template-columns:1fr}.rm-note{grid-template-columns:1fr}}
 @media (max-width:640px){
@@ -1459,6 +1496,55 @@ window.__cuts={show,state:()=>({i,auto,ready,inView,paused:v.paused,src:v.curren
 }
 </style>
   <div class="sh"><h2>오더가 들어오면 재고부터 확인합니다</h2><p>원자재를 쌓아 두고 쓰는 공장은 오더를 받으면 재고부터 봅니다. 이 오더에 원자재가 얼마나 드는지, 지금 재고로 되는지, 모자라면 얼마를 더 사야 하는지가 한 화면에 나옵니다. 남은 재고로 완제품을 얼마나 더 만들 수 있는지도 함께 봅니다. 업종을 바꿔 가며 눌러 보십시오.</p></div>
+  <div class="rl" id="rl">
+    <div class="scr"><div class="app"><div class="ab"><b>가람 웨빙 VINA (가명)</b><nav><span class="on">오더</span><span>원자재</span></nav><span class="aw">예시 화면</span></div><div class="ac">
+      <div data-ol role="img" aria-label="예시 화면 — 오더 목록에 새 오더 W-1140(20mm 30,000m, 원사 300kg)이 들어오면 「재고 있음」, 이어서 W-1141(25mm 25,600m, 원사 320kg)이 들어오면 「부족 120kg · 발주 필요」로 표시되고, 쓸 수 있는 원사가 500kg에서 200kg으로 줄어듭니다.">
+        <div class="ol-h"><span class="t">오더 목록 · 나일론 210D</span><span>쓸 수 있는 원사 <b data-ol-n>200</b>kg</span></div>
+        <div class="ol-bar"><i data-ol-bar style="transform:scaleX(.4)"></i></div>
+        <ul class="ol-list">
+          <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">잡아 둔 원사 120kg</span></li>
+          <li class="ol-r" data-ol-r><span class="a">W-1140<span>20mm · 30,000m</span></span><span class="b">원사 300kg 필요</span><span class="chip ok">재고 있음</span></li>
+          <li class="ol-r" data-ol-r><span class="a">W-1141<span>25mm · 25,600m</span></span><span class="b">원사 320kg 필요</span><span class="chip short">부족 120kg · 발주 필요</span></li>
+        </ul>
+        <p class="ol-f">새 오더 전: 창고 620kg − 잡아 둔 120kg = 500kg<br>운송 중인 원사는 빼고 본 값</p>
+      </div>
+    </div></div></div>
+    <div class="rl-k">
+      <p class="k1">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.</p>
+      <p class="k2">새 오더를 목록에 넣으면 그 줄에 재고 판단이 붙습니다. 다른 오더에 잡힌 양을 빼면 쓸 수 있는 나일론 210D 원사는 500kg이고, 이 양으로 웨빙을 아래만큼 만들 수 있습니다.</p>
+      <div class="rl-n"><div><small>210×420 · 20mm</small><b data-cu="50000"><i>약</i><span>50,000</span><em>m</em></b></div><div><small>210×420 · 25mm</small><b data-cu="40000"><i>약</i><span>40,000</span><em>m</em></b></div></div>
+      <p class="k3">모자라면 그 줄에 부족한 kg과 「발주 필요」가 바로 나옵니다. 아래 화면에서 업종과 수량을 바꿔 볼 수 있습니다.</p>
+    </div>
+  </div>
+<script>
+/* WO-172: order list motion — starts when it comes into view, loops, resets when it leaves; reduced motion = the final scene (static markup) */
+(()=>{
+const L=document.getElementById('rl');if(!L)return;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window);
+if(RM)return;
+const f=n=>Math.round(n).toLocaleString('en-US');
+const tween=(a,b,ms,fn)=>{const t0=performance.now();let id;const st=t=>{const k=Math.min(1,(t-t0)/ms);fn(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)id=requestAnimationFrame(st)};id=requestAnimationFrame(st);return()=>cancelAnimationFrame(id)};
+const O=L.querySelector('[data-ol]'),mn=O.querySelector('[data-ol-n]'),bar=O.querySelector('[data-ol-bar]'),R=O.querySelectorAll('[data-ol-r]');
+let on=false,seen=false,T=[],stopM=null;
+const meter=v=>{mn.textContent=f(v);bar.style.transform=`scaleX(${(v/500).toFixed(3)})`};
+const chip=(r,c,t)=>{const x=R[r].querySelector('.chip');x.className='chip '+c;x.textContent=t};
+const row=(r,c,add)=>R[r].classList.toggle(c,!!add);
+const at=(ms,fn)=>T.push(setTimeout(fn,ms));
+const reset=()=>{T.forEach(clearTimeout);T=[];if(stopM)stopM();meter(500);[1,2].forEach(r=>{row(r,'wait',1);row(r,'now',0);chip(r,'chk','재고 확인 중')})};
+const run=()=>{reset();
+  at(300,()=>{row(1,'wait',0);row(1,'now',1)});
+  at(1300,()=>{chip(1,'ok pop','재고 있음');stopM=tween(500,200,900,x=>meter(Math.round(x)))});
+  at(2500,()=>row(1,'now',0));
+  at(3000,()=>{row(2,'wait',0);row(2,'now',1)});
+  at(4000,()=>chip(2,'short pop','부족 120kg · 발주 필요'));
+  at(5400,()=>row(2,'now',0));
+  at(9000,run)};
+reset();
+new IntersectionObserver(es=>{const v=es[0].isIntersecting;
+  if(v&&!on){on=true;run();if(!seen){seen=true;L.querySelectorAll('[data-cu]').forEach(b=>{const n=+b.dataset.cu,sp=b.querySelector('span');tween(0,n,1000,x=>{sp.textContent=f(Math.round(x/10)*10)})})}}
+  else if(!v&&on){on=false;reset()}},{threshold:.35}).observe(O);
+})();
+</script>
   <div class="rm" id="rm">
     <div class="rm-top"><span class="lb">업종</span><div class="rm-tabs" id="rm-tabs" role="group" aria-label="업종 고르기"></div><span class="tg y">예시 값</span></div>
     <ol class="rm-flow" id="rm-flow" aria-label="이 업종의 공정"></ol>
