@@ -1502,20 +1502,20 @@ h1,h2,h3,h4,h5,summary{text-wrap:balance}
   <div class="rl" id="rl">
     <div class="scr"><div class="app"><div class="ab"><b>가람 웨빙 VINA (가명)</b><nav><span class="on">오더</span><span>원자재</span></nav><span class="aw">예시 화면</span></div><div class="ac">
       <div data-ol role="img" aria-label="예시 화면 — 오더 목록에 새 오더 W-1140(20mm 30,000m, 원사 300kg)이 들어오면 「재고 있음」, 이어서 W-1141(25mm 25,600m, 원사 320kg)이 들어오면 「부족 120kg · 발주 필요」로 표시되고, 쓸 수 있는 원사가 500kg에서 200kg으로 줄어듭니다.">
-        <div class="ol-h"><span class="t">오더 목록 · 나일론 210D</span><span>쓸 수 있는 원사 <b data-ol-n>200</b>kg</span></div>
+        <div class="ol-h"><span class="t">오더 목록 · 폴리 1000D 원착 블랙</span><span>남은 원사 <b data-ol-n>200</b>kg</span></div>
         <div class="ol-bar"><i data-ol-bar style="transform:scaleX(.4)"></i></div>
         <ul class="ol-list">
-          <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">다른 오더 할당 120kg</span></li>
-          <li class="ol-r" data-ol-r><span class="a">W-1140<span>20mm · 30,000m</span></span><span class="b">원사 300kg 필요</span><span class="chip ok">재고 있음</span></li>
-          <li class="ol-r" data-ol-r><span class="a">W-1141<span>25mm · 25,600m</span></span><span class="b">원사 320kg 필요</span><span class="chip short">부족 120kg · 발주 필요</span></li>
+          <li class="ol-r" data-ol-r><span class="a">W-1131<span>20mm · 12,000m</span></span><span class="b">진행 중</span><span class="chip">할당 120kg</span></li>
+          <li class="ol-r" data-ol-r><span class="a">W-1140<span>20mm · 30,000m</span></span><span class="b">필요 300kg</span><span class="chip ok">재고 있음</span></li>
+          <li class="ol-r" data-ol-r><span class="a">W-1141<span>25mm · 25,600m</span></span><span class="b">필요 320kg</span><span class="chip short">부족 120kg · 발주 필요</span></li>
         </ul>
-        <p class="ol-f">새 오더 전: 창고 620kg − 할당 120kg&nbsp;= 500kg<br>운송 중인 원사는 빼고 본 값</p>
+        <p class="ol-f">새 오더 전: 창고 620kg − 할당 120kg&nbsp;= 500kg<br>운송 중인 원사는 빼고 · 1m당 경사 소요량은 로스 포함</p>
       </div>
     </div></div></div>
     <div class="rl-k">
       <p class="k1">오더 받을 때 창고에 가&nbsp;보지 않아도 됩니다.</p>
-      <p class="k2">새 오더를 목록에 넣으면 그 줄에 재고 판단이 붙습니다. 넣기 전에는 다른 오더 할당량을 빼고 쓸 수 있는 나일론 210D 원사가 500kg이고, 이 양으로 웨빙을 아래만큼 만들 수 있습니다.</p>
-      <div class="rl-n"><div><small>210×420 · 20mm</small><b data-cu="50000"><i>약</i><span>50,000</span><em>m</em></b></div><div><small>210×420 · 25mm</small><b data-cu="40000"><i>약</i><span>40,000</span><em>m</em></b></div></div>
+      <p class="k2">새 오더를 목록에 넣으면 그 줄에 재고 판단이 붙습니다. 넣기 전에는 다른 오더 할당량을 빼고 쓸 수 있는 원사(폴리 1000D 원착 블랙, 경사용)가 500kg이고, 이 양으로 웨빙을 아래만큼 만들 수 있습니다.</p>
+      <div class="rl-n"><div><small>20mm · 폴리 1000D</small><b data-cu="50000"><i>약</i><span>50,000</span><em>m</em></b></div><div><small>25mm · 폴리 1000D</small><b data-cu="40000"><i>약</i><span>40,000</span><em>m</em></b></div></div>
       <p class="k3">재고가 부족하면 그 줄에 부족 수량과 「발주 필요」가 바로 나옵니다. 아래 화면에서 업종과 수량을 바꿔 볼 수 있습니다.</p>
     </div>
   </div>
@@ -1577,10 +1577,10 @@ const R=document.getElementById('rm');if(!R)return;
 const IND=[
  {key:'web',label:'웨빙',co:'가람 웨빙 VINA',flow:['원사 입고','정경','제직','후가공 · 검사','웨빙 (m)'],out:'m',per:'1m당',
   order:{no:'W-1140',buyer:'Pinecrest Outdoor (가명)',spec:0,qty:[30000,60000,90000]},
-  mats:[{name:'나일론 210D 원사',u:'kg',step:25,held:[['W-1131',120]],sup:'누리화섬 (가명) · 대만',
+  mats:[{name:'폴리 1000D 원착 블랙 (경사)',u:'kg',step:25,held:[['W-1131',120]],sup:'누리화섬 (가명) · 대만',
     ships:[['1차',400,-26,-14,'해상','in'],['2차',300,-20,-9,'해상','in'],['3차',300,-6,5,'해상','go']],
     issues:[['W-1104',50,'직기 L-11 · L-14'],['W-1112',20,'직기 L-25'],['W-1120',10,'직기 L-31']]}],
-  specs:[{name:'210×420 · 20mm',use:[0.0100]},{name:'210×420 · 25mm',use:[0.0125]}]},
+  specs:[{name:'20mm · 폴리 1000D',use:[0.0100]},{name:'25mm · 폴리 1000D',use:[0.0125]}]},
  {key:'thread',label:'재봉사',co:'다솔 스레드',flow:['원사 입고','합사 (3가닥)','연사 (꼬기)','염색 · 오일링','콘 감기','재봉사 (콘)'],out:'콘',per:'1콘당',
   order:{no:'T-2214',buyer:'Kestrel Gear (가명)',spec:0,qty:[1000,2000,4000]},
   mats:[{name:'폴리에스터 방적사 40수',u:'kg',step:25,held:[['T-2210',150]],sup:'Hoa Lan Yarn (가명) · 베트남',
@@ -1824,7 +1824,7 @@ ko:{nav:['오더','현황','재고','기록'],who:'본사 · 대표',
  c1:'W-1104 납기 지연 예상',c1g:'W-1104 납기 내 완료 예정',late:'지연 예상',ontime:'납기 내',
  c1p:(a,b)=>`끝나는 시각 ${a} · 납기 ${b}`,why:'이유',how:'방법',c1w:'직기 L-14 정지 2시간 10분째 (경사 끊김)',c1h:'L-14 재가동, 또는 대기 중인 L-31을 붙이면 납기 내 완료',c1gp:a=>`끝나는 시각 ${a} · 현장에서 L-14 재가동`,more:'이유 보기',
  c2:'W-1112 반사사가 모자랍니다',c2p:'남은 실 3,200m 분량 · 남은 오더 5,900m',mat:'자재',
- inv:'자재 재고',invS:'입고·투입 기록 기준',inv1:'나일론 블랙',inv2:'PP 올리브',inv3:'반사사',roll:'롤',
+ inv:'자재 재고',invS:'입고·투입 기록 기준',inv1:'폴리 블랙',inv2:'PP 올리브',inv3:'반사사',roll:'롤',
  log:'기록',logS:'지워지지 않음',l1:'L-25 정지 · 색 교체',l2:'L-14 정지 · 경사 끊김',l3:'W-1131~1134 등록 · 영업',l4:'L-14 정지 → 가동 · 직기 담당',
  ntf:'방금 현장 입력: L-14 정지 → 가동',
  pz:'공장장 휴대폰',pk:'대표님 휴대폰 (한국)',zt:'잘로 · 공장장',zs:'자동 알림',kt:'카카오톡 · 대표님',ks:'자동 알림', /* copy-ok: 데모 화면 속 메신저 앱 이름 */
@@ -1844,7 +1844,7 @@ vi:{nav:['Đơn hàng','Hiện trạng','Tồn kho','Nhật ký'],who:'Trụ s�
  c1:'Đơn W-1104 dự kiến trễ hạn',c1g:'Đơn W-1104 dự kiến xong trong hạn',late:'Dự kiến trễ',ontime:'Trong hạn',
  c1p:(a,b)=>`Xong lúc ${a} · hạn ${b}`,why:'Lý do',how:'Cách xử lý',c1w:'Máy L-14 dừng 2 giờ 10 phút (đứt sợi dọc)',c1h:'Chạy lại L-14, hoặc thêm L-31 đang chờ thì kịp',c1gp:a=>`Xong lúc ${a} · xưởng đã chạy lại L-14`,more:'Xem lý do',
  c2:'Đơn W-1112 thiếu sợi phản quang',c2p:'Sợi còn đủ 3.200m · đơn còn 5.900m',mat:'Vật tư',
- inv:'Tồn kho sợi',invS:'theo nhập kho · xuất dùng',inv1:'Nylon đen',inv2:'PP ô liu',inv3:'Sợi phản quang',roll:'cuộn',
+ inv:'Tồn kho sợi',invS:'theo nhập kho · xuất dùng',inv1:'Poly đen',inv2:'PP ô liu',inv3:'Sợi phản quang',roll:'cuộn',
  log:'Nhật ký',logS:'không thể xoá',l1:'L-25 dừng · đổi màu',l2:'L-14 dừng · đứt sợi dọc',l3:'Nhập W-1131~1134 · kinh doanh',l4:'L-14 dừng → chạy · thợ dệt',
  ntf:'Vừa nhập tại xưởng: L-14 dừng → chạy',
  pz:'Điện thoại quản đốc',pk:'Điện thoại giám đốc (Hàn Quốc)',zt:'Zalo · Quản đốc',zs:'Thông báo tự động',kt:'KakaoTalk · Giám đốc',ks:'Thông báo tự động',
@@ -1864,7 +1864,7 @@ en:{nav:['Orders','Status','Stock','Log'],who:'HQ · CEO',
  c1:'W-1104 delay expected',c1g:'W-1104 expected within due date',late:'Delay expected',ontime:'Within due date',
  c1p:(a,b)=>`Finishes ${a} · due ${b}`,why:'Why',how:'Fix',c1w:'Loom L-14 stopped for 2h 10m (warp break)',c1h:'Restart L-14, or add idle L-31, and it is on time',c1gp:a=>`Finishes ${a} · L-14 restarted on the floor`,more:'See why',
  c2:'W-1112 is short of reflective yarn',c2p:'Yarn on hand covers 3,200 m · 5,900 m left',mat:'Material',
- inv:'Yarn stock',invS:'from receipts and issues',inv1:'Nylon black',inv2:'PP olive',inv3:'Reflective',roll:'cones',
+ inv:'Yarn stock',invS:'from receipts and issues',inv1:'Poly black',inv2:'PP olive',inv3:'Reflective',roll:'cones',
  log:'Log',logS:'cannot be deleted',l1:'L-25 stopped · color change',l2:'L-14 stopped · warp break',l3:'W-1131~1134 added · sales',l4:'L-14 stopped → running · operator',
  ntf:'Floor entry just now: L-14 stopped → running',
  pz:'Plant manager phone',pk:'CEO phone (Korea)',zt:'Zalo · Plant manager',zs:'Automatic alert',kt:'KakaoTalk · CEO',ks:'Automatic alert',
@@ -1879,7 +1879,7 @@ en:{nav:['Orders','Status','Stock','Log'],who:'HQ · CEO',
  enT:'English sentence for the buyer',copy:'Copy',copied:'Copied'}
 };
 const COLOR={ko:['블랙','올리브','네이비','레드'],vi:['Đen','Ô liu','Xanh navy','Đỏ'],en:['Black','Olive','Navy','Red']};
-const ITEM={ko:['25mm 나일론','38mm PP','50mm 폴리','20mm 나일론'],vi:['Nylon 25mm','PP 38mm','Poly 50mm','Nylon 20mm'],en:['25 mm nylon','38 mm PP','50 mm poly','20 mm nylon']};
+const ITEM={ko:['25mm 폴리','38mm PP','50mm 폴리','20mm 나일론'],vi:['Poly 25mm','PP 38mm','Poly 50mm','Nylon 20mm'],en:['25 mm poly','38 mm PP','50 mm poly','20 mm nylon']};
 
 /* ---------- state ---------- */
 let L='ko',D;
@@ -2081,19 +2081,19 @@ const dd=n=>{const d=new Date(D0);d.setDate(d.getDate()+n);return d};
 const md=n=>{const d=dd(n);return `${d.getMonth()+1}/${d.getDate()}(${WK[d.getDay()]})`};
 const en=n=>{const d=dd(n);return `${MON[d.getMonth()]} ${d.getDate()}`};
 const LOTS=[
- {use:'경사',yarn:'나일론 210D 블랙',lot:'NY-A2611',inD:-12,kg:'280',sup:'누리화섬 (가명)',cty:'대만',ctyE:'Taiwan',yarnE:'Nylon 210D black',supE:'Nuri Fiber (fictional)'},
- {use:'위사',yarn:'나일론 420D 블랙',lot:'NY-B2614',inD:-9,kg:'140',sup:'Hoa Lan Yarn (가명)',cty:'베트남',ctyE:'Viet Nam',yarnE:'Nylon 420D black',supE:'Hoa Lan Yarn (fictional)'}];
+ {use:'경사',yarn:'폴리 1000D 원착 블랙',lot:'PE-A2611',inD:-12,kg:'360',sup:'누리화섬 (가명)',cty:'대만',ctyE:'Taiwan',yarnE:'Polyester 1000D dope-dyed black',supE:'Nuri Fiber (fictional)'},
+ {use:'위사',yarn:'폴리 500D 원착 블랙',lot:'PE-B2614',inD:-9,kg:'80',sup:'Hoa Lan Yarn (가명)',cty:'베트남',ctyE:'Viet Nam',yarnE:'Polyester 500D dope-dyed black',supE:'Hoa Lan Yarn (fictional)'}];
 const DOCS=['원산지 증명','상업 송장(인보이스)','선적 서류'],DOCE=['C/O','Invoice','B/L · packing'];
 let X,k=0,j=0;
 const fresh=()=>({open:false,docs:false,req:false,got:false,sheet:false,dl:false});
 const miss=()=>X.got?0:1;
 const appbar=on=>`<div class="ab"><b>가람 웨빙 VINA</b><nav>${['오더','재고','출고','기록'].map((x,n)=>`<span class="${n===on?'on':''}">${x}</span>`).join('')}</nav><span class="aw">구매 · 영업</span></div>`;
 const kp=()=>`<dl class="kp"><div><dt>원사 LOT</dt><dd>2</dd></div><div><dt>공급자</dt><dd>2</dd></div><div><dt>서류 칸</dt><dd>6</dd></div><div><dt>빠진 칸</dt><dd class="${miss()?'r':'g'}">${miss()}</dd></div></dl>`;
-const head=()=>`<div class="xhd"><h4>W-1104 · 25mm 나일론 블랙</h4><span>Alder Bags (가명) · 24,000m · 출고 예정 ${md(1)}</span></div>`;
+const head=()=>`<div class="xhd"><h4>W-1104 · 25mm 폴리 블랙</h4><span>Alder Bags (가명) · 24,000m · 출고 예정 ${md(1)}</span></div>`;
 function v1(){
   return `<div class="xm"><dl><dt>From</dt><dd>Alder Bags (가명) · sourcing</dd><dt>Subject</dt><dd>PO W-1104 — yarn origin documents</dd></dl><p>Before shipment, please send the yarn origin documents for PO W-1104: supplier, country of origin and C/O for each yarn lot.</p></div>
   <div class="app">${appbar(0)}<div class="ac"><h4>오더 찾기</h4><p class="hint">오더 번호, 바이어, 품목으로 찾습니다.</p>
-  <div class="xf"><b>W-1104</b><span>Alder Bags (가명)</span><span>25mm 나일론 · 블랙</span><span class="n">24,000m</span><span>출고 예정 ${md(1)}</span><span class="lt ltb"><span class="ltg">계약 뒤</span><button type="button" class="abtn" id="x-open">추적 한 장 열기</button></span></div></div></div>`;
+  <div class="xf"><b>W-1104</b><span>Alder Bags (가명)</span><span>25mm 폴리 · 블랙</span><span class="n">24,000m</span><span>출고 예정 ${md(1)}</span><span class="lt ltb"><span class="ltg">계약 뒤</span><button type="button" class="abtn" id="x-open">추적 한 장 열기</button></span></div></div></div>`;
 }
 function v2(){
   const rows=LOTS.map(l=>`<article class="xr"><h5>${l.use} · ${l.yarn} <span class="n tg g">${l.lot}</span></h5>
@@ -2113,12 +2113,12 @@ function cell(li,di){
 function v3(){
   const order=X.got?[0,1]:[1,0];
   const rows=order.map(li=>`<div class="xdr"><b>${LOTS[li].use} · <span class="n">${LOTS[li].lot}</span><small>${LOTS[li].sup} · ${LOTS[li].cty}</small></b>${DOCS.map((_,di)=>cell(li,di)).join('')}</div>`).join('');
-  const req=X.req?`<div class="xreq" style="margin-top:2px"><small>공급자에게 보낼 요청 (영문)</small><p>Please send the C/O for yarn lot NY-B2614 (our PO W-1104). Thank you.</p>${X.got?'<span class="okline">✓ 받은 파일을 칸에 올렸습니다</span>':'<button type="button" class="abtn ghost" id="x-up" style="justify-self:start">받은 파일 올리기 (예시)</button>'}</div>`:'';
+  const req=X.req?`<div class="xreq" style="margin-top:2px"><small>공급자에게 보낼 요청 (영문)</small><p>Please send the C/O for yarn lot PE-B2614 (our PO W-1104). Thank you.</p>${X.got?'<span class="okline">✓ 받은 파일을 칸에 올렸습니다</span>':'<button type="button" class="abtn ghost" id="x-up" style="justify-self:start">받은 파일 올리기 (예시)</button>'}</div>`:'';
   return `<div class="app">${appbar(0)}<div class="ac">${head()}
    <div class="xd lt" style="padding:16px 12px 12px"><span class="ltg">계약 뒤 · 서류 집계 · 서류 칸 · 요청</span>${kp()}<div class="xdr h"><span>원사 LOT</span>${DOCS.map(x=>`<span>${x}</span>`).join('')}</div>${rows}${req}</div></div></div>`;
 }
 function v4(){
-  const yi=[[md(-12),'원사 입고','경사 NY-A2611 · 280kg'],[md(-9),'원사 입고','위사 NY-B2614 · 140kg']];
+  const yi=[[md(-12),'원사 입고','경사 PE-A2611 · 360kg'],[md(-9),'원사 입고','위사 PE-B2614 · 80kg']];
   const it=[[md(-6),'정경','빔 B-0412 · B-0415 · W-1104 작업지시'],[md(-5),'제직','직기 L-11 · L-14 · L-31'],[md(0),'권취 · 생지 LOT','오늘까지 LOT 3개 · 직기와 날짜별'],[md(1),'패킹리스트 · 출고 검수','예정',1],[md(1),'출고','예정 · 18:00 납기',1]];
   const li=x=>`<li class="${x[3]?'pl':''}"><time>${x[0]}</time><i></i><span><b>${x[1]}</b>${x[2]}</span></li>`;
   return `<div class="app">${appbar(0)}<div class="ac">${head()}<p class="hint">정경부터 출고까지는 지금 있는 화면의 기록입니다. 점선 두 줄은 계약 뒤 만듭니다.</p>
@@ -2132,7 +2132,7 @@ function v5(){
   const cards=ord.map(li=>{const l=LOTS[li];return `<li><b>${l.yarnE} · <span class="n">${l.lot}</span></b><span>${l.supE} · ${l.ctyE} · received ${en(l.inD)}</span><span class="xsd">${DOCE.map((d,di)=>li===1&&di===0&&!X.got?`<em class="m">${d} missing</em>`:`<em>${d} ✓</em>`).join('')}</span></li>`}).join('');
   const btn=miss()?`<span class="errline">빠진 서류 ${miss()}칸 — 채워야 내려받을 수 있습니다</span><button type="button" class="abtn" disabled>PDF 내려받기</button>`
    :X.dl?`<span class="okline">✓ 내려받기 준비가 끝났습니다 (예시 화면이라 파일은 만들지 않습니다)</span>`:`<button type="button" class="abtn" id="x-dl">PDF 내려받기</button>`;
-  return `<div class="xs lt"><span class="ltg">계약 뒤 · 바이어용 한 장</span><h4>Yarn Origin Summary · PO W-1104</h4><p class="m">Garam Webbing VINA (fictional) · 25 mm nylon webbing, black · fibre: nylon 100% · ship ${en(1)}</p>
+  return `<div class="xs lt"><span class="ltg">계약 뒤 · 바이어용 한 장</span><h4>Yarn Origin Summary · PO W-1104</h4><p class="m">Garam Webbing VINA (fictional) · 25 mm polyester webbing, black · fibre: polyester 100% · ship ${en(1)}</p>
    <div class="sc"><table><thead><tr><th>Yarn</th><th>Lot</th><th>Supplier</th><th>Country</th><th>Received</th>${DOCE.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${tr}</tbody></table></div><ul class="xsc">${cards}</ul>
    <p class="pr">Process: warping → weaving → winding (3 greige lots) → packing → shipment</p>
    <p class="ft">Prepared from factory records. Sample screen with fictional names.</p></div>
