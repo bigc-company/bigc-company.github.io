@@ -57,7 +57,7 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
 
 
 .lab{background:var(--tint);border-block:1px solid var(--line);padding:32px 0 40px}
-.lab .w{display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;align-items:start}
+.lab .w{display:grid;grid-template-columns:300px minmax(0,auto);justify-content:center;gap:56px;align-items:start}
 .steps{position:sticky;top:calc(var(--hh) + 24px)}
 .steps h2{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:10px}
 .steps ol{list-style:none;display:grid;gap:8px}
@@ -70,7 +70,7 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
 .steps li.done i{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .steps .again{margin-top:14px;font-size:14px;color:var(--soft);min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 .stage{min-width:0}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:16px}
 .tabs button{height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:600;color:var(--soft);white-space:nowrap}
 .tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tip{display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;margin-top:16px}
@@ -78,11 +78,13 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
 .tip p{font-size:16px;line-height:1.6}
 .phones>.pw>p{min-height:22px}
 .tip p b{font-weight:600;white-space:nowrap}
+.nw{white-space:nowrap}
 .phones{display:flex;gap:24px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
 .pw{display:grid;gap:8px;justify-items:center}
 .pw>p{font-size:14px;font-weight:600;color:var(--soft)}
 .ph{width:360px;max-width:100%;border-radius:36px;padding:10px;background:#11171A;box-shadow:0 40px 80px -40px rgba(15,20,22,.45),0 12px 24px -16px rgba(15,20,22,.25)}
-.ph>.in{border-radius:28px;overflow:hidden;background:#F2F4F6;min-height:600px}
+.ph>.in{border-radius:28px;overflow:hidden;background:#F2F4F6;flex:1}
+.phones{align-items:stretch}.pw{grid-template-rows:auto 1fr}.ph{display:flex}
 .fade{animation:fd .3s var(--ease)}
 @keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -113,6 +115,7 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
 .abtn.ghost{background:#fff;color:#0D5E5A;border:1.5px solid #0D5E5A}
 .abtn:disabled{background:#D1D6DB;color:#fff;border-color:#D1D6DB;cursor:not-allowed}
 .lk{justify-self:start;min-height:44px;font:600 14px var(--app);color:#0D5E5A;display:inline-flex;align-items:center;gap:4px}
+.lk.go{padding:0 14px;border-radius:999px;background:#E7F4EC;margin:4px 0 2px 4px}
 .lg{list-style:none;display:grid;gap:6px;font-size:14px}
 .lg li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}
 .lg time{color:#5B6573}
@@ -147,7 +150,12 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
 .ol li.hot{border-color:#B3261E;box-shadow:0 0 0 3px rgba(179,38,30,.08);background:#fff}
 .ol li.okr{border-color:#1B6E3A;background:#fff}
 .ol .why{font-size:13px;color:#333D4B}
-.qs,.sps{display:flex;flex-wrap:wrap;gap:6px}
+.qs,.sps{display:flex;flex-wrap:wrap;gap:10px}
+.sps{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));padding:3px}
+.app .sps button{white-space:normal;min-width:0;line-height:1.25;padding:6px 10px;overflow-wrap:anywhere}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:3px}
+.app .qs button{padding:0 4px;min-width:0;font-size:13px;letter-spacing:-.01em;border-radius:12px}
+.qs button small{font-size:11px;font-weight:500;margin-left:1px}
 .qs button,.sps button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E5E8EB;background:#fff;font:600 14px var(--app);white-space:nowrap}
 .qs button[aria-pressed="true"],.sps button[aria-pressed="true"]{border-color:#191F28;background:#191F28;color:#fff}
 .yv{display:flex;align-items:baseline;gap:4px;margin:4px 0 2px}
@@ -156,7 +164,7 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
 .yv em{font-style:normal;font-size:17px;font-weight:700;color:#333D4B}
 .bn{font-size:13px;color:#B3261E;font-weight:600}
 
-.go{outline:3px solid #0D5E5A;outline-offset:3px;animation:pl 1.6s var(--ease) infinite}
+.go{outline:2px solid #0D5E5A;outline-offset:1px;animation:pl 1.6s var(--ease) infinite}
 @keyframes pl{0%,100%{outline-color:#0D5E5A}50%{outline-color:rgba(13,94,90,.35)}}
 
 
@@ -168,7 +176,8 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
 .end .box{border-radius:16px;background:var(--ink);color:var(--bg);padding:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:center}
 .end h2{font-size:26px;line-height:1.3;letter-spacing:-.02em;margin-bottom:12px}
 .end ul{list-style:none;display:grid;gap:6px;font-size:16px}
-.end li::before{content:"✓";font-weight:700;margin-right:8px;color:var(--acc)}
+.end li{display:grid;grid-template-columns:1.3em minmax(0,1fr)}
+.end li::before{content:"✓";font-weight:700;color:var(--acc)}
 :root .end li::before{color:#6FCBC2}
 .end .act{display:grid;gap:10px;justify-items:stretch;min-width:280px}
 .end .act p{font-size:15px;opacity:.85}
@@ -188,9 +197,10 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
   .top{padding:28px 0 20px}
   h1{font-size:30px;letter-spacing:-.025em}
   .lead{font-size:16px}
-  .lab{padding:20px 0 120px}
+  .lab{padding:20px 0 40px}
   .lab .w{grid-template-columns:1fr;gap:16px}
-  .steps{position:static}
+  .steps,.stage{display:contents}
+  .steps ol{order:1}.tabs{order:2;margin-bottom:0}.tip{order:3}.phones{order:4}
   .steps h2{display:none}
   .steps ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .steps li{grid-template-columns:1fr;padding:8px;gap:4px;justify-items:start}
@@ -201,7 +211,7 @@ h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:
   .steps .again{display:none}
   .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .tabs button{padding:0 6px;font-size:14px}
-  .tip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;margin:0;box-shadow:0 18px 40px -16px rgba(15,20,22,.45);flex-direction:row;gap:12px}
+  .tip{margin:0;flex-direction:row;gap:12px;scroll-margin-top:calc(var(--hh) + 8px)}
   .tip.done{display:none}
   .meta{display:none}
   .phones{gap:16px}
@@ -331,20 +341,20 @@ const MAIL=(ind)=>`mailto:mes@bigclab.com?subject=${encodeURIComponent('품목 �
 
 const A={
   h1:'공장 밖에서도 늦어질 오더를 먼저 압니다',
-  lead:'메일에서 보신 대표님 휴대폰 화면입니다. 직기가 멈추면 출고 전에 빨간 카드가 뜨고, 현장에서 버튼 세 번이면 다시 「납기 내」로 바뀝니다.',
+  lead:'메일에서 보신 대표님 휴대폰 화면입니다. 직기가 멈추면 출고 전에 빨간 카드가 뜨고, 현장에서 버튼 두 번이면 다시 「납기 내」로 바뀝니다.',
   steps:[['이유 보기','왜 늦어지는지 봅니다'],['Chạy · 가동','현장 작업자 휴대폰'],['Gửi · 보내기','대표님 화면이 바뀝니다']],
   tips:['오후 2시 30분, 내일 출고할 W-1104에 빨간 카드가 떴습니다. <b>「이유 보기」</b>를 눌러 보십시오.',
-        '직기 L-14가 2시간 10분째 멈춰 있습니다. 정비를 마친 작업자가 휴대폰에서 <b>「Chạy · 가동」</b>을 누릅니다.',
+        '직기 L-14가 2시간 10분째 멈춰 있습니다. 정비를 마친 작업자가 되어, 아래 현장 작업자 휴대폰에서 <b>「Chạy · 가동」</b>을 눌러 보십시오.',
         '<b>「Gửi · 보내기」</b>를 누르면 작업자 일은 끝입니다. 반장이 단체 대화방에 올리던 보고 대신입니다.',
         '카드가 「납기 내」로 바뀌었고, 누가 언제 바꿨는지 기록에 남았습니다. 아래에서 정리를 보십시오.'],
-  end:['공장 밖에서 늦어질 오더를 출고 전에 먼저 알았습니다','현장은 버튼 세 번으로 끝났습니다','누가 언제 바꿨는지 기록이 남았습니다'],
+  end:['공장 밖에서 늦어질 오더를 출고 전에 먼저 알았습니다','현장은 버튼 두 번으로 끝났습니다','누가 언제 바꿨는지 기록이 남았습니다'],
   now:'오더 · 작업지시의 끝나는 시각 계산 · 휴대폰 현장 입력은 지금 운영 서버에 있는 화면입니다. 납기 지연 예상 카드 · 대표님 휴대폰 알림 · 공정별 화면은 계약 뒤 대표님 공장의 공정과 기계에 맞춰 만듭니다. 화면의 회사 · 사람 이름과 숫자는 모두 예시입니다.'
 };
 let s=0,open=false,run=false,sent=false;
 function dash(after){
   const k=after?[['오늘 생산','46,280','m',''],['가동 직기','41','/ 48',''],['지연 예상','0','건','g'],['부족한 원사','1','건','']]:[['오늘 생산','46,280','m',''],['가동 직기','40','/ 48',''],['지연 예상','1','건','r'],['부족한 원사','1','건','']];
   const c=after?`<article class="cd ok fade"><h5>W-1104 납기 내 완료 예정 <span class="tg g">납기 내</span></h5><p>끝나는 시각 내일 16:06 · 현장에서 L-14 재가동</p></article>`
-   :`<article class="cd"><h5>W-1104 납기 지연 예상 <span class="tg r">지연 예상</span></h5><p>끝나는 시각 내일 22:30 · 납기 내일 18:00</p>${open?`<dl class="fade"><dt>이유</dt><dd>직기 L-14 정지 2시간 10분째 (경사 끊김)</dd><dt>방법</dt><dd>L-14 재가동, 또는 대기 중인 L-31을 붙이면 납기 안</dd></dl>`:`<button type="button" class="lk" id="more" data-act="more">이유 보기 →</button>`}</article>`;
+   :`<article class="cd"><h5>W-1104 납기 지연 예상 <span class="tg r">지연 예상</span></h5><p>끝나는 시각 내일 22:30 · 납기 내일 18:00</p>${open?`<dl class="fade"><dt>이유</dt><dd>직기 L-14 정지 2시간 10분째 (경사 끊김)</dd><dt>방법</dt><dd>L-14 재가동, 또는 대기 중인 L-31을 붙이면 납기 안에 끝남</dd></dl>`:`<button type="button" class="lk" id="more" data-act="more">이유 보기 →</button>`}</article>`;
   return `<div class="app"><div class="sb"><span>14:30</span><span>●●● 4G</span></div><div class="ab"><b>가람 웨빙 VINA</b><span>본사 · 대표</span></div><div class="bd">
    ${after?'<p class="ntf fade">● 방금 현장 입력: L-14 정지 → 가동</p>':''}
    <div class="card"><dl class="kp">${k.map(x=>`<div><dt>${x[0]}</dt><dd class="${x[3]}">${x[1]}<small>${x[2]}</small></dd></div>`).join('')}</dl></div>
@@ -367,7 +377,7 @@ function drawA(){
   const wk=`<div class="pw fade"><p>현장 작업자 휴대폰</p><div class="ph"><div class="in">${worker()}</div></div></div>`;
   let h;
   if(s===0) h=boss;
-  else if(s<3) h=wide?boss+wk:wk;
+  else if(s<3) h=boss+wk;
   else h=wide?boss+wk:boss;
   $('#phones').innerHTML=h;
 }
@@ -395,26 +405,30 @@ function drawB(){
   const N=qi!=null?need(I):null;
   const mats=I.mats.map((m,k)=>{const S=st(m),take=placed?Math.min(N[k].nd,S.usable):0;
     return `<div class="mm"><div class="mrow"><span>${m.name}</span><b>${f(S.usable-take)}<em>${m.u}</em></b></div><p class="mf">재고 ${f(S.on)} − 다른 오더 할당 ${f(S.held)}${placed?` − 새 오더 ${f(take)}`:''}</p></div>`}).join('');
-  const held=I.mats[0].held.map(h=>`<li><div class="r1"><b>${h[0]}</b><span class="tg k">할당 ${f(h[1])}${I.mats[0].u}</span></div><span class="mf">진행 중 · 다른 오더에 잡힌 양</span></li>`).join('');
+  const hn=[...new Set(I.mats.flatMap(m=>m.held.map(h=>h[0])))];
+  const held=hn.map(no=>{const hs=I.mats.map(m=>{const h=m.held.find(x=>x[0]===no);return h?{m,v:h[1]}:null}).filter(Boolean);
+    return I.mats.length===1?`<li><div class="r1"><b>${no}</b><span class="tg k">할당 ${f(hs[0].v)}${hs[0].m.u}</span></div><span class="mf">진행 중 · 다른 오더에 잡힌 양</span></li>`
+    :`<li><div class="r1"><b>${no}</b><span class="tg k">할당</span></div><span class="mf">진행 중 · 잡힌 양 ${hs.map(x=>`<span class="nw">${x.m.name} ${f(x.v)}${x.m.u}</span>`).join(' · ')}</span></li>`}).join('');
   let nw;
   if(!placed){
     nw=`<li class="new"><div class="r1"><b>새 오더 ${o.no}</b><span>${o.buyer}</span></div><span class="mf">${sp.name} · 수량을 고르십시오</span>
-     <div class="qs" role="group" aria-label="오더 수량">${o.qty.map((x,k)=>`<button type="button" data-act="qty" data-q="${k}" aria-pressed="${k===qi}" class="${cur==='qty'?'go':''}">${f(x)}${I.out}</button>`).join('')}</div>
-     ${qi!=null?`<p class="why">필요한 양: ${N.map(x=>`${x.m.name} ${f(x.nd)}${x.m.u}`).join(' · ')}</p>`:''}
+     <div class="qs" role="group" aria-label="오더 수량">${o.qty.map((x,k)=>`<button type="button" data-act="qty" data-q="${k}" aria-pressed="${k===qi}" class="${cur==='qty'?'go':''}">${f(x)}<small>${I.out}</small></button>`).join('')}</div>
+     ${qi!=null?`<p class="why">필요한 양: ${N.map(x=>`<span class="nw">${x.m.name} ${f(x.nd)}${x.m.u}</span>`).join(' · ')}</p>`:''}
      ${checking?'<span class="tg k">재고 확인 중</span>':`<button type="button" class="abtn ${cur==='place'?'go':''}" data-act="place" ${qi==null?'disabled':''}>목록에 넣기</button>`}</li>`;
   }else{const J=judge(I);
     nw=`<li class="${J.c==='r'?'hot':'okr'} fade"><div class="r1"><b>${o.no} · ${f(o.qty[qi])}${I.out}</b><span class="tg ${J.c}">${J.t}</span></div><p class="why">${J.w}</p></li>`;}
   const Y=yieldOf(I,ci),cs=I.specs[ci];
-  const fx=Y.r.map((x,k)=>`${x.m.name} ${f(x.a)}${x.m.u} ÷ ${I.per} ${useTxt(x.m,cs.use[k])}${I.mats.length>1&&k===Y.b?' (먼저 떨어짐)':''}`).join('<br>');
+  const fx=Y.r.map((x,k)=>`<span class="nw">${x.m.name}</span> ${f(x.a)}${x.m.u} ÷ <span class="nw">${I.per} ${useTxt(x.m,cs.use[k])}${I.mats.length>1&&k===Y.b?' (먼저 떨어짐)':''}</span>`).join('<br>');
   const yl=`<div class="card"><h4>만들 수 있는 양 <small>${placed?'새 오더를 뺀 뒤':'다른 오더 할당을 뺀 뒤'}</small></h4>
-    <div class="sps" role="group" aria-label="규격">${I.specs.map((x,k)=>`<button type="button" data-act="spec" data-c="${k}" aria-pressed="${k===ci}" class="${cur==='spec'?'go':''}">${x.name}</button>`).join('')}</div>
+    <div class="sps" role="group" aria-label="규격">${I.specs.map((x,k)=>`<button type="button" data-act="spec" data-c="${k}" aria-pressed="${k===ci}" class="${cur==='spec'&&k!==ci?'go':''}">${x.name.replace(/ (?=\d+D)/g,' ')}</button>`).join('')}</div>
     <p class="yv"><i>약</i><b class="n">${f(Y.y)}</b><em>${I.out}</em></p><p class="mf">${fx}</p></div>`;
   const orders=`<div class="card"><h4>오더 목록 <small>${placed?'새 오더 뒤':'새 오더 전'} · 운송 중 제외</small></h4>${mats}<ul class="ol" style="margin-top:12px">${held}${nw}</ul></div>`;
   const body=V==='c'?yl+orders:orders+yl;
   $('#phones').innerHTML=`<div class="pw"><div class="ph"><div class="in"><div class="app"><div class="sb"><span>14:30</span><span>●●● 4G</span></div><div class="ab"><b>${I.co}</b><span>구매 · 생산관리</span></div><div class="bd">${body}</div></div></div></div></div>`;
 }
+const obj=w=>/[2459]$/.test(w)?'를':'을'; // 숫자 끝 읽는 소리: 이 · 사 · 오 · 구 → 를, 나머지(영 · 일 · 삼 · 육 · 칠 · 팔 · 십 · 백 · 천) → 을
 function tipB(){const I=IND[ix],cur=ORDER[s];
-  const t={qty:`바이어가 ${I.order.no}를 보냈습니다. <b>수량</b>을 골라 보십시오. 수량마다 판단이 달라집니다.`,
+  const t={qty:`바이어가 ${I.order.no}${obj(I.order.no)} 보냈습니다. <b>수량</b>을 골라 보십시오. 수량마다 판단이 달라집니다.`,
     place:`<b>「목록에 넣기」</b>를 누르십시오. 창고에 묻지 않고 그 줄에서 바로 판단이 나옵니다.`,
     spec:V==='c'?`메일에서 보신 숫자입니다. <b>규격</b>을 바꿔 보십시오. 큰 숫자가 바로 바뀝니다.`:`남은 원자재로 얼마나 더 만들 수 있는지 봅니다. <b>규격</b>을 골라 보십시오.`};
   if(s>=3) return placed?`다른 품목도 눌러 보실 수 있습니다. 아래에서 정리를 보십시오.`:'';
@@ -427,16 +441,31 @@ function steps(){
   const L=isA?A.steps:ORDER.map(k=>stepsB[k]);
   $('#steps').innerHTML=L.map((x,k)=>`<li class="${k<s?'done':k===s?'cur':''}" ${k===s?'aria-current="step"':''}><i>${k<s?'✓':k+1}</i><span><b>${x[0]}</b><small>${x[1]}</small></span></li>`).join('');
 }
+// 낫표 「」는 글꼴에서 뒤가 비어 조사가 떨어져 보임 → 단추 이름은 굵은 글씨만, 그 밖은 ‘’ · 조사와 붙여 줄바꿈 막기
+const ty=h=>h.replace(/<b>「([^」]*)」<\/b>([을를이가은는로]?)/g,'<span class="nw"><b>$1</b>$2</span>').replace(/「([^」]*)」([을를이가은는로]?)/g,'<span class="nw">‘$1’$2</span>').replace(/(세|두|한|그|새) (번|줄|오더)/g,'$1 $2').replace(/(^|[^\w-])([A-Z]{1,2}-\d+)/g,'$1<span class="nw">$2</span>');
 function tip(){
   $('#tipk').textContent=s>=3?'끝':`${s+1} / 3`;
-  $('#tipt').innerHTML=isA?A.tips[s]:tipB();
+  $('#tipt').innerHTML=ty(isA?A.tips[s]:tipB());
+}
+let acted=false;
+function follow(){ if(!acted) return; acted=false;
+  const tp=$('#tip'),g=document.querySelector('.go:not([disabled])'); if(!g||tp.classList.contains('done')) return;
+  const hh=$('.hd').getBoundingClientRect().height, t=tp.getBoundingClientRect(), b=g.getBoundingClientRect();
+  const sm=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+  if(matchMedia('(min-width:901px)').matches){ if(b.top<hh+8||b.bottom>innerHeight-16) scrollTo({top:scrollY+b.bottom-innerHeight+32,behavior:sm}); return; } // PC: 안내는 왼쪽에 붙어 있으니 단추만 화면 안으로
+  if(isA&&s===1){ scrollTo({top:scrollY+t.top-hh-8,behavior:sm}); return; } // 휴대폰 판 가: 「이유 보기」 뒤에는 안내 상자 + 대표 화면에 펼쳐진 이유 · 방법이 보이게
+  if(t.top>=hh&&b.bottom<=innerHeight) return;
+  let y=(b.bottom-t.top+hh+16<=innerHeight)?scrollY+t.top-hh-8:scrollY+b.bottom-innerHeight+24;
+  const tt=t.top-(y-scrollY); if(tt<hh&&tt+t.height>hh) y=Math.max(y,scrollY+t.bottom-hh+4); // 안내 상자가 머리줄에 반쯤 걸리면 다 지나가게
+  scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 function draw(){ if(isA) drawA(); else drawB(); steps(); tip();
   const done=s>=3; $('#end').classList.toggle('lock',!done); $('#wait').hidden=done; $('#tip').classList.toggle('done',done);
   if(isA){ const g=s===0?'#more':s===1?'#run':s===2?'#send':null; document.querySelectorAll('.go').forEach(e=>e.classList.remove('go')); if(g&&$(g)) $(g).classList.add('go'); }
+  follow();
 }
 function finish(){ s=3; draw(); setTimeout(()=>{ if(!matchMedia('(min-width:901px)').matches) $('#end').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}) },900); }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;acted=true;
   if(isA){
     if(a==='more'&&s===0){open=true;s=1;draw();}
     else if(a==='run'&&s===1){run=true;s=2;draw();}
@@ -445,7 +474,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   const I=IND[ix];
   if(a==='qty'){qi=+b.dataset.q;if(ORDER[s]==='qty')s++;draw();}
   else if(a==='place'&&qi!=null){checking=true;drawB();setTimeout(()=>{checking=false;placed=true;if(ORDER[s]==='place')s++;s>=3?finish():draw()},700);}
-  else if(a==='spec'){ci=+b.dataset.c;if(ORDER[s]==='spec')s++;s>=3?finish():draw();}
+  else if(a==='spec'){if(+b.dataset.c===ci)return;ci=+b.dataset.c;if(ORDER[s]==='spec')s++;s>=3?finish():draw();}
 });
 function resetB(){qi=null;placed=false;ci=0;checking=false;s=0}
 $('#again').addEventListener('click',()=>{ if(isA){s=0;open=run=sent=false} else resetB(); draw(); window.scrollTo({top:0}); });
@@ -457,8 +486,8 @@ if(!isA){
   tb.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;ix=+b.dataset.i;resetB();tabs();draw();$('#mail').href=MAIL(IND[ix].label)});
 }
 const C=isA?A:B[V==='c'?'c':'b'];
-$('#h1').textContent=C.h1;$('#lead').textContent=C.lead;$('#nowp').textContent=isA?A.now:B.now;
-$('#endl').innerHTML=(isA?A.end:(V==='c'?['남은 원자재로 만들 수 있는 양이 규격마다 바로 나왔습니다','새 오더를 넣자 그만큼 줄어든 값으로 바뀌었습니다','창고와 생산팀에 묻지 않았습니다']:['오더를 넣는 순간 재고 판단이 그 줄에 붙었습니다','남은 원자재로 만들 수 있는 양이 바로 나왔습니다','창고와 생산팀에 묻지 않았습니다'])).map(x=>`<li>${x}</li>`).join('');
+$('#h1').textContent=C.h1;$('#lead').innerHTML=ty(C.lead);$('#nowp').textContent=isA?A.now:B.now;
+$('#endl').innerHTML=(isA?A.end:(V==='c'?['남은 원자재로 만들 수 있는 양이 규격마다 바로 나왔습니다','새 오더를 넣자 그만큼 줄어든 값으로 바뀌었습니다','창고와 생산팀에 묻지 않았습니다']:['오더를 넣는 순간 재고 판단이 그 줄에 붙었습니다','남은 원자재로 만들 수 있는 양이 바로 나왔습니다','창고와 생산팀에 묻지 않았습니다'])).map(x=>`<li><span>${ty(x)}</span></li>`).join('');
 $('#mail').href=MAIL(isA?'납기 카드':IND[ix].label);
 
 const R=document.documentElement;try{const t=localStorage.getItem('bigc-theme');if(t)R.dataset.theme=t}catch(e){}
