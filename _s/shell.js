@@ -173,7 +173,7 @@ details .routes{margin-top:4px}
 <div class="toast" role="status" aria-live="polite"></div>`;
   const $ = (s) => root.querySelector(s);
   const sheet = $('.sheet'), ta = $('textarea'), toastEl = $('.toast'), bd = $('.bd'), ft = $('.ft'), say = $('.say');
-  if (PAGE === 'bot') $('.alt').hidden = true;
+  if (PAGE === 'bot' || PAGE === 'mes') $('.alt').hidden = true;  // WO-247 (318): a factory visitor gets no way out to the other trades
 
   // text box: as tall as its text (no inner scroll, no drag corner)
   const fit = () => { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };

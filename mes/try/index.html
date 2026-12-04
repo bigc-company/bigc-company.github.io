@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="b" data-ind="web">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>2분 따라 해 보기 · 공장 생산관리 | bigC company</title>
+<meta name="description" content="로그인 없이 세 번 눌러 보는 공장 생산관리 예시 화면입니다. 회사와 숫자는 가명과 예시입니다.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="32x32" href="/_s/favicon-32.png">
+<link rel="apple-touch-icon" href="/_s/apple-touch-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+
+:root{--bg:#FFFFFF;--tint:#F3F5F5;--ink:#0F1416;--soft:#56616A;--line:#E1E6E8;--acc:#0D5E5A;--acc-ink:#FFFFFF;--acc-soft:#E5F1EF;--logo-ink:#0f1416;--logo-acc:#0b7a6e;--logo-sub:#58636a;
+  --hh:72px;--f:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--app:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--ease:cubic-bezier(.22,.8,.24,1);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1112;--tint:#131B1C;--ink:#E8EFEF;--soft:#A3B0B2;--line:#243032;--acc:#6FCBC2;--acc-ink:#05201E;--acc-soft:#12302E;--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1112;--tint:#131B1C;--ink:#E8EFEF;--soft:#A3B0B2;--line:#243032;--acc:#6FCBC2;--acc-ink:#05201E;--acc-soft:#12302E;--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--f);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+h1,h2,h3,h4{text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.w{max-width:1200px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.n{font-variant-numeric:tabular-nums}
+
+
+.hd{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd .w{height:var(--hh);display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;flex:none;min-height:44px}
+.logo svg{display:block;height:45px;width:auto}
+.crumb{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);white-space:nowrap}
+.crumb a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.crumb a:hover{color:var(--ink)}
+.hd .sp{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line)}
+.ic svg{width:20px;height:20px}
+.ic .moon{display:none}
+:root[data-theme="dark"] .ic .sun{display:none}:root[data-theme="dark"] .ic .moon{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ic .sun{display:none}:root:not([data-theme="light"]) .ic .moon{display:block}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;border:1.5px solid var(--ink);transition:transform .15s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn.fill{background:var(--ink);color:var(--bg)}
+.btn.lg{min-height:52px;font-size:16px;padding:0 24px}
+
+
+.top{padding:40px 0 24px}
+.eb{font-size:15px;font-weight:600;color:var(--acc)}
+h1{font-size:42px;line-height:1.22;letter-spacing:-.03em;font-weight:700;margin:10px 0 12px;max-width:17em}
+.lead{font-size:17px;color:var(--soft);max-width:40em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--soft)}
+.meta span::before{content:"✓";color:var(--acc);font-weight:700;margin-right:6px}
+
+
+.lab{background:var(--tint);border-block:1px solid var(--line);padding:32px 0 40px}
+.lab .w{display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;align-items:start}
+.steps{position:sticky;top:calc(var(--hh) + 24px)}
+.steps h2{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:10px}
+.steps ol{list-style:none;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:12px;border:1px solid transparent;transition:background .3s var(--ease),border-color .3s var(--ease)}
+.steps li i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);color:var(--soft)}
+.steps li b{display:block;font-size:16px;font-weight:600;line-height:1.4}
+.steps li small{display:block;font-size:14px;color:var(--soft);line-height:1.45;margin-top:2px}
+.steps li.cur{background:var(--bg);border-color:var(--line);box-shadow:0 18px 40px -28px rgba(15,20,22,.4)}
+.steps li.cur i{border-color:var(--acc);color:var(--acc)}
+.steps li.done i{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.steps .again{margin-top:14px;font-size:14px;color:var(--soft);min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.stage{min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs button{height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:600;color:var(--soft);white-space:nowrap}
+.tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tip{display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px 16px;margin-top:16px}
+.tip .k{flex:none;font-size:14px;font-weight:700;color:var(--acc);white-space:nowrap;line-height:1.6}
+.tip p{font-size:16px;line-height:1.6}
+.phones>.pw>p{min-height:22px}
+.tip p b{font-weight:600;white-space:nowrap}
+.phones{display:flex;gap:24px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.pw{display:grid;gap:8px;justify-items:center}
+.pw>p{font-size:14px;font-weight:600;color:var(--soft)}
+.ph{width:360px;max-width:100%;border-radius:36px;padding:10px;background:#11171A;box-shadow:0 40px 80px -40px rgba(15,20,22,.45),0 12px 24px -16px rgba(15,20,22,.25)}
+.ph>.in{border-radius:28px;overflow:hidden;background:#F2F4F6;min-height:600px}
+.fade{animation:fd .3s var(--ease)}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+
+.app{font:400 14px/1.5 var(--app);color:#191F28;font-feature-settings:"tnum";overflow-wrap:break-word}
+.app .sb{display:flex;justify-content:space-between;padding:8px 18px 4px;font-size:13px;font-weight:600;color:#5B6573}
+.app .ab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 18px 10px}
+.app .ab b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.app .ab span{font-size:13px;color:#5B6573;white-space:nowrap}
+.app .bd{padding:0 12px 16px;display:grid;gap:10px}
+.card{background:#fff;border:1px solid #E5E8EB;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(25,31,40,.04)}
+.card h4{font-size:14px;font-weight:600;color:#5B6573;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h4 small{font-size:13px;font-weight:500;color:#8B95A1}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.kp dt{font-size:13px;color:#5B6573}
+.kp dd{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.kp dd small{font-size:13px;font-weight:500;color:#5B6573;margin-left:3px}
+.kp dd.r{color:#B3261E}.kp dd.g{color:#1B6E3A}
+.cd{background:#fff;border:1px solid #E5E8EB;border-left:4px solid #B3261E;border-radius:16px;padding:14px 16px;display:grid;gap:4px;transition:background .5s,border-color .5s}
+.cd.ok{border-left-color:#1B6E3A;background:#F1F8F3}
+.cd h5{font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cd p{font-size:14px;color:#333D4B}
+.cd dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin-top:6px;padding-top:8px;border-top:1px dashed #E5E8EB;font-size:14px}
+.cd dt{font-weight:700}
+.tg{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;font-family:var(--app)}
+.tg.r{background:#FDECEA;color:#B3261E}.tg.g{background:#E7F4EC;color:#1B6E3A}.tg.y{background:#FDF3E1;color:#8A5A00}.tg.k{background:#F2F4F6;color:#5B6573}
+.abtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:#0D5E5A;color:#fff;font:600 15px var(--app);white-space:nowrap}
+.abtn.ghost{background:#fff;color:#0D5E5A;border:1.5px solid #0D5E5A}
+.abtn:disabled{background:#D1D6DB;color:#fff;border-color:#D1D6DB;cursor:not-allowed}
+.lk{justify-self:start;min-height:44px;font:600 14px var(--app);color:#0D5E5A;display:inline-flex;align-items:center;gap:4px}
+.lg{list-style:none;display:grid;gap:6px;font-size:14px}
+.lg li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}
+.lg time{color:#5B6573}
+.lg li.nw{color:#1B6E3A;font-weight:600}
+.ntf{background:#E7F4EC;color:#1B6E3A;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}
+.lm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lm button{min-height:52px;border-radius:12px;border:1.5px solid #E5E8EB;background:#fff;font:700 16px var(--app);position:relative}
+.lm button[aria-pressed="true"]{border-color:#191F28;background:#191F28;color:#fff}
+.lm button i{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#B3261E}
+.st2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st2 button{min-height:56px;border-radius:12px;border:1.5px solid #E5E8EB;background:#fff;font:700 16px/1.3 var(--app)}
+.st2 button small{display:block;font-size:13px;font-weight:500;color:#5B6573}
+.st2 .run[aria-pressed="true"]{border-color:#1B6E3A;background:#1B6E3A;color:#fff}.st2 .run[aria-pressed="true"] small{color:#fff}
+.st2 .stop[aria-pressed="true"]{border-color:#B3261E;background:#FDECEA;color:#B3261E}
+.sendb{width:100%;min-height:56px;border-radius:12px;background:#191F28;color:#fff;font:700 17px var(--app)}
+.sendb:disabled{background:#D1D6DB}
+.lbl{font-size:13px;font-weight:600;color:#5B6573;margin-bottom:6px}
+.okl{color:#1B6E3A;font-weight:600;font-size:14px}
+
+.mrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mrow b{font-size:26px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.mrow b em{font-style:normal;font-size:15px;font-weight:600;margin-left:2px}
+.mrow span{font-size:14px;font-weight:600}
+.mf{font-size:13px;color:#5B6573}
+.mm+.mm{margin-top:8px;padding-top:8px;border-top:1px solid #F2F4F6}
+.ol{list-style:none;display:grid;gap:8px}
+.ol li{border:1px solid #E5E8EB;border-radius:12px;padding:10px 12px;display:grid;gap:6px;transition:border-color .3s,box-shadow .3s}
+.ol .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ol .r1 b{font-size:15px}
+.ol .r1 span{font-size:13px;color:#5B6573}
+.ol li.new{border-style:dashed;border-color:#0D5E5A;background:#F6FAF9}
+.ol li.hot{border-color:#B3261E;box-shadow:0 0 0 3px rgba(179,38,30,.08);background:#fff}
+.ol li.okr{border-color:#1B6E3A;background:#fff}
+.ol .why{font-size:13px;color:#333D4B}
+.qs,.sps{display:flex;flex-wrap:wrap;gap:6px}
+.qs button,.sps button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E5E8EB;background:#fff;font:600 14px var(--app);white-space:nowrap}
+.qs button[aria-pressed="true"],.sps button[aria-pressed="true"]{border-color:#191F28;background:#191F28;color:#fff}
+.yv{display:flex;align-items:baseline;gap:4px;margin:4px 0 2px}
+.yv i{font-style:normal;font-size:16px;font-weight:700;color:#333D4B}
+.yv b{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.yv em{font-style:normal;font-size:17px;font-weight:700;color:#333D4B}
+.bn{font-size:13px;color:#B3261E;font-weight:600}
+
+.go{outline:3px solid #0D5E5A;outline-offset:3px;animation:pl 1.6s var(--ease) infinite}
+@keyframes pl{0%,100%{outline-color:#0D5E5A}50%{outline-color:rgba(13,94,90,.35)}}
+
+
+.note{padding:40px 0 8px}
+.note .w>div{border:1px solid var(--line);border-radius:12px;padding:20px 22px;max-width:52em}
+.note h2{font-size:17px;font-weight:700;margin-bottom:6px}
+.note p{font-size:15px;color:var(--soft)}
+.end{padding:32px 0 64px}
+.end .box{border-radius:16px;background:var(--ink);color:var(--bg);padding:32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:center}
+.end h2{font-size:26px;line-height:1.3;letter-spacing:-.02em;margin-bottom:12px}
+.end ul{list-style:none;display:grid;gap:6px;font-size:16px}
+.end li::before{content:"✓";font-weight:700;margin-right:8px;color:var(--acc)}
+:root .end li::before{color:#6FCBC2}
+.end .act{display:grid;gap:10px;justify-items:stretch;min-width:280px}
+.end .act p{font-size:15px;opacity:.85}
+.end .btn{border-color:var(--bg)}
+.end .btn.fill{background:var(--bg);color:var(--ink)}
+.end .btn.ln{color:var(--bg)}
+.end.lock .box{opacity:.55}
+.end .wait{font-size:14px;opacity:.8}
+.ft{border-top:1px solid var(--line);padding:24px 0 40px;font-size:14px;color:var(--soft)}
+.ft .w{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.ft a{min-height:44px;display:inline-flex;align-items:center}
+
+@media (max-width:900px){
+  :root{--hh:60px}
+  .logo svg{height:44px}
+  .crumb{display:none}
+  .top{padding:28px 0 20px}
+  h1{font-size:30px;letter-spacing:-.025em}
+  .lead{font-size:16px}
+  .lab{padding:20px 0 120px}
+  .lab .w{grid-template-columns:1fr;gap:16px}
+  .steps{position:static}
+  .steps h2{display:none}
+  .steps ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .steps li{grid-template-columns:1fr;padding:8px;gap:4px;justify-items:start}
+  .steps li i{width:28px;height:28px;font-size:13px}
+  .steps li b{font-size:13px;white-space:nowrap}
+  .steps li small{display:none}
+  .steps li.cur{box-shadow:none}
+  .steps .again{display:none}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tabs button{padding:0 6px;font-size:14px}
+  .tip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;margin:0;box-shadow:0 18px 40px -16px rgba(15,20,22,.45);flex-direction:row;gap:12px}
+  .tip.done{display:none}
+  .meta{display:none}
+  .phones{gap:16px}
+  .ph{width:100%;padding:0;background:none;box-shadow:none;border-radius:0}
+  .ph>.in{border-radius:20px;border:1px solid var(--line);min-height:0}
+  .pw>p{justify-self:start}
+  .pw{width:100%}
+  .end .box{grid-template-columns:1fr;padding:24px 20px}
+  .end h2{font-size:22px}
+  .end .act{min-width:0}
+  .end .btn{width:100%}
+}
+@media (max-width:400px){
+  .logo svg{height:40px}
+  .hd .w{gap:10px}
+  .hd .sp{gap:6px}
+  .hd .btn{padding:0 12px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hd" role="banner"><div class="w">
+  <a class="logo" href="https://bigclab.com/" aria-label="bigC company 첫 화면으로"><svg viewBox="0 0 319.37 87" class="b-lk" aria-hidden="true" focusable="false"><g transform="translate(14.5 14.5) scale(0.58)" fill="none" stroke-width="18" stroke-linecap="butt"><path d="M74.51 70.57A32 32 0 0 1 38.01 79.67" stroke="var(--logo-ink)"/><path d="M32.11 76.53A32 32 0 0 1 21.75 34.98" stroke="var(--logo-ink)"/><path d="M25.49 29.43A32 32 0 0 1 74.51 29.43" stroke="var(--logo-acc)"/></g><path d="M99.23 58.624Q96.17099999999999 58.624 94.119 57.199Q92.06700000000001 55.774 91.0315 53.323Q89.996 50.872 89.996 47.794000000000004Q89.996 44.716 91.02199999999999 42.265Q92.048 39.81400000000001 94.043 38.389Q96.038 36.964 98.964 36.964Q101.90899999999999 36.964 104.094 38.370000000000005Q106.279 39.776 107.4855 42.2175Q108.69200000000001 44.659000000000006 108.69200000000001 47.794000000000004Q108.69200000000001 50.872 107.50450000000001 53.323Q106.31700000000001 55.774 104.18900000000001 57.199Q102.061 58.624 99.23 58.624ZM89.122 58.054V30.694000000000003H94.328V43.994H93.682V58.054ZM98.394 54.026Q100.066 54.026 101.13 53.19Q102.194 52.354 102.707 50.938500000000005Q103.22 49.523 103.22 47.794000000000004Q103.22 46.084 102.688 44.6685Q102.156 43.253 101.0445 42.4075Q99.93299999999999 41.562 98.204 41.562Q96.589 41.562 95.5915 42.341Q94.594 43.120000000000005 94.138 44.526Q93.682 45.932 93.682 47.794000000000004Q93.682 49.656000000000006 94.138 51.062000000000005Q94.594 52.468 95.6295 53.247Q96.66499999999999 54.026 98.394 54.026ZM111.92200000000001 34.684V30.124000000000002H117.09V34.684ZM111.92200000000001 58.054V37.534000000000006H117.09V58.054ZM130.238 67.744Q128.49 67.744 126.91300000000001 67.18350000000001Q125.33600000000001 66.623 124.09150000000001 65.6255Q122.84700000000001 64.628 122.06800000000001 63.298L126.85600000000001 60.980000000000004Q127.35000000000001 61.892 128.2715 62.367000000000004Q129.193 62.842 130.276 62.842Q131.435 62.842 132.461 62.4525Q133.48700000000002 62.063 134.10450000000003 61.2935Q134.722 60.524 134.68400000000003 59.384V53.418H135.33V37.534000000000006H139.852V59.46Q139.852 60.22 139.7855 60.8945Q139.71900000000002 61.569 139.548 62.234Q139.054 64.11500000000001 137.7145 65.331Q136.375 66.547 134.437 67.1455Q132.49900000000002 67.744 130.238 67.744ZM129.782 58.624Q126.95100000000001 58.624 124.82300000000001 57.199Q122.69500000000001 55.774 121.50750000000001 53.323Q120.32000000000001 50.872 120.32000000000001 47.794000000000004Q120.32000000000001 44.659000000000006 121.5265 42.2175Q122.733 39.776 124.918 38.370000000000005Q127.10300000000001 36.964 130.048 36.964Q132.97400000000002 36.964 134.969 38.389Q136.964 39.81400000000001 137.99 42.265Q139.01600000000002 44.716 139.01600000000002 47.794000000000004Q139.01600000000002 50.872 137.9805 53.323Q136.94500000000002 55.774 134.89300000000003 57.199Q132.841 58.624 129.782 58.624ZM130.61800000000002 54.026Q132.347 54.026 133.3825 53.247Q134.418 52.468 134.87400000000002 51.062000000000005Q135.33 49.656000000000006 135.33 47.794000000000004Q135.33 45.932 134.87400000000002 44.526Q134.418 43.120000000000005 133.4205 42.341Q132.423 41.562 130.80800000000002 41.562Q129.079 41.562 127.9675 42.4075Q126.85600000000001 43.253 126.32400000000001 44.6685Q125.79200000000002 46.084 125.79200000000002 47.794000000000004Q125.79200000000002 49.523 126.305 50.938500000000005Q126.81800000000001 52.354 127.882 53.19Q128.946 54.026 130.61800000000002 54.026ZM155.58399999999997 58.624Q151.48 58.624 148.5065 56.838Q145.533 55.052 143.92749999999998 51.841Q142.32199999999997 48.63 142.32199999999997 44.374Q142.32199999999997 40.118 143.92749999999998 36.907Q145.533 33.696 148.5065 31.91Q151.48 30.124000000000002 155.58399999999997 30.124000000000002Q160.296 30.124000000000002 163.4975 32.461Q166.69899999999998 34.798 168.01 38.788000000000004L162.80399999999997 40.232Q162.04399999999998 37.743 160.23899999999998 36.3655Q158.434 34.988 155.58399999999997 34.988Q152.981 34.988 151.2425 36.147Q149.504 37.306 148.63 39.415Q147.756 41.524 147.756 44.374Q147.756 47.224000000000004 148.63 49.333Q149.504 51.442 151.2425 52.601Q152.981 53.760000000000005 155.58399999999997 53.760000000000005Q158.434 53.760000000000005 160.23899999999998 52.373000000000005Q162.04399999999998 50.986000000000004 162.80399999999997 48.516000000000005L168.01 49.96Q166.69899999999998 53.95 163.4975 56.287000000000006Q160.296 58.624 155.58399999999997 58.624Z" fill="var(--logo-ink)"/><path d="M187.45499999999998 58.504000000000005Q184.98749999999998 58.504000000000005 183.26999999999998 57.4015Q181.55249999999998 56.299 180.65249999999997 54.36775Q179.75249999999997 52.4365 179.72999999999996 49.954Q179.75249999999997 47.426500000000004 180.67499999999995 45.499Q181.59749999999997 43.5715 183.3225 42.487750000000005Q185.04749999999999 41.404 187.48499999999999 41.404Q190.04249999999996 41.404 191.89499999999998 42.664Q193.74749999999997 43.92400000000001 194.38499999999996 46.114000000000004L191.74499999999998 46.909000000000006Q191.22749999999996 45.499 190.07999999999998 44.719Q188.93249999999998 43.939 187.45499999999998 43.939Q185.78999999999996 43.939 184.70999999999998 44.7115Q183.62999999999997 45.484 183.10499999999996 46.841499999999996Q182.57999999999998 48.199 182.56499999999997 49.954Q182.58749999999998 52.661500000000004 183.81374999999997 54.315250000000006Q185.03999999999996 55.969 187.45499999999998 55.969Q189.03749999999997 55.969 190.08749999999998 55.2415Q191.13749999999996 54.514 191.68499999999997 53.134L194.38499999999996 53.839Q193.53749999999997 56.104 191.75249999999997 57.304Q189.96749999999997 58.504000000000005 187.45499999999998 58.504000000000005ZM203.75999999999996 58.504000000000005Q201.33749999999995 58.504000000000005 199.58999999999997 57.409000000000006Q197.84249999999997 56.314 196.90124999999995 54.38275Q195.95999999999995 52.4515 195.95999999999995 49.939Q195.95999999999995 47.3965 196.91999999999996 45.472750000000005Q197.87999999999997 43.54900000000001 199.63124999999997 42.4765Q201.38249999999996 41.404 203.75999999999996 41.404Q206.18999999999997 41.404 207.94124999999997 42.49525Q209.69249999999997 43.5865 210.63374999999996 45.51025Q211.57499999999996 47.434000000000005 211.57499999999996 49.939Q211.57499999999996 52.481500000000004 210.62624999999997 54.409000000000006Q209.67749999999995 56.3365 207.92249999999996 57.42025Q206.16749999999996 58.504000000000005 203.75999999999996 58.504000000000005ZM203.75999999999996 55.969Q206.27249999999995 55.969 207.50624999999997 54.289Q208.73999999999995 52.609 208.73999999999995 49.939Q208.73999999999995 47.2015 207.49499999999995 45.57025Q206.24999999999997 43.939 203.75999999999996 43.939Q202.06499999999997 43.939 200.96624999999995 44.704Q199.86749999999995 45.469 199.33124999999995 46.819Q198.79499999999996 48.169000000000004 198.79499999999996 49.939Q198.79499999999996 52.676500000000004 200.05499999999995 54.32275Q201.31499999999997 55.969 203.75999999999996 55.969ZM233.64 58.054 233.65499999999997 47.689Q233.65499999999997 45.874 232.68374999999997 44.846500000000006Q231.71249999999998 43.819 230.17499999999998 43.819Q229.26749999999998 43.819 228.46124999999998 44.23525Q227.65499999999997 44.6515 227.14499999999998 45.52525Q226.635 46.399 226.635 47.764L225.225 47.194Q225.18749999999997 45.469 225.92999999999998 44.1715Q226.67249999999999 42.874 227.96625 42.153999999999996Q229.26 41.434 230.88 41.434Q233.415 41.434 234.87 42.97525Q236.325 44.5165 236.325 47.104L236.30999999999997 58.054ZM214.26 58.054V41.854H216.64499999999998V46.189H216.945V58.054ZM223.96499999999997 58.054 223.98 47.794000000000004Q223.98 45.941500000000005 223.01999999999998 44.880250000000004Q222.05999999999997 43.819 220.46999999999997 43.819Q218.8875 43.819 217.91625 44.902750000000005Q216.945 45.98650000000001 216.945 47.764L215.535 46.92400000000001Q215.535 45.349000000000004 216.28499999999997 44.10775Q217.03499999999997 42.8665 218.325 42.15025Q219.61499999999998 41.434 221.24999999999997 41.434Q222.885 41.434 224.09625 42.12775Q225.30749999999998 42.8215 225.97125 44.104Q226.635 45.386500000000005 226.635 47.149L226.61999999999998 58.054ZM247.06499999999997 58.504000000000005Q244.78499999999997 58.504000000000005 243.22499999999997 57.371500000000005Q241.66499999999996 56.239000000000004 240.86249999999995 54.300250000000005Q240.05999999999997 52.3615 240.05999999999997 49.939Q240.05999999999997 47.494 240.86249999999995 45.56275Q241.66499999999996 43.6315 243.22875 42.51775000000001Q244.7925 41.404 247.07999999999998 41.404Q249.32999999999998 41.404 250.95374999999999 42.52525Q252.5775 43.6465 253.45125 45.57775Q254.325 47.509 254.325 49.939Q254.325 52.369 253.45125 54.30775Q252.5775 56.246500000000005 250.95374999999999 57.37525000000001Q249.32999999999998 58.504000000000005 247.06499999999997 58.504000000000005ZM239.60999999999999 65.254V41.854H241.99499999999998V53.779H242.295V65.254ZM246.73499999999999 56.059000000000005Q248.33249999999998 56.059000000000005 249.38624999999996 55.249Q250.43999999999997 54.439 250.96499999999997 53.051500000000004Q251.48999999999998 51.664 251.48999999999998 49.939Q251.48999999999998 48.229 250.96875 46.849000000000004Q250.4475 45.469 249.37874999999997 44.659000000000006Q248.30999999999997 43.849000000000004 246.65999999999997 43.849000000000004Q245.0775 43.849000000000004 244.04249999999996 44.621500000000005Q243.00749999999996 45.394000000000005 242.50124999999997 46.770250000000004Q241.99499999999998 48.1465 241.99499999999998 49.939Q241.99499999999998 51.7165 242.49749999999997 53.10025Q242.99999999999997 54.484 244.04999999999995 55.2715Q245.09999999999997 56.059000000000005 246.73499999999999 56.059000000000005ZM261.63 58.504000000000005Q259.815 58.504000000000005 258.58875 57.840250000000005Q257.36249999999995 57.176500000000004 256.74375 56.07775Q256.125 54.979 256.125 53.674Q256.125 52.399 256.60875 51.46525Q257.0925 50.5315 257.98125 49.90525Q258.87 49.279 260.09999999999997 48.919000000000004Q261.255 48.61150000000001 262.68375 48.37525000000001Q264.11249999999995 48.139 265.5825 47.94775Q267.0525 47.7565 268.335 47.569L267.375 48.124Q267.41249999999997 45.971500000000006 266.50874999999996 44.932750000000006Q265.60499999999996 43.894000000000005 263.385 43.894000000000005Q261.91499999999996 43.894000000000005 260.80875 44.565250000000006Q259.7025 45.23650000000001 259.26 46.729L256.72499999999997 45.964Q257.3025 43.834 258.98625 42.619Q260.66999999999996 41.404 263.41499999999996 41.404Q265.61249999999995 41.404 267.19499999999994 42.191500000000005Q268.7775 42.979 269.47499999999997 44.569Q269.82 45.319 269.90999999999997 46.1965Q270.0 47.074 270.0 48.034000000000006V58.054H267.63V54.169000000000004L268.185 54.529Q267.27 56.5015 265.62375 57.502750000000006Q263.97749999999996 58.504000000000005 261.63 58.504000000000005ZM262.03499999999997 56.269000000000005Q263.47499999999997 56.269000000000005 264.53249999999997 55.755250000000004Q265.59 55.2415 266.235 54.39025Q266.88 53.539 267.075 52.534000000000006Q267.29249999999996 51.784000000000006 267.31874999999997 50.86525Q267.34499999999997 49.9465 267.34499999999997 49.444L268.275 49.849000000000004Q266.96999999999997 50.036500000000004 265.70624999999995 50.2015Q264.4425 50.3665 263.3175 50.550250000000005Q262.1925 50.734 261.29999999999995 50.989000000000004Q260.6325 51.199000000000005 260.05875 51.53275000000001Q259.48499999999996 51.8665 259.13249999999994 52.384Q258.78 52.9015 258.78 53.659000000000006Q258.78 54.3265 259.11375 54.92275000000001Q259.4475 55.519000000000005 260.16375 55.894000000000005Q260.88 56.269000000000005 262.03499999999997 56.269000000000005ZM284.8349999999999 58.054V49.939Q284.8349999999999 48.7915 284.62874999999997 47.7265Q284.42249999999996 46.661500000000004 283.91999999999996 45.81025Q283.4174999999999 44.959 282.56999999999994 44.464Q281.7224999999999 43.969 280.43999999999994 43.969Q279.43499999999995 43.969 278.6137499999999 44.310249999999996Q277.7924999999999 44.6515 277.2074999999999 45.33775Q276.62249999999995 46.024 276.3037499999999 47.066500000000005Q275.98499999999996 48.109 275.98499999999996 49.519000000000005L274.2299999999999 48.979Q274.2299999999999 46.6315 275.07749999999993 44.940250000000006Q275.92499999999995 43.249 277.4625 42.341499999999996Q278.99999999999994 41.434 281.0849999999999 41.434Q282.6524999999999 41.434 283.7662499999999 41.929Q284.87999999999994 42.42400000000001 285.6149999999999 43.245250000000006Q286.3499999999999 44.066500000000005 286.7699999999999 45.075250000000004Q287.18999999999994 46.084 287.36249999999995 47.130250000000004Q287.5349999999999 48.176500000000004 287.5349999999999 49.099000000000004V58.054ZM273.2849999999999 58.054V41.854H275.68499999999995V46.189H275.98499999999996V58.054ZM293.0849999999999 65.254 296.2199999999999 56.734 296.2649999999999 59.254000000000005 289.1849999999999 41.854H291.9899999999999L297.5399999999999 55.849000000000004H296.5799999999999L301.7849999999999 41.854H304.4999999999999L295.6799999999999 65.254Z" fill="var(--logo-sub)"/></svg></a>
+  <nav class="crumb" aria-label="현재 위치"><a href="/mes/">공장 생산관리</a><span aria-hidden="true">›</span><span aria-current="page">2분 따라 해 보기</span></nav>
+  <div class="sp">
+    <button type="button" class="ic" id="theme" aria-label="밝게 · 어둡게 바꾸기"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <a class="btn" href="/mes/">전체 소개</a>
+  </div>
+</div></header>
+
+<main>
+<section class="top"><div class="w">
+  <p class="eb">예시 화면 · 가명 · 로그인 없음</p>
+  <h1 id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <p class="meta"><span>세 번 누르면 끝</span><span>2분 안</span><span>이름 · 메일 입력 없음</span></p>
+</div></section>
+
+<section class="lab" aria-label="따라 해 보기"><div class="w">
+  <aside class="steps"><h2>누르는 순서</h2><ol id="steps"></ol><div class="tip" id="tip" aria-live="polite"><span class="k" id="tipk"></span><p id="tipt"></p></div><button type="button" class="again" id="again">처음부터 다시</button></aside>
+  <div class="stage">
+    <div class="tabs" id="tabs" role="group" aria-label="품목 고르기" hidden></div>
+    <div class="phones" id="phones"></div>
+  </div>
+</div></section>
+
+<section class="note"><div class="w"><div>
+  <h2>지금 있는 화면과 계약 뒤 만드는 칸</h2>
+  <p id="nowp"></p>
+</div></div></section>
+
+<section class="end lock" id="end"><div class="w"><div class="box">
+  <div><h2>2분 동안 보신 것</h2><ul id="endl"></ul></div>
+  <div class="act">
+    <p>대표님 공장 품목으로 바꾼 화면을 보내 드리겠습니다.</p>
+    <a class="btn fill lg" id="mail" href="#">메일로 품목 한 줄 회신하기</a>
+    <a class="btn ln" href="/mes/">전체 소개 보기</a>
+    <p class="wait" id="wait">세 번 누르시면 이 칸이 열립니다</p>
+  </div>
+</div></div></section>
+</main>
+
+<footer class="ft"><div class="w"><span>bigC company · 회사와 숫자는 가명과 예시입니다</span><a href="mailto:mes@bigclab.com">mes@bigclab.com</a></div></footer>
+
+<script>
+
+const IND=[
+ {key:'web',label:'웨빙',co:'가람 웨빙 VINA',flow:['원사 입고','정경','제직','후가공 · 검사','웨빙 (m)'],out:'m',per:'1m당',
+  order:{no:'W-1140',buyer:'Pinecrest Outdoor (가명)',spec:0,qty:[30000,60000,90000]},
+  mats:[{name:'나일론 210D 원사',u:'kg',step:25,held:[['W-1131',120]],sup:'누리화섬 (가명) · 대만',
+    ships:[['1차',400,-26,-14,'해상','in'],['2차',300,-20,-9,'해상','in'],['3차',300,-6,5,'해상','go']],
+    issues:[['W-1104',50,'직기 L-11 · L-14'],['W-1112',20,'직기 L-25'],['W-1120',10,'직기 L-31']]}],
+  specs:[{name:'210×420 · 20mm',use:[0.0100]},{name:'210×420 · 25mm',use:[0.0125]}]},
+ {key:'thread',label:'재봉사',co:'다솔 스레드',flow:['원사 입고','합사 (3가닥)','연사 (꼬기)','염색 · 오일링','콘 감기','재봉사 (콘)'],out:'콘',per:'1콘당',
+  order:{no:'T-2214',buyer:'Kestrel Gear (가명)',spec:0,qty:[1000,2000,4000]},
+  mats:[{name:'폴리에스터 방적사 40수',u:'kg',step:25,held:[['T-2210',150]],sup:'Hoa Lan Yarn (가명) · 베트남',
+    ships:[['1차',600,-30,-18,'해상','in'],['2차',400,-15,-6,'해상','in'],['3차',500,-4,6,'해상','go']],
+    issues:[['T-2201',300,'연사기 1~4호'],['T-2205',200,'연사기 5 · 6호']]}],
+  specs:[{name:'40/3 · 5,000m 콘',use:[0.24]},{name:'40/2 · 5,000m 콘',use:[0.16]}]},
+ {key:'elastic',label:'이밴드',co:'다온 엘라스틱 VINA',flow:['스판덱스 · 폴리 원사 입고','정경','니들룸 제직','열처리 · 검사','이밴드 (m)'],out:'m',per:'1m당',
+  order:{no:'E-3311',buyer:'Harbor Strap (가명)',spec:0,qty:[20000,45000,60000]},
+  mats:[{name:'스판덱스 840D',u:'kg',step:25,held:[['E-3307',20]],sup:'한빛소재 (가명) · 한국',
+    ships:[['1차',150,-28,-16,'해상','in'],['2차',100,-3,9,'해상','go']],
+    issues:[['E-3302',20,'니들룸 3 · 4호'],['E-3307',10,'니들룸 7호']]},
+   {name:'폴리에스터 150D',u:'kg',step:25,held:[['E-3307',60]],sup:'Hoa Lan Yarn (가명) · 베트남',
+    ships:[['1차',300,-25,-15,'육로','in'],['2차',200,-12,-8,'육로','in']],
+    issues:[['E-3302',60,'니들룸 3 · 4호'],['E-3307',40,'니들룸 7호']]}],
+  specs:[{name:'25mm 이밴드',use:[0.0024,0.0070]},{name:'40mm 이밴드',use:[0.0038,0.0112]}]},
+ {key:'cord',label:'스트링',co:'우리 코드 VINA',flow:['원사 · 팁 입고','편조 (끈 짜기)','열 고정 · 재단','팁 끼우기','끈 (개)'],out:'개',per:'1개당',
+  order:{no:'S-4110',buyer:'Alder Bags (가명)',spec:0,qty:[20000,40000,60000]},
+  mats:[{name:'폴리에스터 300D 원사',u:'kg',step:25,held:[['S-4104',40]],sup:'누리화섬 (가명) · 대만',
+    ships:[['1차',200,-27,-15,'해상','in'],['2차',200,-16,-5,'해상','in'],['3차',150,-2,8,'해상','go']],
+    issues:[['S-4101',70,'편조기 1~8호'],['S-4104',30,'편조기 9 · 10호']]},
+   {name:'끈 끝 팁 (플라스틱)',u:'개',step:1000,held:[['S-4104',8000]],sup:'Minh Phat (가명) · 베트남',
+    ships:[['1차',60000,-20,-17,'육로','in'],['2차',40000,-9,-7,'육로','in'],['3차',30000,1,4,'육로','go']],
+    issues:[['S-4101',14000,'팁 기계 1호'],['S-4104',6000,'팁 기계 2호']]}],
+  specs:[{name:'5mm 둥근 끈 · 1.2m 재단',use:[0.0056,2]},{name:'8mm 납작 끈 · 1.4m 재단',use:[0.0112,2]}]},
+ {key:'mesh',label:'메쉬',co:'새온 메쉬 VINA',flow:['원사 입고','정경 (빔)','경편 편직 (트리코트 · 라셀)','염색 · 열고정','메쉬 원단 (m)'],out:'m',per:'1m당',
+  order:{no:'M-5210',buyer:'Pinecrest Outdoor (가명)',spec:0,qty:[2000,4000,8000]},
+  mats:[{name:'폴리에스터 75D 원사',u:'kg',step:25,held:[['M-5206',200]],sup:'누리화섬 (가명) · 대만',
+    ships:[['1차',800,-30,-18,'해상','in'],['2차',400,-18,-7,'해상','in'],['3차',600,-5,6,'해상','go']],
+    issues:[['M-5201',300,'경편기 1 · 2호'],['M-5206',100,'경편기 3호']]}],
+  specs:[{name:'육각 메쉬 · 폭 150cm',use:[0.17]},{name:'에어 메쉬 · 폭 150cm',use:[0.39]}]},
+ {key:'foam',label:'폼',co:'하람 폼 VINA',flow:['폴리올 · TDI 입고','배합','발포 (블록)','숙성 (하루 이상)','재단 (슬라이스)','폼 시트 (장)'],out:'장',per:'1장당',
+  order:{no:'F-6108',buyer:'Kestrel Gear (가명)',spec:0,qty:[1000,2500,5000]},
+  mats:[{name:'폴리올',u:'kg',step:50,held:[['F-6103',300]],sup:'한빛소재 (가명) · 한국',
+    ships:[['1차',2000,-32,-20,'해상','in'],['2차',1000,-4,8,'해상','go']],
+    issues:[['F-6101',400,'발포 라인'],['F-6103',200,'발포 라인']]},
+   {name:'TDI',u:'kg',step:50,held:[['F-6103',150]],sup:'한빛소재 (가명) · 한국',
+    ships:[['1차',800,-32,-20,'해상','in'],['2차',400,-4,8,'해상','go']],
+    issues:[['F-6101',200,'발포 라인'],['F-6103',100,'발포 라인']]}],
+  specs:[{name:'10mm 시트 · 1m×2m',use:[0.34,0.18]},{name:'20mm 시트 · 1m×2m',use:[0.68,0.36]}]}
+];
+(()=>{
+const $=s=>document.querySelector(s);
+const V=document.documentElement.dataset.v||'b';
+const f=x=>Math.round(x).toLocaleString('en-US');
+const fl=x=>Math.floor(x/10+1e-9)*10;
+const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+const WK=['일','월','화','수','목','금','토'];
+const md=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getMonth()+1}/${d.getDate()}(${WK[d.getDay()]})`};
+const st=m=>{const rin=sum(m.ships.filter(s=>s[5]==='in'),1),out=sum(m.issues,1),on=rin-out,held=sum(m.held,1),inb=sum(m.ships.filter(s=>s[5]==='go'),1);return{on,held,inb,usable:on-held}};
+const useTxt=(m,u)=>m.u==='kg'?(u<1?`${(u*1000).toFixed(1)}g`:`${u}kg`):`${u}${m.u}`;
+const MAIL=(ind)=>`mailto:mes@bigclab.com?subject=${encodeURIComponent('품목 회신 (2분 따라 해 보기)')}&body=${encodeURIComponent('만드는 품목:\n쓰는 원자재:\n(예시로 보신 화면: '+(ind||'납기 카드')+')')}`;
+
+
+const A={
+  h1:'공장 밖에서도 늦어질 오더를 먼저 압니다',
+  lead:'메일에서 보신 대표님 휴대폰 화면입니다. 직기가 멈추면 출고 전에 빨간 카드가 뜨고, 현장에서 버튼 세 번이면 다시 「납기 내」로 바뀝니다.',
+  steps:[['이유 보기','왜 늦어지는지 봅니다'],['Chạy · 가동','현장 작업자 휴대폰'],['Gửi · 보내기','대표님 화면이 바뀝니다']],
+  tips:['오후 2시 30분, 내일 출고할 W-1104에 빨간 카드가 떴습니다. <b>「이유 보기」</b>를 눌러 보십시오.',
+        '직기 L-14가 2시간 10분째 멈춰 있습니다. 정비를 마친 작업자가 휴대폰에서 <b>「Chạy · 가동」</b>을 누릅니다.',
+        '<b>「Gửi · 보내기」</b>를 누르면 작업자 일은 끝입니다. 반장이 단체 대화방에 올리던 보고 대신입니다.',
+        '카드가 「납기 내」로 바뀌었고, 누가 언제 바꿨는지 기록에 남았습니다. 아래에서 정리를 보십시오.'],
+  end:['공장 밖에서 늦어질 오더를 출고 전에 먼저 알았습니다','현장은 버튼 세 번으로 끝났습니다','누가 언제 바꿨는지 기록이 남았습니다'],
+  now:'오더 · 작업지시의 끝나는 시각 계산 · 휴대폰 현장 입력은 지금 운영 서버에 있는 화면입니다(현장 검증 전). 납기 지연 예상 카드 · 대표님 휴대폰 알림 · 공정별 화면은 계약 뒤 대표님 공장의 공정과 기계에 맞춰 만듭니다. 화면의 회사 · 사람 이름과 숫자는 모두 예시입니다.'
+};
+let s=0,open=false,run=false,sent=false;
+function dash(after){
+  const k=after?[['오늘 생산','46,280','m',''],['가동 직기','41','/ 48',''],['지연 예상','0','건','g'],['부족한 원사','1','건','']]:[['오늘 생산','46,280','m',''],['가동 직기','40','/ 48',''],['지연 예상','1','건','r'],['부족한 원사','1','건','']];
+  const c=after?`<article class="cd ok fade"><h5>W-1104 납기 내 완료 예정 <span class="tg g">납기 내</span></h5><p>끝나는 시각 내일 16:06 · 현장에서 L-14 재가동</p></article>`
+   :`<article class="cd"><h5>W-1104 납기 지연 예상 <span class="tg r">지연 예상</span></h5><p>끝나는 시각 내일 22:30 · 납기 내일 18:00</p>${open?`<dl class="fade"><dt>이유</dt><dd>직기 L-14 정지 2시간 10분째 (경사 끊김)</dd><dt>방법</dt><dd>L-14 재가동, 또는 대기 중인 L-31을 붙이면 납기 안</dd></dl>`:`<button type="button" class="lk" id="more" data-act="more">이유 보기 →</button>`}</article>`;
+  return `<div class="app"><div class="sb"><span>14:30</span><span>●●● 4G</span></div><div class="ab"><b>가람 웨빙 VINA</b><span>본사 · 대표</span></div><div class="bd">
+   ${after?'<p class="ntf fade">● 방금 현장 입력: L-14 정지 → 가동</p>':''}
+   <div class="card"><dl class="kp">${k.map(x=>`<div><dt>${x[0]}</dt><dd class="${x[3]}">${x[1]}<small>${x[2]}</small></dd></div>`).join('')}</dl></div>
+   ${c}
+   <div class="card"><h4>기록 <small>지워지지 않음</small></h4><ol class="lg">${after?'<li class="nw fade"><time>14:30</time><span>L-14 정지 → 가동 · 직기 담당</span></li>':''}<li><time>14:12</time><span>W-1131~1134 등록 · 영업</span></li><li><time>12:20</time><span>L-14 정지 · 경사 끊김</span></li></ol></div>
+  </div></div>`;
+}
+function worker(){
+  const my=['L-11','L-12','L-13','L-14','L-15','L-31'];
+  return `<div class="app"><div class="sb"><span>14:30</span><span>●●● 4G</span></div><div class="ab"><b>Nhập máy dệt · 직기 입력</b><span>주간조</span></div><div class="bd">
+   <div class="card"><p class="lbl">Chọn máy · 직기 고르기</p><div class="lm">${my.map(id=>`<button type="button" aria-pressed="${id==='L-14'}" tabindex="-1">${id}${id==='L-14'&&!sent?'<i></i>':''}</button>`).join('')}</div></div>
+   <div class="card"><p class="lbl">Trạng thái · 상태 · L-14</p><div class="st2"><button type="button" class="run" id="run" data-act="run" aria-pressed="${run||sent}">Chạy<small>가동</small></button><button type="button" class="stop" aria-pressed="${!run&&!sent}" tabindex="-1">Dừng<small>정지</small></button></div></div>
+   ${sent?'<p class="okl fade">✓ Đã gửi · 보냈습니다. 본사 화면이 바뀌었습니다.</p>':`<button type="button" class="sendb" id="send" data-act="send" ${run?'':'disabled'}>Gửi · 보내기</button>`}
+   <p class="mf">실제 현장에서는 베트남어 화면만 씁니다. 여기서는 뜻을 함께 적었습니다.</p>
+  </div></div>`;
+}
+function drawA(){
+  const wide=matchMedia('(min-width:901px)').matches;
+  const boss=`<div class="pw"><p>대표님 휴대폰</p><div class="ph"><div class="in">${dash(sent)}</div></div></div>`;
+  const wk=`<div class="pw fade"><p>현장 작업자 휴대폰</p><div class="ph"><div class="in">${worker()}</div></div></div>`;
+  let h;
+  if(s===0) h=boss;
+  else if(s<3) h=wide?boss+wk:wk;
+  else h=wide?boss+wk:boss;
+  $('#phones').innerHTML=h;
+}
+
+
+const B={
+  b:{h1:'오더를 넣는 순간 원자재가 되는지 보입니다',lead:'메일에서 보신 오더 목록을 직접 눌러 봅니다. 다른 오더에 잡힌 양은 빼고 본 재고로, 새 오더 줄에 「재고 있음」 또는 「발주 필요」가 바로 붙습니다.'},
+  c:{h1:'남은 원자재로 얼마나 더 만들 수 있는지 바로 봅니다',lead:'메일에서 보신 화면입니다. 다른 오더에 잡힌 양은 빼고, 규격마다 만들 수 있는 양이 나옵니다. 새 오더를 넣으면 그만큼 줄어든 값으로 바뀝니다.'},
+  now:'오더 · 현장 입력 · 원자재 입고와 부족 경고는 지금 운영 서버에 있는 화면입니다(현장 검증 전). 오더별 필요량 계산, 발주 · 입고 일정, 만들 수 있는 양 계산은 계약 뒤 대표님 공장의 규격표에 맞춰 만듭니다. 화면의 회사 · 거래처 이름과 숫자는 모두 예시입니다.'
+};
+let ix=0,qi=null,placed=false,ci=0,checking=false;
+const ORDER=V==='c'?['spec','qty','place']:['qty','place','spec'];
+const stepsB={qty:['수량 고르기','바이어 오더 수량'],place:['목록에 넣기','재고 판단이 붙습니다'],spec:['규격 고르기','만들 수 있는 양']};
+function need(I){const q=I.order.qty[qi],sp=I.specs[I.order.spec];
+  return I.mats.map((m,k)=>{const S=st(m),nd=q*sp.use[k],short=Math.max(0,nd-S.usable),cover=Math.min(short,S.inb),buy=short-cover;return{m,S,nd,short,cover,buy:buy>0?Math.ceil(buy/m.step)*m.step:0}})}
+function yieldOf(I,si){const sp=I.specs[si],N=qi!=null&&placed?need(I):null;
+  const r=I.mats.map((m,k)=>{const S=st(m);let a=S.usable-(N?Math.min(N[k].nd,S.usable):0);a=Math.max(0,a);return{m,a,y:a/sp.use[k]}});
+  let b=0;r.forEach((x,k)=>{if(x.y<r[b].y)b=k});return{r,b,y:fl(r[b].y)}}
+function judge(I){const N=need(I),buy=N.filter(x=>x.buy>0),cov=N.filter(x=>x.cover>0);
+  if(buy.length) return{c:'r',t:`발주 필요 ${buy.map(x=>f(x.buy)+x.m.u).join(' · ')}`,w:`부족 ${N.filter(x=>x.short>0).map(x=>`${x.m.name} ${f(x.short)}${x.m.u}`).join(', ')}. 운송 중인 양을 더해도 모자라 발주 단위로 올렸습니다.`};
+  if(cov.length) return{c:'y',t:`부족 ${cov.map(x=>f(x.short)+x.m.u).join(' · ')} · 운송 중으로 채움`,w:cov.map(x=>{const g=x.m.ships.find(s=>s[5]==='go');return `모자라는 ${x.m.name} ${f(x.cover)}${x.m.u}: ETA ${md(g[3])}에 들어오는 운송 중 물량으로 채웁니다.`}).join(' ')+' 추가 발주는 없습니다.'};
+  return{c:'g',t:'재고 있음',w:'지금 재고로 충분합니다. 이 오더에 쓸 양을 잡아 두면 다른 오더는 남은 양만 씁니다.'}}
+function drawB(){
+  const I=IND[ix],o=I.order,sp=I.specs[o.spec],cur=ORDER[s];
+  const N=qi!=null?need(I):null;
+  const mats=I.mats.map((m,k)=>{const S=st(m),take=placed?Math.min(N[k].nd,S.usable):0;
+    return `<div class="mm"><div class="mrow"><span>${m.name}</span><b>${f(S.usable-take)}<em>${m.u}</em></b></div><p class="mf">재고 ${f(S.on)} − 다른 오더 할당 ${f(S.held)}${placed?` − 새 오더 ${f(take)}`:''}</p></div>`}).join('');
+  const held=I.mats[0].held.map(h=>`<li><div class="r1"><b>${h[0]}</b><span class="tg k">할당 ${f(h[1])}${I.mats[0].u}</span></div><span class="mf">진행 중 · 다른 오더에 잡힌 양</span></li>`).join('');
+  let nw;
+  if(!placed){
+    nw=`<li class="new"><div class="r1"><b>새 오더 ${o.no}</b><span>${o.buyer}</span></div><span class="mf">${sp.name} · 수량을 고르십시오</span>
+     <div class="qs" role="group" aria-label="오더 수량">${o.qty.map((x,k)=>`<button type="button" data-act="qty" data-q="${k}" aria-pressed="${k===qi}" class="${cur==='qty'?'go':''}">${f(x)}${I.out}</button>`).join('')}</div>
+     ${qi!=null?`<p class="why">필요한 양: ${N.map(x=>`${x.m.name} ${f(x.nd)}${x.m.u}`).join(' · ')}</p>`:''}
+     ${checking?'<span class="tg k">재고 확인 중</span>':`<button type="button" class="abtn ${cur==='place'?'go':''}" data-act="place" ${qi==null?'disabled':''}>목록에 넣기</button>`}</li>`;
+  }else{const J=judge(I);
+    nw=`<li class="${J.c==='r'?'hot':'okr'} fade"><div class="r1"><b>${o.no} · ${f(o.qty[qi])}${I.out}</b><span class="tg ${J.c}">${J.t}</span></div><p class="why">${J.w}</p></li>`;}
+  const Y=yieldOf(I,ci),cs=I.specs[ci];
+  const fx=Y.r.map((x,k)=>`${x.m.name} ${f(x.a)}${x.m.u} ÷ ${I.per} ${useTxt(x.m,cs.use[k])}${I.mats.length>1&&k===Y.b?' (먼저 떨어짐)':''}`).join('<br>');
+  const yl=`<div class="card"><h4>만들 수 있는 양 <small>${placed?'새 오더를 뺀 뒤':'다른 오더 할당을 뺀 뒤'}</small></h4>
+    <div class="sps" role="group" aria-label="규격">${I.specs.map((x,k)=>`<button type="button" data-act="spec" data-c="${k}" aria-pressed="${k===ci}" class="${cur==='spec'?'go':''}">${x.name}</button>`).join('')}</div>
+    <p class="yv"><i>약</i><b class="n">${f(Y.y)}</b><em>${I.out}</em></p><p class="mf">${fx}</p></div>`;
+  const orders=`<div class="card"><h4>오더 목록 <small>${placed?'새 오더 뒤':'새 오더 전'} · 운송 중 제외</small></h4>${mats}<ul class="ol" style="margin-top:12px">${held}${nw}</ul></div>`;
+  const body=V==='c'?yl+orders:orders+yl;
+  $('#phones').innerHTML=`<div class="pw"><div class="ph"><div class="in"><div class="app"><div class="sb"><span>14:30</span><span>●●● 4G</span></div><div class="ab"><b>${I.co}</b><span>구매 · 생산관리</span></div><div class="bd">${body}</div></div></div></div></div>`;
+}
+function tipB(){const I=IND[ix],cur=ORDER[s];
+  const t={qty:`바이어가 ${I.order.no}를 보냈습니다. <b>수량</b>을 골라 보십시오. 수량마다 판단이 달라집니다.`,
+    place:`<b>「목록에 넣기」</b>를 누르십시오. 창고에 묻지 않고 그 줄에서 바로 판단이 나옵니다.`,
+    spec:V==='c'?`메일에서 보신 숫자입니다. <b>규격</b>을 바꿔 보십시오. 큰 숫자가 바로 바뀝니다.`:`남은 원자재로 얼마나 더 만들 수 있는지 봅니다. <b>규격</b>을 골라 보십시오.`};
+  if(s>=3) return placed?`다른 품목도 눌러 보실 수 있습니다. 아래에서 정리를 보십시오.`:'';
+  if(V==='c'&&s===0) return t.spec;
+  return t[cur]}
+
+
+const isA=V==='a';
+function steps(){
+  const L=isA?A.steps:ORDER.map(k=>stepsB[k]);
+  $('#steps').innerHTML=L.map((x,k)=>`<li class="${k<s?'done':k===s?'cur':''}" ${k===s?'aria-current="step"':''}><i>${k<s?'✓':k+1}</i><span><b>${x[0]}</b><small>${x[1]}</small></span></li>`).join('');
+}
+function tip(){
+  $('#tipk').textContent=s>=3?'끝':`${s+1} / 3`;
+  $('#tipt').innerHTML=isA?A.tips[s]:tipB();
+}
+function draw(){ if(isA) drawA(); else drawB(); steps(); tip();
+  const done=s>=3; $('#end').classList.toggle('lock',!done); $('#wait').hidden=done; $('#tip').classList.toggle('done',done);
+  if(isA){ const g=s===0?'#more':s===1?'#run':s===2?'#send':null; document.querySelectorAll('.go').forEach(e=>e.classList.remove('go')); if(g&&$(g)) $(g).classList.add('go'); }
+}
+function finish(){ s=3; draw(); setTimeout(()=>{ if(!matchMedia('(min-width:901px)').matches) $('#end').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}) },900); }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+  if(isA){
+    if(a==='more'&&s===0){open=true;s=1;draw();}
+    else if(a==='run'&&s===1){run=true;s=2;draw();}
+    else if(a==='send'&&s===2){sent=true;finish();}
+    return;}
+  const I=IND[ix];
+  if(a==='qty'){qi=+b.dataset.q;if(ORDER[s]==='qty')s++;draw();}
+  else if(a==='place'&&qi!=null){checking=true;drawB();setTimeout(()=>{checking=false;placed=true;if(ORDER[s]==='place')s++;s>=3?finish():draw()},700);}
+  else if(a==='spec'){ci=+b.dataset.c;if(ORDER[s]==='spec')s++;s>=3?finish():draw();}
+});
+function resetB(){qi=null;placed=false;ci=0;checking=false;s=0}
+$('#again').addEventListener('click',()=>{ if(isA){s=0;open=run=sent=false} else resetB(); draw(); window.scrollTo({top:0}); });
+
+if(!isA){
+  const k0=Math.max(0,IND.findIndex(x=>x.key===document.documentElement.dataset.ind));ix=k0;
+  const tb=$('#tabs');tb.hidden=false;
+  const tabs=()=>{tb.innerHTML=IND.map((x,k)=>`<button type="button" data-i="${k}" aria-pressed="${k===ix}">${x.label}</button>`).join('')};tabs();
+  tb.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;ix=+b.dataset.i;resetB();tabs();draw();$('#mail').href=MAIL(IND[ix].label)});
+}
+const C=isA?A:B[V==='c'?'c':'b'];
+$('#h1').textContent=C.h1;$('#lead').textContent=C.lead;$('#nowp').textContent=isA?A.now:B.now;
+$('#endl').innerHTML=(isA?A.end:(V==='c'?['남은 원자재로 만들 수 있는 양이 규격마다 바로 나왔습니다','새 오더를 넣자 그만큼 줄어든 값으로 바뀌었습니다','창고와 생산팀에 묻지 않았습니다']:['오더를 넣는 순간 재고 판단이 그 줄에 붙었습니다','남은 원자재로 만들 수 있는 양이 바로 나왔습니다','창고와 생산팀에 묻지 않았습니다'])).map(x=>`<li>${x}</li>`).join('');
+$('#mail').href=MAIL(isA?'납기 카드':IND[ix].label);
+
+const R=document.documentElement;try{const t=localStorage.getItem('bigc-theme');if(t)R.dataset.theme=t}catch(e){}
+$('#theme').addEventListener('click',()=>{const dark=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dark?'light':'dark';try{localStorage.setItem('bigc-theme',R.dataset.theme)}catch(e){}});
+addEventListener('resize',()=>{if(isA)draw()});
+draw();
+window.__try={state:()=>({V,s,ix,qi,placed,ci,open,run,sent})};
+})();
+</script>
+<script src="../../_s/config.js"></script><script src="../../_s/shell.js" data-root="../../" data-page="mes" data-trade="공장 생산관리(MES)" data-region="vn" defer></script><p style="margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.6">© 2026 bigC company · 화면·문구·구성의 무단 복제와 배포를&nbsp;금합니다.</p></body>
+</html>
