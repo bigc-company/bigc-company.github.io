@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>MES 안내 · 공장 생산관리 | bigC company</title>
+<meta name="description" content="엑셀과 단체 대화방으로 하던 공장 일이 MES에서 어떻게 바뀌는지, 대표님 공장 숫자로 직접 계산해 보는 안내입니다.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="32x32" href="/_s/favicon-32.png">
+<link rel="apple-touch-icon" href="/_s/apple-touch-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{--bg:#FFFFFF;--tint:#F3F5F5;--card:#FFFFFF;--ink:#0F1416;--soft:#56616A;--line:#E1E6E8;--line2:#C9D1D4;--acc:#0D5E5A;--acc-ink:#FFFFFF;--acc-soft:#E5F1EF;--red:#C2341C;--red-soft:#FCEDEA;--green:#1F7A45;--logo-ink:#0f1416;--logo-acc:#0b7a6e;--logo-sub:#58636a;
+  --hh:72px;--f:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--ease:cubic-bezier(.22,.8,.24,1);--sh:0 22px 48px -26px rgba(15,20,22,.38);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1112;--tint:#131B1C;--card:#111819;--ink:#E8EFEF;--soft:#A3B0B2;--line:#243032;--line2:#35464A;--acc:#6FCBC2;--acc-ink:#05201E;--acc-soft:#12302E;--red:#FF8A73;--red-soft:#3A1A14;--green:#6FD39B;--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab;--sh:0 22px 48px -26px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1112;--tint:#131B1C;--card:#111819;--ink:#E8EFEF;--soft:#A3B0B2;--line:#243032;--line2:#35464A;--acc:#6FCBC2;--acc-ink:#05201E;--acc-soft:#12302E;--red:#FF8A73;--red-soft:#3A1A14;--green:#6FD39B;--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab;--sh:0 22px 48px -26px rgba(0,0,0,.7);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hh) + 12px)}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--f);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+h1,h2,h3{text-wrap:balance;line-height:1.22}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.w{max-width:1200px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.n{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+
+/* 머리줄 */
+.hd{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd .w{height:var(--hh);display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;flex:none;min-height:44px}
+.logo svg{display:block;height:45px;width:auto}
+.crumb{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);white-space:nowrap}
+.crumb a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.crumb a:hover{color:var(--ink)}
+.nav{display:flex;gap:2px;margin-left:8px}
+.nav a{font-size:15px;font-weight:500;color:var(--soft);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--tint)}
+.nav a.on{color:var(--ink);font-weight:600}
+.hd .sp{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line)}
+.ic svg{width:20px;height:20px}.ic .moon{display:none}
+:root[data-theme="dark"] .ic .sun{display:none}:root[data-theme="dark"] .ic .moon{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ic .sun{display:none}:root:not([data-theme="light"]) .ic .moon{display:block}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:12px;font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .15s var(--ease),background .15s}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sec{border:1px solid var(--ink);background:var(--bg)}
+.btn.sm{height:44px;padding:0 16px;font-size:15px;border-radius:10px}
+.btn:active{transform:scale(.98)}
+.lk{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:15px;font-weight:600;color:var(--acc);text-decoration:none;white-space:nowrap}
+.lk:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* 첫 화면 */
+.hero{padding:72px 0 88px;border-bottom:1px solid var(--line)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.eb{font-size:14px;font-weight:600;color:var(--acc);letter-spacing:.01em}
+h1{font-size:50px;font-weight:700;letter-spacing:-.03em;margin-top:14px}
+.lead{font-size:18px;color:var(--soft);margin-top:20px;max-width:560px}
+.def{margin-top:22px;padding:16px 18px;border-left:3px solid var(--acc);background:var(--tint);border-radius:0 10px 10px 0;font-size:16px;max-width:560px}
+.def b{font-weight:600}
+.cta{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.hint{font-size:14px;color:var(--soft);margin-top:12px}
+
+/* 화면 예시 */
+.shot{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 40px 80px -40px rgba(15,20,22,.45);overflow:hidden}
+.shot .bar{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--tint)}
+.shot .bar i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.shot .bar span{margin-left:10px;font-size:13px;color:var(--soft)}
+.app{padding:18px}
+.app .ah{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.app .ah b{font-size:16px;font-weight:700}
+.app .ah span{font-size:13px;color:var(--soft)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kp div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kp dt{font-size:13px;color:var(--soft)}
+.kp dd{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.kp dd small{font-size:13px;font-weight:500;color:var(--soft);margin-left:2px}
+.kp dd.r{color:var(--red)}
+.ol{list-style:none;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+.ol li{padding:10px 12px;border-top:1px solid var(--line)}
+.ol li:first-child{border-top:0}
+.ol .r1{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.ol .r1 b{font-weight:700}
+.ol p{font-size:13px;color:var(--soft);margin-top:3px}
+.ol p em{font-style:normal;color:var(--ink);font-weight:600}
+.tg{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.tg.r{background:var(--red-soft);color:var(--red)}
+.tg.g{background:var(--acc-soft);color:var(--acc)}
+.cap{font-size:13px;color:var(--soft);margin-top:10px;text-align:right}
+
+/* 구역 */
+.blk{padding:112px 0}
+.blk.alt{background:var(--tint)}
+.sh{max-width:760px}
+.sh .eb{display:block}
+h2{font-size:38px;font-weight:700;letter-spacing:-.025em;margin-top:10px}
+.sh p{font-size:16px;color:var(--soft);margin-top:14px}
+
+/* 2. 하는 일 */
+.cmp{margin-top:40px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.cr{display:grid;grid-template-columns:120px minmax(0,1fr) 24px minmax(0,1.3fr) 168px;gap:18px;align-items:center;padding:18px 24px;border-top:1px solid var(--line)}
+.cr.h{border-top:0;padding:12px 24px;font-size:14px;font-weight:600;color:var(--soft);background:var(--tint)}
+.cat{font-size:15px;font-weight:700;white-space:nowrap}
+.was{font-size:16px;color:var(--soft)}
+.now{font-size:16px;font-weight:500}
+.ar{color:var(--line2);display:grid;place-items:center}
+.ar svg{width:18px;height:18px}
+.cr .lk{justify-self:end}
+.cr .no{justify-self:end;font-size:14px;color:var(--soft);text-align:right}
+.g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.card>p{font-size:16px;color:var(--soft);margin-top:10px}
+.s7{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;margin-top:16px}
+.s7 li{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
+.s7 li span{background:var(--acc-soft);color:var(--acc);border-radius:8px;padding:6px 10px;line-height:1.3}
+.s7 li:not(:last-child)::after{content:"";width:6px;height:6px;border-top:2px solid var(--line2);border-right:2px solid var(--line2);transform:rotate(45deg);margin-right:2px}
+.voice{margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;padding:24px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.voice .q{font-size:40px;line-height:1;color:var(--acc);font-weight:700}
+.voice p{font-size:18px;font-weight:500;line-height:1.6}
+.voice small{display:block;font-size:14px;color:var(--soft);margin-top:10px}
+
+/* 4. 계산 */
+.calc{display:grid;grid-template-columns:440px minmax(0,1fr);gap:20px;align-items:start;margin-top:40px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.frow:first-of-type{border-top:0;padding-top:4px}
+.frow label{font-size:16px;font-weight:600}
+.frow label small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:1px}
+.fld{display:flex;align-items:center;height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);padding:0 12px;gap:6px}
+.fld:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.fld input{width:100%;height:100%;min-width:0;border:0;background:none;outline:0;text-align:right;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.fld input::placeholder{color:var(--soft);font-weight:400;font-size:15px}
+.fld em{font-style:normal;font-size:14px;color:var(--soft);white-space:nowrap}
+.fld select{height:100%;border:0;background:none;font-size:14px;color:var(--soft);font-weight:600;outline:0;cursor:pointer;padding-right:2px}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;background:var(--tint);color:var(--soft);vertical-align:2px;margin-left:6px;border:1px solid var(--line)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ch h3{font-size:18px}
+.more{margin-top:8px;border-top:1px solid var(--line);padding-top:12px}
+.more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer}
+.more summary::-webkit-details-marker{display:none}
+.more summary b{font-size:16px}
+.more summary small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+.more summary i{font-style:normal;font-size:14px;font-weight:600;color:var(--acc);white-space:nowrap}
+.more[open] summary i .o{display:none}.more:not([open]) summary i .c{display:none}
+.out{display:grid;gap:16px}
+.res{padding:24px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.seg button{height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:999px;font-size:15px;font-weight:600;background:var(--bg);font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pick{font-size:20px;font-weight:600;color:var(--acc);margin-top:16px}
+.lbl{font-size:16px;font-weight:600;margin-top:16px}
+.big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:2px}
+.sub2{font-size:15px;color:var(--soft);margin-top:4px}
+.fx{font-family:var(--mono);font-size:14px;color:var(--soft);background:var(--tint);border-radius:10px;padding:12px 14px;margin-top:14px;line-height:1.7}
+.fx span{display:block}
+.fx b{font-family:var(--f);color:var(--ink);font-weight:600;display:block;font-size:13px}
+.why{font-size:15px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.why b{font-weight:600}
+.src{font-size:13px;color:var(--soft);margin-top:8px}
+.src a{color:var(--soft)}
+.add{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px dashed var(--line2);font-size:15px}
+.add .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.hon{font-size:15px;color:var(--soft);padding:4px 4px 0}
+
+.sum{padding:24px;border:1.5px solid var(--acc)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sg .lbl{margin-top:0}.sg .lbl small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.sn2{font-size:14px;color:var(--soft);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.st li small{margin-left:auto;font-size:14px;font-weight:400;color:var(--soft);text-align:right}
+.sn{font-style:normal;font-family:var(--mono);font-size:13px;color:var(--acc);margin-right:8px}
+.big{white-space:nowrap}
+@media (max-width:1180px){.sg{grid-template-columns:1fr;gap:14px}}
+@media (max-width:900px){.sg{grid-template-columns:1fr;gap:14px}.st li{height:auto;min-height:48px;padding:8px 14px}}
+@media (min-width:901px){.calc>.card:not(:has(details[open])){position:sticky;top:calc(var(--hh) + 16px)}}
+/* 5. 기록 */
+.grow{margin-top:40px;display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));gap:0 16px}
+.gh{padding:18px 20px;border-radius:14px 14px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--card)}
+.gh b{display:block;font-size:18px;font-weight:700}
+.gh small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.gh.nx{border:1.5px dashed var(--line2);border-bottom:0;background:transparent}
+.gh.nx b{color:var(--soft)}
+.gc{padding:16px 20px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-top:1px solid var(--line);background:var(--card);font-size:15px}
+.gc.nx{border-left:1.5px dashed var(--line2);border-right:1.5px dashed var(--line2);background:transparent;color:var(--soft)}
+.gc.last{border-bottom:1px solid var(--line);border-radius:0 0 14px 14px}
+.gc.nx.last{border-bottom:1.5px dashed var(--line2)}
+.gr{padding:16px 0;font-size:15px;font-weight:700;border-top:1px solid var(--line)}
+.gr0{border-top:0}
+.gnote{margin-top:20px;font-size:15px;color:var(--soft);max-width:860px}
+.gm{display:none}
+
+/* 6. ERP */
+.erp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:16px;margin-top:40px;align-items:stretch}
+.st{list-style:none;margin-top:16px;display:grid;gap:8px;counter-reset:s}
+.st li{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border:1.5px solid var(--acc);border-radius:10px;font-weight:600;font-size:16px;background:var(--card);counter-increment:s}
+.st li::before{content:counter(s);font-family:var(--mono);font-size:13px;color:var(--acc);width:16px}
+.card.nx{border:1.5px dashed var(--line2);background:transparent}
+.lines{margin-top:12px}
+.lg{font-size:13px;font-weight:700;color:var(--soft);letter-spacing:.02em;margin-top:16px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ln .a{font-weight:600}
+.ln .k{font-size:13px;color:var(--soft);display:block;font-weight:400}
+.ln .d{height:0;border-top:2px dashed var(--line2);position:relative}
+.ln .d::after{content:"";position:absolute;right:-1px;top:-6px;width:8px;height:8px;border-top:2px solid var(--line2);border-right:2px solid var(--line2);transform:rotate(45deg)}
+.ln .b{color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+
+/* 7. 다음 걸음 */
+.nxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.nxg .card{display:flex;flex-direction:column;box-shadow:var(--sh)}
+.nxg .card p{flex:1}
+.nxg .lk{margin-top:12px}
+.ask{margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px;border-radius:14px;background:var(--ink);color:var(--bg)}
+.ask p{font-size:16px;opacity:.85;margin-top:6px}
+.ask h3{font-size:22px}
+.ask .btn{background:var(--bg);color:var(--ink);flex:none}
+
+.ft{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--soft)}
+.ft .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ft a{min-height:44px;display:inline-flex;align-items:center}
+
+/* 움직임 */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.flash{animation:fl .5s var(--ease)}
+@keyframes fl{from{background:var(--acc-soft)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.flash{animation:none}.btn{transition:none}}
+
+/* 휴대폰 */
+@media (max-width:1080px){.nav{display:none}}
+@media (max-width:900px){
+  :root{--hh:60px}
+  .logo svg{height:40px}
+  .crumb{display:none}
+  .hero{padding:40px 0 56px}
+  .hero .w{grid-template-columns:1fr;gap:32px}
+  h1{font-size:31px}
+  .lead{font-size:16px;margin-top:14px}
+  .cta .btn{flex:1 1 100%}
+  .blk{padding:64px 0}
+  h2{font-size:27px}
+  .sh p{font-size:16px}
+  .cmp{border:0;background:none;margin-top:28px;display:grid;gap:10px;overflow:visible}
+  .cr.h{display:none}
+  .cr{grid-template-columns:1fr;gap:6px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  .cr .ar{display:none}
+  .cr .was::before{content:"지금 ";font-weight:600;color:var(--soft)}
+  .cr .now{font-size:16px}
+  .cr .lk,.cr .no{justify-self:start;text-align:left}
+  .g2,.two,.nxg,.erp{grid-template-columns:1fr}
+  .voice{grid-template-columns:1fr;gap:4px;padding:20px}
+  .voice p{font-size:16px}
+  .voice .q{font-size:31px}
+  .calc{grid-template-columns:1fr;margin-top:28px}
+  .frow{grid-template-columns:minmax(0,1fr) 150px}
+  .big{font-size:31px}
+  .grow{display:none}
+  .s7 li span{padding:6px 8px}
+  .s7{gap:5px}
+  .gm{display:grid;gap:12px;margin-top:28px}
+  .gm .card{padding:18px}
+  .gm h3{font-size:17px}
+  .gm dl{margin-top:8px}
+  .gm dt{font-size:13px;font-weight:600;color:var(--soft);margin-top:10px}
+  .gm dd{font-size:15px}
+  .gm dd.nx{border:1.5px dashed var(--line2);border-radius:10px;padding:8px 10px;color:var(--soft);margin-top:4px}
+  .ln{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);font-size:14px}
+  .ask{flex-direction:column;align-items:stretch;padding:22px}
+  .ask .btn{width:100%}
+  .card{padding:20px}
+}
+@media print{
+  .hd,.cta,.seg,.more summary i,.ask .btn,.ft a,.ic{display:none!important}
+  .blk,.hero{padding:28px 0;break-inside:avoid-page}
+  .rv{opacity:1;transform:none}
+  body{font-size:12pt}
+  .shot{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header class="hd" role="banner"><div class="w">
+  <a class="logo" href="https://bigclab.com/" aria-label="bigC company 첫 화면으로"><svg viewBox="0 0 319.37 87" class="b-lk" aria-hidden="true" focusable="false"><g transform="translate(14.5 14.5) scale(0.58)" fill="none" stroke-width="18" stroke-linecap="butt"><path d="M74.51 70.57A32 32 0 0 1 38.01 79.67" stroke="var(--logo-ink)"/><path d="M32.11 76.53A32 32 0 0 1 21.75 34.98" stroke="var(--logo-ink)"/><path d="M25.49 29.43A32 32 0 0 1 74.51 29.43" stroke="var(--logo-acc)"/></g><path d="M99.23 58.624Q96.17099999999999 58.624 94.119 57.199Q92.06700000000001 55.774 91.0315 53.323Q89.996 50.872 89.996 47.794000000000004Q89.996 44.716 91.02199999999999 42.265Q92.048 39.81400000000001 94.043 38.389Q96.038 36.964 98.964 36.964Q101.90899999999999 36.964 104.094 38.370000000000005Q106.279 39.776 107.4855 42.2175Q108.69200000000001 44.659000000000006 108.69200000000001 47.794000000000004Q108.69200000000001 50.872 107.50450000000001 53.323Q106.31700000000001 55.774 104.18900000000001 57.199Q102.061 58.624 99.23 58.624ZM89.122 58.054V30.694000000000003H94.328V43.994H93.682V58.054ZM98.394 54.026Q100.066 54.026 101.13 53.19Q102.194 52.354 102.707 50.938500000000005Q103.22 49.523 103.22 47.794000000000004Q103.22 46.084 102.688 44.6685Q102.156 43.253 101.0445 42.4075Q99.93299999999999 41.562 98.204 41.562Q96.589 41.562 95.5915 42.341Q94.594 43.120000000000005 94.138 44.526Q93.682 45.932 93.682 47.794000000000004Q93.682 49.656000000000006 94.138 51.062000000000005Q94.594 52.468 95.6295 53.247Q96.66499999999999 54.026 98.394 54.026ZM111.92200000000001 34.684V30.124000000000002H117.09V34.684ZM111.92200000000001 58.054V37.534000000000006H117.09V58.054ZM130.238 67.744Q128.49 67.744 126.91300000000001 67.18350000000001Q125.33600000000001 66.623 124.09150000000001 65.6255Q122.84700000000001 64.628 122.06800000000001 63.298L126.85600000000001 60.980000000000004Q127.35000000000001 61.892 128.2715 62.367000000000004Q129.193 62.842 130.276 62.842Q131.435 62.842 132.461 62.4525Q133.48700000000002 62.063 134.10450000000003 61.2935Q134.722 60.524 134.68400000000003 59.384V53.418H135.33V37.534000000000006H139.852V59.46Q139.852 60.22 139.7855 60.8945Q139.71900000000002 61.569 139.548 62.234Q139.054 64.11500000000001 137.7145 65.331Q136.375 66.547 134.437 67.1455Q132.49900000000002 67.744 130.238 67.744ZM129.782 58.624Q126.95100000000001 58.624 124.82300000000001 57.199Q122.69500000000001 55.774 121.50750000000001 53.323Q120.32000000000001 50.872 120.32000000000001 47.794000000000004Q120.32000000000001 44.659000000000006 121.5265 42.2175Q122.733 39.776 124.918 38.370000000000005Q127.10300000000001 36.964 130.048 36.964Q132.97400000000002 36.964 134.969 38.389Q136.964 39.81400000000001 137.99 42.265Q139.01600000000002 44.716 139.01600000000002 47.794000000000004Q139.01600000000002 50.872 137.9805 53.323Q136.94500000000002 55.774 134.89300000000003 57.199Q132.841 58.624 129.782 58.624ZM130.61800000000002 54.026Q132.347 54.026 133.3825 53.247Q134.418 52.468 134.87400000000002 51.062000000000005Q135.33 49.656000000000006 135.33 47.794000000000004Q135.33 45.932 134.87400000000002 44.526Q134.418 43.120000000000005 133.4205 42.341Q132.423 41.562 130.80800000000002 41.562Q129.079 41.562 127.9675 42.4075Q126.85600000000001 43.253 126.32400000000001 44.6685Q125.79200000000002 46.084 125.79200000000002 47.794000000000004Q125.79200000000002 49.523 126.305 50.938500000000005Q126.81800000000001 52.354 127.882 53.19Q128.946 54.026 130.61800000000002 54.026ZM155.58399999999997 58.624Q151.48 58.624 148.5065 56.838Q145.533 55.052 143.92749999999998 51.841Q142.32199999999997 48.63 142.32199999999997 44.374Q142.32199999999997 40.118 143.92749999999998 36.907Q145.533 33.696 148.5065 31.91Q151.48 30.124000000000002 155.58399999999997 30.124000000000002Q160.296 30.124000000000002 163.4975 32.461Q166.69899999999998 34.798 168.01 38.788000000000004L162.80399999999997 40.232Q162.04399999999998 37.743 160.23899999999998 36.3655Q158.434 34.988 155.58399999999997 34.988Q152.981 34.988 151.2425 36.147Q149.504 37.306 148.63 39.415Q147.756 41.524 147.756 44.374Q147.756 47.224000000000004 148.63 49.333Q149.504 51.442 151.2425 52.601Q152.981 53.760000000000005 155.58399999999997 53.760000000000005Q158.434 53.760000000000005 160.23899999999998 52.373000000000005Q162.04399999999998 50.986000000000004 162.80399999999997 48.516000000000005L168.01 49.96Q166.69899999999998 53.95 163.4975 56.287000000000006Q160.296 58.624 155.58399999999997 58.624Z" fill="var(--logo-ink)"/><path d="M187.45499999999998 58.504000000000005Q184.98749999999998 58.504000000000005 183.26999999999998 57.4015Q181.55249999999998 56.299 180.65249999999997 54.36775Q179.75249999999997 52.4365 179.72999999999996 49.954Q179.75249999999997 47.426500000000004 180.67499999999995 45.499Q181.59749999999997 43.5715 183.3225 42.487750000000005Q185.04749999999999 41.404 187.48499999999999 41.404Q190.04249999999996 41.404 191.89499999999998 42.664Q193.74749999999997 43.92400000000001 194.38499999999996 46.114000000000004L191.74499999999998 46.909000000000006Q191.22749999999996 45.499 190.07999999999998 44.719Q188.93249999999998 43.939 187.45499999999998 43.939Q185.78999999999996 43.939 184.70999999999998 44.7115Q183.62999999999997 45.484 183.10499999999996 46.841499999999996Q182.57999999999998 48.199 182.56499999999997 49.954Q182.58749999999998 52.661500000000004 183.81374999999997 54.315250000000006Q185.03999999999996 55.969 187.45499999999998 55.969Q189.03749999999997 55.969 190.08749999999998 55.2415Q191.13749999999996 54.514 191.68499999999997 53.134L194.38499999999996 53.839Q193.53749999999997 56.104 191.75249999999997 57.304Q189.96749999999997 58.504000000000005 187.45499999999998 58.504000000000005ZM203.75999999999996 58.504000000000005Q201.33749999999995 58.504000000000005 199.58999999999997 57.409000000000006Q197.84249999999997 56.314 196.90124999999995 54.38275Q195.95999999999995 52.4515 195.95999999999995 49.939Q195.95999999999995 47.3965 196.91999999999996 45.472750000000005Q197.87999999999997 43.54900000000001 199.63124999999997 42.4765Q201.38249999999996 41.404 203.75999999999996 41.404Q206.18999999999997 41.404 207.94124999999997 42.49525Q209.69249999999997 43.5865 210.63374999999996 45.51025Q211.57499999999996 47.434000000000005 211.57499999999996 49.939Q211.57499999999996 52.481500000000004 210.62624999999997 54.409000000000006Q209.67749999999995 56.3365 207.92249999999996 57.42025Q206.16749999999996 58.504000000000005 203.75999999999996 58.504000000000005ZM203.75999999999996 55.969Q206.27249999999995 55.969 207.50624999999997 54.289Q208.73999999999995 52.609 208.73999999999995 49.939Q208.73999999999995 47.2015 207.49499999999995 45.57025Q206.24999999999997 43.939 203.75999999999996 43.939Q202.06499999999997 43.939 200.96624999999995 44.704Q199.86749999999995 45.469 199.33124999999995 46.819Q198.79499999999996 48.169000000000004 198.79499999999996 49.939Q198.79499999999996 52.676500000000004 200.05499999999995 54.32275Q201.31499999999997 55.969 203.75999999999996 55.969ZM233.64 58.054 233.65499999999997 47.689Q233.65499999999997 45.874 232.68374999999997 44.846500000000006Q231.71249999999998 43.819 230.17499999999998 43.819Q229.26749999999998 43.819 228.46124999999998 44.23525Q227.65499999999997 44.6515 227.14499999999998 45.52525Q226.635 46.399 226.635 47.764L225.225 47.194Q225.18749999999997 45.469 225.92999999999998 44.1715Q226.67249999999999 42.874 227.96625 42.153999999999996Q229.26 41.434 230.88 41.434Q233.415 41.434 234.87 42.97525Q236.325 44.5165 236.325 47.104L236.30999999999997 58.054ZM214.26 58.054V41.854H216.64499999999998V46.189H216.945V58.054ZM223.96499999999997 58.054 223.98 47.794000000000004Q223.98 45.941500000000005 223.01999999999998 44.880250000000004Q222.05999999999997 43.819 220.46999999999997 43.819Q218.8875 43.819 217.91625 44.902750000000005Q216.945 45.98650000000001 216.945 47.764L215.535 46.92400000000001Q215.535 45.349000000000004 216.28499999999997 44.10775Q217.03499999999997 42.8665 218.325 42.15025Q219.61499999999998 41.434 221.24999999999997 41.434Q222.885 41.434 224.09625 42.12775Q225.30749999999998 42.8215 225.97125 44.104Q226.635 45.386500000000005 226.635 47.149L226.61999999999998 58.054ZM247.06499999999997 58.504000000000005Q244.78499999999997 58.504000000000005 243.22499999999997 57.371500000000005Q241.66499999999996 56.239000000000004 240.86249999999995 54.300250000000005Q240.05999999999997 52.3615 240.05999999999997 49.939Q240.05999999999997 47.494 240.86249999999995 45.56275Q241.66499999999996 43.6315 243.22875 42.51775000000001Q244.7925 41.404 247.07999999999998 41.404Q249.32999999999998 41.404 250.95374999999999 42.52525Q252.5775 43.6465 253.45125 45.57775Q254.325 47.509 254.325 49.939Q254.325 52.369 253.45125 54.30775Q252.5775 56.246500000000005 250.95374999999999 57.37525000000001Q249.32999999999998 58.504000000000005 247.06499999999997 58.504000000000005ZM239.60999999999999 65.254V41.854H241.99499999999998V53.779H242.295V65.254ZM246.73499999999999 56.059000000000005Q248.33249999999998 56.059000000000005 249.38624999999996 55.249Q250.43999999999997 54.439 250.96499999999997 53.051500000000004Q251.48999999999998 51.664 251.48999999999998 49.939Q251.48999999999998 48.229 250.96875 46.849000000000004Q250.4475 45.469 249.37874999999997 44.659000000000006Q248.30999999999997 43.849000000000004 246.65999999999997 43.849000000000004Q245.0775 43.849000000000004 244.04249999999996 44.621500000000005Q243.00749999999996 45.394000000000005 242.50124999999997 46.770250000000004Q241.99499999999998 48.1465 241.99499999999998 49.939Q241.99499999999998 51.7165 242.49749999999997 53.10025Q242.99999999999997 54.484 244.04999999999995 55.2715Q245.09999999999997 56.059000000000005 246.73499999999999 56.059000000000005ZM261.63 58.504000000000005Q259.815 58.504000000000005 258.58875 57.840250000000005Q257.36249999999995 57.176500000000004 256.74375 56.07775Q256.125 54.979 256.125 53.674Q256.125 52.399 256.60875 51.46525Q257.0925 50.5315 257.98125 49.90525Q258.87 49.279 260.09999999999997 48.919000000000004Q261.255 48.61150000000001 262.68375 48.37525000000001Q264.11249999999995 48.139 265.5825 47.94775Q267.0525 47.7565 268.335 47.569L267.375 48.124Q267.41249999999997 45.971500000000006 266.50874999999996 44.932750000000006Q265.60499999999996 43.894000000000005 263.385 43.894000000000005Q261.91499999999996 43.894000000000005 260.80875 44.565250000000006Q259.7025 45.23650000000001 259.26 46.729L256.72499999999997 45.964Q257.3025 43.834 258.98625 42.619Q260.66999999999996 41.404 263.41499999999996 41.404Q265.61249999999995 41.404 267.19499999999994 42.191500000000005Q268.7775 42.979 269.47499999999997 44.569Q269.82 45.319 269.90999999999997 46.1965Q270.0 47.074 270.0 48.034000000000006V58.054H267.63V54.169000000000004L268.185 54.529Q267.27 56.5015 265.62375 57.502750000000006Q263.97749999999996 58.504000000000005 261.63 58.504000000000005ZM262.03499999999997 56.269000000000005Q263.47499999999997 56.269000000000005 264.53249999999997 55.755250000000004Q265.59 55.2415 266.235 54.39025Q266.88 53.539 267.075 52.534000000000006Q267.29249999999996 51.784000000000006 267.31874999999997 50.86525Q267.34499999999997 49.9465 267.34499999999997 49.444L268.275 49.849000000000004Q266.96999999999997 50.036500000000004 265.70624999999995 50.2015Q264.4425 50.3665 263.3175 50.550250000000005Q262.1925 50.734 261.29999999999995 50.989000000000004Q260.6325 51.199000000000005 260.05875 51.53275000000001Q259.48499999999996 51.8665 259.13249999999994 52.384Q258.78 52.9015 258.78 53.659000000000006Q258.78 54.3265 259.11375 54.92275000000001Q259.4475 55.519000000000005 260.16375 55.894000000000005Q260.88 56.269000000000005 262.03499999999997 56.269000000000005ZM284.8349999999999 58.054V49.939Q284.8349999999999 48.7915 284.62874999999997 47.7265Q284.42249999999996 46.661500000000004 283.91999999999996 45.81025Q283.4174999999999 44.959 282.56999999999994 44.464Q281.7224999999999 43.969 280.43999999999994 43.969Q279.43499999999995 43.969 278.6137499999999 44.310249999999996Q277.7924999999999 44.6515 277.2074999999999 45.33775Q276.62249999999995 46.024 276.3037499999999 47.066500000000005Q275.98499999999996 48.109 275.98499999999996 49.519000000000005L274.2299999999999 48.979Q274.2299999999999 46.6315 275.07749999999993 44.940250000000006Q275.92499999999995 43.249 277.4625 42.341499999999996Q278.99999999999994 41.434 281.0849999999999 41.434Q282.6524999999999 41.434 283.7662499999999 41.929Q284.87999999999994 42.42400000000001 285.6149999999999 43.245250000000006Q286.3499999999999 44.066500000000005 286.7699999999999 45.075250000000004Q287.18999999999994 46.084 287.36249999999995 47.130250000000004Q287.5349999999999 48.176500000000004 287.5349999999999 49.099000000000004V58.054ZM273.2849999999999 58.054V41.854H275.68499999999995V46.189H275.98499999999996V58.054ZM293.0849999999999 65.254 296.2199999999999 56.734 296.2649999999999 59.254000000000005 289.1849999999999 41.854H291.9899999999999L297.5399999999999 55.849000000000004H296.5799999999999L301.7849999999999 41.854H304.4999999999999L295.6799999999999 65.254Z" fill="var(--logo-sub)"/></svg></a>
+  <nav class="crumb" aria-label="현재 위치"><a href="/mes/">공장 생산관리</a><span aria-hidden="true">›</span><span aria-current="page">MES 안내</span></nav>
+  <nav class="nav" aria-label="이 쪽 차례"><a href="#does">하는 일</a><a href="#calc">계산해 보기</a><a href="#grow">기록이 쌓이면</a><a href="#erp">ERP와 잇기</a></nav>
+  <div class="sp">
+    <button type="button" class="ic" id="theme" aria-label="밝게&nbsp;· 어둡게 바꾸기"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <a class="btn sm sec" href="/mes/#demo">데모 보기</a>
+  </div>
+</div></header>
+
+<main>
+<section class="hero"><div class="w">
+  <div>
+    <p class="eb">MES 안내&nbsp;· 공장 대표님께</p>
+    <h1>엑셀과 단체 대화방으로 하시던 일, 이렇게 바뀝니다</h1>
+    <p class="lead">오더 입력, 재고 확인, 납기, 진행 확인, 지연 이유, 대표님 보고. 여섯 가지 일이 MES에서 어떻게 달라지는지 한&nbsp;장으로 정리했습니다.</p>
+    <p class="def"><b>MES(제조 실행 시스템)</b>는 원자재 입고부터 출고까지, 공장 안에서 일어나는 일을 한&nbsp;곳에 적고 모두가 같은 화면으로 보게 하는 프로그램입니다. ERP가 회사의 돈과 거래를 맡는다면, MES는 지금 공장에서 오더가 어디까지 왔는지를 맡습니다.</p>
+    <div class="cta"><a class="btn pri" href="#does">여섯 가지 일 보기</a><a class="btn sec" href="#calc">우리 공장 숫자로 계산하기</a></div>
+    <p class="hint">로그인과 신청서 없이 바로 보실 수 있습니다.</p>
+  </div>
+  <figure>
+    <div class="shot" aria-label="대표님 첫 화면 예시">
+      <div class="bar"><i></i><i></i><i></i><span>대표님 화면&nbsp;· 오늘</span></div>
+      <div class="app">
+        <div class="ah"><b>가람 웨빙 VINA</b><span>오늘 14:30 기준</span></div>
+        <dl class="kp">
+          <div><dt>출고 예정</dt><dd class="n">6<small>건</small></dd></div>
+          <div><dt>납기 내</dt><dd class="n">4<small>건</small></dd></div>
+          <div><dt>지연 예상</dt><dd class="n r">2<small>건</small></dd></div>
+        </dl>
+        <ul class="ol">
+          <li><div class="r1"><b>W-1104&nbsp;· 납기 내일 18:00</b><span class="tg r">지연 예상</span></div><p>이유 <em>설비</em>&nbsp;· 직기 L-14가 2시간 10분째 멈춤</p></li>
+          <li><div class="r1"><b>W-1131&nbsp;· 납기 12/12</b><span class="tg r">지연 예상</span></div><p>이유 <em>원자재</em>&nbsp;· 원사 1,200kg 모자람, 입고 예정 12/10</p></li>
+          <li><div class="r1"><b>W-1098&nbsp;· 오늘 16:00 출고</b><span class="tg g">납기 내</span></div><p>패킹리스트 확정&nbsp;· 출고 검수 끝</p></li>
+        </ul>
+      </div>
+    </div>
+    <figcaption class="cap">화면 예시입니다. 회사와 숫자는 가명입니다.</figcaption>
+  </figure>
+</div></section>
+
+<section class="blk" id="does"><div class="w">
+  <div class="sh rv"><span class="eb">1&nbsp;· MES가 하는 일</span><h2>지금 하시는 일과 MES에서 하는 일</h2><p>방식이 바뀌는 것이지 사람이 바뀌는 것이 아닙니다. 줄마다 그 장면으로 가는 길을 달아 두었습니다.</p></div>
+  <div class="cmp rv" role="table" aria-label="지금 하시는 일과 MES에서 하는 일">
+    <div class="cr h" role="row"><span role="columnheader">일</span><span role="columnheader">지금 하시는 일</span><span></span><span role="columnheader">MES에서는</span><span role="columnheader" style="justify-self:end">직접 보기</span></div>
+    <div class="cr" role="row"><span class="cat">오더 입력</span><span class="was">바이어 메일을 읽고 엑셀 오더 장부에 옮겨 적습니다</span><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span><span class="now">메일함을 이어 두면 오더 메일이 초안으로 들어옵니다. 담당자는 확인 표시가 붙은 칸만 보고 등록합니다</span><a class="lk" href="/mes/#demo">3분 데모 →</a></div>
+    <div class="cr" role="row"><span class="cat">재고</span><span class="was">창고 엑셀을 열거나 전화로 물어봅니다</span><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span><span class="now">품목과 재고를 먼저 올려 두면, 오더를 넣을 때 지금 재고로 되는 양과 발주할 양이 그 줄에 함께 나옵니다</span><a class="lk" href="/mes/try/b/">재고 판단 →</a></div>
+    <div class="cr" role="row"><span class="cat">납기</span><span class="was">담당자마다 자기 엑셀에 따로 적어 둡니다</span><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span><span class="now">담당자마다 자기 바이어 오더가 납기 순으로 한&nbsp;화면에 놓입니다</span><a class="lk" href="/mes/#demo">3분 데모 →</a></div>
+    <div class="cr" role="row"><span class="cat">진행 확인</span><span class="was">카톡&nbsp;· 잘로 단체방에 묻고 회신을 기다립니다</span><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span><span class="now">그 오더 카드 안에서 묻습니다. 대화가 오더에 남아, 나중에 들어온 사람도 앞뒤를 압니다</span><span class="no">상담 때 보여 드립니다</span></div>
+    <div class="cr" role="row"><span class="cat">지연 이유</span><span class="was">늦어지면 이유를 찾아 여러&nbsp;곳에 전화합니다</span><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span><span class="now">현장 입력이 쌓이고 있으면 지연 예상 줄에 이유가 붙습니다. 원자재&nbsp;· 설비&nbsp;· 앞 공정&nbsp;· 오더 겹침 가운데 어디인지 나옵니다</span><a class="lk" href="/mes/try/a/">지연 카드 →</a></div>
+    <div class="cr" role="row"><span class="cat">대표님 보고</span><span class="was">보고가 올라와야 상황을 아십니다</span><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span><span class="now">대표님 휴대폰에 오늘 출고와 지연 예상이 한&nbsp;화면으로 나옵니다. 출장 중에도 같습니다</span><a class="lk" href="/mes/try/a/">대표님 화면 →</a></div>
+  </div>
+  <div class="g2 rv">
+    <div class="card"><h3>MES가 맡는 일 — 원자재 입고부터 출고까지</h3>
+      <ol class="s7"><li><span>원자재 입고</span></li><li><span>재고</span></li><li><span>오더 등록</span></li><li><span>생산 지시</span></li><li><span>공정 실적</span></li><li><span>검사&nbsp;· 포장</span></li><li><span>출고</span></li></ol>
+      <p>지금 쓰시는 오더&nbsp;· 품목&nbsp;· 재고 엑셀을 양식 그대로 올립니다. 올린 뒤 열이 맞게 읽혔는지 한&nbsp;번 확인하고 시작합니다.</p></div>
+    <div class="card"><h3>MES가 맡지 않는 일</h3><p>청구, 미수, 원가 같은 돈의 흐름은 ERP가 맡습니다. 쓰시는 ERP는 그대로 두셔도 됩니다.</p><a class="lk" href="#erp">ERP와 잇는 그림 →</a></div>
+  </div>
+  <div class="voice rv">
+    <span class="q" aria-hidden="true">“</span>
+    <div><p>요즘 공장은 이렇게 돌아가는구나 싶었습니다. 현황이 한&nbsp;화면에 보이고 현지 MD들 오더 입력도 한결 편해지는 구조라, 솔직히 우리 공장만 알고 쓰고 싶습니다.</p>
+    <small>동남아의 한 섬유 공장 대표&nbsp;· 그 공장에 설치해 둔 생산관리 프로그램을 써 보신 뒤</small></div>
+  </div>
+</div></section>
+
+<section class="blk alt" id="calc"><div class="w">
+  <div class="sh rv"><span class="eb">2&nbsp;· 계산해 보기</span><h2>대표님 공장 숫자로 계산해 보십시오</h2><p>칸의 숫자는 예시입니다. 바꾸면 바로 다시 계산합니다. 얼마나 줄어드는지는 공장마다 달라, 대표님이 고르시는 가정으로 둡니다.</p></div>
+  <div class="calc rv">
+    <div class="card">
+      <div class="ch"><h3>공장 숫자</h3><span class="chip">예시 값</span></div>
+      <div class="frow"><label for="i-stock">재고 금액<small>원자재&nbsp;· 만드는 중&nbsp;· 완제품을 합친 값</small></label><span class="fld"><select id="cur" aria-label="통화"><option>US$</option><option>VND</option><option>KRW</option><option>PHP</option></select><input id="i-stock" inputmode="numeric" value="400,000" aria-describedby="hon"></span></div>
+      <div class="frow"><label for="i-days">재고 며칠 치<small>지금 재고로 출고를 며칠 이어&nbsp;갈&nbsp;수&nbsp;있나</small></label><span class="fld"><input id="i-days" inputmode="numeric" value="61"><em>일</em></span></div>
+      <div class="frow"><label for="i-orders">한&nbsp;달 오더 수</label><span class="fld"><input id="i-orders" inputmode="numeric" value="60"><em>건</em></span></div>
+      <div class="frow"><label for="i-min">오더 한 건 입력 시간<small>메일을 읽고 장부에 옮기기까지</small></label><span class="fld"><input id="i-min" inputmode="numeric" value="15"><em>분</em></span></div>
+      <div class="frow"><label for="i-staff">오더를 다루는 사무 인원</label><span class="fld"><input id="i-staff" inputmode="numeric" value="4"><em>명</em></span></div>
+      <div class="frow"><label for="i-extra">진행 확인&nbsp;· 납기 회신&nbsp;· 보고 모으기<small>한&nbsp;사람 하루 기준 · 모르면 비워 두십시오</small></label><span class="fld"><input id="i-extra" inputmode="numeric" placeholder="비어 있음"><em>분</em></span></div>
+      <details class="more" id="more"><summary><span><b>돈으로도 계산하기</b><small>인건비와 이자를 넣으시면 시간을 돈으로 바꿔 보여 드립니다</small></span><i><span class="o">칸 열기</span><span class="c">접기</span></i></summary>
+        <div class="frow"><label for="i-wage">한&nbsp;사람 인건비<small>한&nbsp;달 · 사무 인원 기준</small></label><span class="fld"><em class="cu">US$</em><input id="i-wage" inputmode="numeric" placeholder="비어 있음"></span></div>
+        <div class="frow"><label for="i-hours">한&nbsp;사람의 한&nbsp;달 근무 시간</label><span class="fld"><input id="i-hours" inputmode="numeric" value="176"><em>시간</em></span></div>
+        <div class="frow"><label for="i-rate">재고에 드는 한&nbsp;해 이자<small>대출 이자나 묶인 돈의 이자율</small></label><span class="fld"><input id="i-rate" inputmode="decimal" placeholder="비어 있음"><em>%</em></span></div>
+      </details>
+    </div>
+    <div class="out">
+      <div class="card sum" id="sum" aria-live="polite"></div>
+      <div class="card res" id="r1">
+        <h3>재고에 묶인 돈</h3>
+        <div class="seg" role="group" aria-label="재고가 줄어드는 정도" data-k="sc"><button type="button" data-v="3" aria-pressed="false">3% 줄면</button><button type="button" data-v="11" aria-pressed="true">11% 줄면</button><button type="button" data-v="18" aria-pressed="false">18% 줄면</button></div>
+        <div id="o1"></div>
+        <p class="why"><b>어디서 줄어드나</b> — 오더를 넣을 때 지금 재고로 되는 양을 먼저 잡고, 모자란 만큼만 발주합니다. 어림으로 넉넉히 쌓아 두던 몫을 줄일 근거가 생깁니다.</p>
+        <p class="src" id="s1"></p>
+      </div>
+      <div class="card res" id="r2">
+        <h3>오더 일에 쓰는 시간</h3>
+        <div class="seg" role="group" aria-label="입력 시간이 줄어드는 정도" data-k="tc"><button type="button" data-v="25" aria-pressed="false">25% 줄면</button><button type="button" data-v="36" aria-pressed="true">36% 줄면</button><button type="button" data-v="75" aria-pressed="false">75% 줄면</button></div>
+        <div id="o2"></div>
+        <p class="why"><b>어디서 줄어드나</b> — 메일의 값을 읽어 오더 초안을 채우고, 확인할 칸만 사람에게 묻습니다. 진행은 오더 카드 안에서 묻습니다.</p>
+        <p class="src" id="s2"></p>
+      </div>
+      <p class="hon" id="hon">이 계산은 대표님이 넣은 숫자와 고르신 가정만으로 합니다. 저희가 약속하는 숫자가 아닙니다. 넣으신 숫자는 이 화면 밖으로 나가지 않고, 메일 주소도 여쭙지 않습니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="blk" id="grow"><div class="w">
+  <div class="sh rv"><span class="eb">3&nbsp;· 기록이 쌓이면</span><h2>첫날은 규칙으로, 기록이 쌓이면 공장의 실제 값으로</h2><p>처음부터 남긴 기록은 지우지 않고 덧붙입니다. 그래서 시간이 갈수록 계산이 그 공장에 맞춰집니다. 점선 칸은 지금 만드는 범위에 들지 않는 다음 단계입니다.</p></div>
+  <div class="grow rv" role="table" aria-label="기록이 쌓이면 바뀌는 것">
+    <span></span>
+    <div class="gh" role="columnheader"><b>첫날부터</b><small>정해 둔 규칙으로 계산합니다</small></div>
+    <div class="gh" role="columnheader"><b>기록이 쌓이면</b><small>공장의 실제 값으로 바뀝니다</small></div>
+    <div class="gh nx" role="columnheader"><b>다음 단계</b><small>프로그램이 먼저 제안합니다&nbsp;· 지금 만드는 범위 밖</small></div>
+    <span class="gr gr0">일정</span>
+    <div class="gc">기준 속도로 끝나는 날을 냅니다</div>
+    <div class="gc">실제 공정 속도로 다시 계산하고, 「최근 실적으로 계산」이라고 적습니다</div>
+    <div class="gc nx">작업 순서를 바꾸면 납기 안에 드는 안을 먼저 보여 줍니다</div>
+    <span class="gr">발주량</span>
+    <div class="gc">오더마다 필요한 양에서 재고와 입고 예정을 빼고 발주할 양을 냅니다</div>
+    <div class="gc">공급자마다 약속한 날과 실제 도착일의 차이가 남고, 단위당 실제 사용량을 다시 계산합니다</div>
+    <div class="gc nx">언제 얼마를 발주하면 되는지 먼저 제안합니다</div>
+    <span class="gr">지연 원인</span>
+    <div class="gc">지연 예상 줄마다 이유 한&nbsp;줄과 근거를 붙입니다</div>
+    <div class="gc">이유가 언제 어떻게 바뀌었는지 오더마다 남습니다</div>
+    <div class="gc nx">되풀이되는 원인을 품목&nbsp;· 공정&nbsp;· 설비&nbsp;· 공급자별로 모아 미리 알립니다</div>
+    <span class="gr">메일 읽기</span>
+    <div class="gc last">메일에서 값을 읽어 초안을 만들고, 사람이 확인합니다</div>
+    <div class="gc last">사람이 고친 것이 규칙으로 남아, 확인할 칸이 줄어듭니다</div>
+    <div class="gc nx last">이 줄은 앞의 두 칸에서 끝납니다</div>
+  </div>
+  <div class="gm rv">
+    <div class="card"><h3>일정</h3><dl><dt>첫날부터</dt><dd>기준 속도로 끝나는 날을 냅니다</dd><dt>기록이 쌓이면</dt><dd>실제 공정 속도로 다시 계산하고, 「최근 실적으로 계산」이라고 적습니다</dd><dt>다음 단계&nbsp;· 지금 만드는 범위 밖</dt><dd class="nx">작업 순서를 바꾸면 납기 안에 드는 안을 먼저 보여 줍니다</dd></dl></div>
+    <div class="card"><h3>발주량</h3><dl><dt>첫날부터</dt><dd>오더마다 필요한 양에서 재고와 입고 예정을 빼고 발주할 양을 냅니다</dd><dt>기록이 쌓이면</dt><dd>공급자마다 약속한 날과 실제 도착일의 차이가 남고, 단위당 실제 사용량을 다시 계산합니다</dd><dt>다음 단계&nbsp;· 지금 만드는 범위 밖</dt><dd class="nx">언제 얼마를 발주하면 되는지 먼저 제안합니다</dd></dl></div>
+    <div class="card"><h3>지연 원인</h3><dl><dt>첫날부터</dt><dd>지연 예상 줄마다 이유 한&nbsp;줄과 근거를 붙입니다</dd><dt>기록이 쌓이면</dt><dd>이유가 언제 어떻게 바뀌었는지 오더마다 남습니다</dd><dt>다음 단계&nbsp;· 지금 만드는 범위 밖</dt><dd class="nx">되풀이되는 원인을 품목&nbsp;· 공정&nbsp;· 설비&nbsp;· 공급자별로 모아 미리 알립니다</dd></dl></div>
+    <div class="card"><h3>메일 읽기</h3><dl><dt>첫날부터</dt><dd>메일에서 값을 읽어 초안을 만들고, 사람이 확인합니다</dd><dt>기록이 쌓이면</dt><dd>사람이 고친 것이 규칙으로 남아, 확인할 칸이 줄어듭니다</dd></dl></div>
+  </div>
+  <p class="gnote rv">제안도 근거 기록을 눌러 볼 수 있는 것만 냅니다. 예를 들어 「최근 같은 품목의 후가공이 평균 이틀 밀렸습니다」처럼, 왜 그렇게 말하는지 기록으로 보여 드릴 수 없는 제안은 내지 않습니다. 첫날부터 칸은 정해 둔 규칙으로 하는 자동 계산이고, 기록이 얼마나 쌓여야 다음 칸으로 넘어가는지는 대표님 공장 자료를 보고 정합니다.</p>
+</div></section>
+
+<section class="blk alt" id="erp"><div class="w">
+  <div class="sh rv"><span class="eb">4&nbsp;· ERP와 잇기</span><h2>공장에서 한&nbsp;번 적은 숫자를 회계&nbsp;· 구매&nbsp;· 인사에서 다시 넣지 않게</h2><p>MES는 공장 안을, ERP는 돈의 흐름을 맡습니다. 둘은 출고 번호&nbsp;· 오더 번호&nbsp;· 입고 번호&nbsp;· 품목 코드로 이어집니다.</p></div>
+  <div class="erp rv">
+    <div class="card"><h3>지금 만드는 범위</h3><p>원자재 입고부터 출고까지</p>
+      <ol class="st"><li>원자재 입고<small>창고 · 입고 수량</small></li><li>재고<small>입고와 사용으로 저절로</small></li><li>오더 등록<small>MD · 바이어 오더</small></li><li>생산 지시<small>생산관리 · 라인과 수량</small></li><li>공정 실적<small>현장 · 만든 수량</small></li><li>검사&nbsp;· 포장<small>검사 · 패킹리스트</small></li><li>출고<small>출고 담당 · 출고 검수</small></li></ol></div>
+    <div class="card nx"><h3>다음 단계에서 이어 붙일 수 있는 것</h3><p>왼쪽 자료가 오른쪽 ERP 업무로 넘어가는 선 여덟 줄입니다.</p>
+      <div class="lines">
+        <p class="lg">회계</p>
+        <div class="ln"><span class="a"><i class="sn">7</i>출고<span class="k">출고 번호&nbsp;· 수량</span></span><span class="d"></span><span class="b">청구서&nbsp;· 미수</span></div>
+        <div class="ln"><span class="a"><i class="sn">6</i>패킹리스트<span class="k">확정본</span></span><span class="d"></span><span class="b">상업 송장&nbsp;· 통관 서류</span></div>
+        <div class="ln"><span class="a"><i class="sn">1</i>원자재 입고<span class="k">입고 번호&nbsp;· 공급자</span></span><span class="d"></span><span class="b">매입&nbsp;· 미지급</span></div>
+        <div class="ln"><span class="a"><i class="sn">2 · 5</i>재고 사용&nbsp;· 공정 실적<span class="k">오더 번호&nbsp;· 로트</span></span><span class="d"></span><span class="b">오더별 제조 원가</span></div>
+        <div class="ln"><span class="a"><i class="sn">2</i>달 끝 재고<span class="k">품목 코드&nbsp;· 수량</span></span><span class="d"></span><span class="b">재고 자산</span></div>
+        <p class="lg">구매</p>
+        <div class="ln"><span class="a"><i class="sn">3</i>발주할 양<span class="k">품목&nbsp;· 수량&nbsp;· 필요한 날</span></span><span class="d"></span><span class="b">구매 요청&nbsp;· 발주서</span></div>
+        <div class="ln"><span class="a"><i class="sn">1</i>입고 예정&nbsp;· 입고 기록<span class="k">약속한 날&nbsp;· 도착일</span></span><span class="d"></span><span class="b">공급자별 납기 관리</span></div>
+        <p class="lg">인사</p>
+        <div class="ln"><span class="a"><i class="sn">5</i>작업자 실적<span class="k">누가&nbsp;· 언제&nbsp;· 얼마나</span></span><span class="d"></span><span class="b">근무 기록&nbsp;· 수당 계산</span></div>
+      </div></div>
+  </div>
+  <div class="two rv">
+    <div class="card"><h3>쓰시는 ERP가 있으면</h3><p>그대로 두십시오. 공장 쪽 자료 여덟 가지를 엑셀로 내려받을 수 있습니다. ERP에 올리는 방법은 현장 진단 때 함께 확인합니다.</p></div>
+    <div class="card"><h3>ERP가 아직 없으면</h3><p>공장 쪽부터 시작하고, 회계&nbsp;· 구매&nbsp;· 인사는 다음 단계에서 이어 붙일 수 있습니다.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="next"><div class="w">
+  <div class="sh rv"><span class="eb">다음 걸음</span><h2>화면부터 직접 눌러 보십시오</h2><p>맞춤 시안은 비용이 없습니다. 비용은 현장 방문 진단부터 생기고, 계약하시면 진단비는 제작 선금에 듭니다.</p></div>
+  <div class="nxg rv">
+    <div class="card"><h3>3분 데모</h3><p>오더 하나가 들어와 출고 준비까지 가는 일곱 단계를 눌러 봅니다.</p><a class="lk" href="/mes/#demo">데모 열기 →</a></div>
+    <div class="card"><h3>2분 따라 해 보기</h3><p>대표님 휴대폰의 지연 카드와 오더 줄의 재고 판단을 직접 바꿔 봅니다.</p><a class="lk" href="/mes/try/">따라 해 보기 →</a></div>
+    <div class="card"><h3>진행 순서와 비용</h3><p>상담과 시안, 현장 진단, 한 공정부터, 공장 전체로. 단계마다 받으시는 것과 시작 금액입니다.</p><a class="lk" href="/mes/#how">순서 보기 →</a></div>
+  </div>
+  <div class="ask rv"><div><h3>대표님 회사 품목으로 바꿔 보고 싶으시면</h3><p>만드는 품목과 쓰는 원자재를 적어 보내 주시면, 그 이름으로 바꾼 화면을 보내 드립니다.</p></div><a class="btn" id="mail" href="mailto:mes@bigclab.com">메일로 보내기</a></div>
+</div></section>
+</main>
+
+<footer class="ft"><div class="w"><span>bigC company&nbsp;· 화면의 회사와 숫자는 가명과 예시입니다</span><a href="mailto:mes@bigclab.com">mes@bigclab.com</a></div></footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const SRC={"sc": "고르는 범위 3 · 11 · 18%는 제조업 ERP 도입 조사의 하위 · 중간 · 상위 재고 감소율입니다(Aberdeen Group, 「ERP in Manufacturing」 2011, 제조 기업 100여 곳 자기 응답). 업계 조사 값이고 저희 고객의 실적이 아니며, 보장하는 숫자가 아닙니다.", "tc": "36%는 MES를 쓰는 공장의 데이터 입력 시간 감소 평균(1996 조사), 75%는 같은 조사 1993년 평균, 25%는 1993년 응답 범위의 아래쪽입니다(MESA International, 「The Benefits of MES」 1997, 회원사 고객 공장 설문 · 표본 수는 밝히지 않은 조사). 업계 조사 값이고 저희 고객의 실적이 아니며, 보장하는 숫자가 아닙니다."};
+const num=id=>{const v=String($(id).value).replace(/[^\d.]/g,'');return v===''?null:+v};
+const f=x=>Math.round(x).toLocaleString('en-US');
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}시간 ${r}분`:`${h}시간`):`${r}분`};
+const st={sc:11,tc:36};
+const cur=()=>$('#cur').value;
+const money=x=>`${cur()} ${f(x)}`;
+function fmt(el){const pos=el.selectionStart,len=el.value.length;const raw=el.value.replace(/[^\d]/g,'');if(raw===''){el.value='';return}el.value=(+raw).toLocaleString('en-US');const d=el.value.length-len;try{el.setSelectionRange(pos+d,pos+d)}catch(e){}}
+function draw(){
+  const S=num('#i-stock')||0,D=num('#i-days')||0,O=num('#i-orders')||0,M=num('#i-min')||0,P=num('#i-staff')||0,X=num('#i-extra');
+  const W=num('#i-wage'),H=num('#i-hours')||0,R=num('#i-rate');
+  $$('.cu').forEach(e=>e.textContent=cur());
+  let h1,h2;
+  if(st.sc==null){h1=`<p class="pick">줄어드는 정도를 골라 주십시오</p><div class="fx"><b>계산식</b><span>재고 금액 ${f(S)} × 고른 정도</span><span>${f(D)}일 × (100% − 고른 정도)</span></div>`}
+  else{const free=S*st.sc/100,d2=Math.round(D*(1-st.sc/100));
+    h1=`<p class="lbl">재고가 ${st.sc}% 줄면 풀리는 돈&nbsp;· 한&nbsp;번</p><p class="big">${money(free)}</p><p class="sub2">재고 ${f(D)}일 치 → ${f(d2)}일 치</p>
+    <div class="fx"><b>계산식</b><span>재고 금액 ${f(S)} × ${st.sc}% = ${f(free)}</span><span>${f(D)}일 × ${100-st.sc}% = ${f(d2)}일</span></div>`+
+    (R?`<div class="add">이자를 넣으셨을 때&nbsp;· 한&nbsp;해에 덜 드는 이자 <span class="v">${money(free*R/100)}</span><div class="fx" style="margin-top:8px"><b>계산식</b><span>${f(free)} × ${R}% = ${f(free*R/100)}</span></div></div>`:'')}
+  if(st.tc==null){h2=`<p class="pick">줄어드는 정도를 골라 주십시오</p><div class="fx"><b>계산식</b><span>${f(O)}건 × ${f(M)}분 = ${hm(O*M)} × 고른 정도</span></div>`}
+  else{const mins=O*M,back=mins*st.tc/100,ex=(X&&P)?P*X*22*st.tc/100:0,tot=back+ex;
+    h2=`<p class="lbl">시간이 ${st.tc}% 줄면 한&nbsp;달에 돌려받는 시간</p><p class="big">${hm(back)}</p><p class="sub2">오더 입력 한&nbsp;달 ${hm(mins)} → ${hm(mins-back)}&nbsp;· 사무 인원 ${f(P)}명이 나눠 쓰던 시간</p>
+    <div class="fx"><b>계산식</b><span>${f(O)}건 × ${f(M)}분 = ${hm(mins)}</span><span>${hm(mins)} × ${st.tc}% = ${hm(back)}</span></div>`+
+    (ex?`<div class="add">진행 확인&nbsp;· 회신&nbsp;· 보고 시간을 넣으셨을 때 <span class="chip">추정</span><br>더 돌려받는 시간 <span class="v">${hm(ex)}</span>&nbsp;· 합쳐서 한&nbsp;달 ${hm(tot)}<div class="fx" style="margin-top:8px"><b>계산식</b><span>${f(P)}명 × ${f(X)}분 × 22일 × ${st.tc}% = ${hm(ex)}</span></div><p class="src">입력 시간 조사 값을 진행 확인&nbsp;· 회신&nbsp;· 보고에도 그대로 쓴 저희 추정입니다. 조사가 잰 범위 밖입니다.</p></div>`:'')+
+    (W&&H?`<div class="add">인건비를 넣으셨을 때&nbsp;· 돌려받는 시간의 값 <span class="v">${money(tot/60*W/H)}</span> / 달<div class="fx" style="margin-top:8px"><b>계산식</b><span>${hm(tot)} × (${f(W)} ÷ ${f(H)}시간)</span></div></div>`:'')}
+  let sm;
+  if(st.sc==null||st.tc==null){sm=`<p class="pick">위 두 갈래에서 줄어드는 정도를 골라 주십시오</p>`}
+  else{const free=S*st.sc/100,mins=O*M,ex=(X&&P)?P*X*22*st.tc/100:0,tot=mins*st.tc/100+ex,yh=tot*12,money2=(W&&H)?tot/60*W/H*12:0,int=R?free*R/100:0;
+    const yr=(money2||int)?`<p class="big">${money(money2+int)}</p><p class="sub2">${money2?`돌려받는 시간 한&nbsp;해 ${hm(yh)}의 값`:''}${money2&&int?' + ':''}${int?'덜&nbsp;드는&nbsp;이자':''}</p>`
+      :`<p class="big">${hm(yh)}</p><p class="sub2">돌려받는 시간 · 인건비를 넣으시면 돈으로 바꿔 보여 드립니다</p>`;
+    sm=`<div class="sg"><div><p class="lbl">한&nbsp;번 풀리는 현금<small>재고에서</small></p><p class="big">${money(free)}</p><p class="sub2">재고가 ${st.sc}% 줄 때</p></div><div><p class="lbl">해마다 돌아오는 것<small>한&nbsp;해 기준</small></p>${yr}</div></div>
+    <p class="sn2">두 숫자는 더하지 않습니다. 현금은 한&nbsp;번 풀리고, 시간은 해마다 돌아옵니다.</p>`}
+  $('#sum').innerHTML=sm;
+  $('#o1').innerHTML=h1;$('#o2').innerHTML=h2;
+  $('#s1').innerHTML=SRC.sc;$('#s2').innerHTML=SRC.tc;
+}
+$$('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k,v=+b.dataset.v;st[k]=st[k]===v?null:v;
+  g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===st[k])));draw();
+  const o=g.parentElement.querySelector('.big');if(o){o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash')}}));
+$$('.fld input').forEach(el=>el.addEventListener('input',()=>{if(el.inputMode==='numeric')fmt(el);draw()}));
+$('#cur').addEventListener('change',draw);
+draw();
+
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
+$$('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
+const nav=$$('.nav a');const secs=nav.map(a=>$(a.getAttribute('href')));
+addEventListener('scroll',()=>{let k=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)k=i});nav.forEach((a,i)=>a.classList.toggle('on',i===k))},{passive:true});
+
+const R=document.documentElement;try{const t=localStorage.getItem('bigc-theme');if(t)R.dataset.theme=t}catch(e){}
+$('#theme').addEventListener('click',()=>{const dark=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=dark?'light':'dark';try{localStorage.setItem('bigc-theme',R.dataset.theme)}catch(e){}});
+$('#mail').href=`mailto:mes@bigclab.com?subject=${encodeURIComponent('우리 품목으로 바꿔 보기 (MES 안내)')}&body=${encodeURIComponent('만드는 품목:\n쓰는 원자재:\n한&nbsp;달 오더 수(대략):')}`;
+window.__guide={st,draw};
+})();
+</script>
+</body>
+</html>
