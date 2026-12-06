@@ -127,6 +127,64 @@ tr.click:hover td{background:var(--bg)}
   .dlg .panel{border-radius:20px}
 }
 
+/* WO-382 직원에게 지시 */
+.mgrid{display:grid;gap:12px;align-items:start}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:18px 0 8px;font-size:15px;font-weight:700}
+.sh:first-of-type{margin-top:4px}
+.sh i{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.sh small{font-size:13px;font-weight:500;color:var(--sub)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cats button,.to button{height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.cats button[aria-pressed="true"],.to button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.to button small{font-weight:500;opacity:.75;margin-left:4px}
+.plist{display:grid;gap:6px}
+.pi{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:12px;background:var(--bg);text-align:left;font-size:15px;line-height:1.45;border:1.5px solid transparent}
+.pi[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.pi::before{content:'';width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.pi[aria-pressed="true"]::before{border-color:var(--acc);background:radial-gradient(var(--acc) 0 45%,transparent 50%)}
+textarea{width:100%;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;resize:vertical;min-height:84px}
+textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}
+.ex button{height:44px;padding:0 12px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tip{margin-top:8px;font-size:14px;line-height:1.5;border-radius:12px;padding:10px 12px;background:var(--warn-soft);color:var(--warn)}
+.to{display:flex;flex-wrap:wrap;gap:6px}
+.to .lbl{width:100%;font-size:13px;color:var(--sub);margin-top:4px}
+.pv{display:grid;gap:8px}
+.pv .empty{font-size:14px;color:var(--sub);background:var(--bg);border-radius:12px;padding:14px}
+.lc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.lc .lh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--sub);margin-bottom:4px}
+.lc .lh b{color:var(--ink);font-size:14px}
+.lc .tx{font-size:16px;line-height:1.5;color:var(--ink)}
+.lc .bk{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);font-size:14px;color:var(--ink2)}
+.lc .bk span{display:block;font-size:13px;color:var(--sub);font-weight:600}
+.sendrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.sendrow .btn.pri{min-width:180px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.replying{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:var(--acc-soft);border-radius:12px;padding:6px 6px 6px 12px;margin-top:4px}
+.replying b{color:var(--acc)}
+.smi{padding:14px 0;border-bottom:1px solid var(--line)}
+.smi:last-child{border-bottom:0}
+.smi .top2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
+.smi .ko{font-size:15px;font-weight:600;margin:6px 0 8px;line-height:1.5}
+.smi .new{animation:fade .6s var(--ease)}
+.meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .5s var(--ease)}
+.counts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--ink2)}
+.counts b{font-variant-numeric:tabular-nums}
+.counts .lk{margin-left:auto;height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--acc)}
+.qa{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:4px 10px;background:var(--bg);border-radius:12px;padding:12px;margin-top:8px}
+.qa .nm i{width:30px;height:30px}
+.qa .qb b{font-weight:600}
+.qa .qb .dim{font-size:13px;margin-left:6px}
+.qa .qb p{font-size:15px;margin-top:2px}
+.qa .qb small{display:block;font-size:13px;color:var(--sub);margin-top:4px}
+.qa .act{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qa.done{opacity:.7}
+.wl{display:grid}.wr{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}.wr:last-child{border-bottom:0}.wc{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;padding-left:40px}.wq{font-size:14px;color:var(--ink2);padding-left:40px}@media (min-width:760px){.wr{grid-template-columns:200px minmax(0,1fr);align-items:center}.wc,.wq{padding-left:0}.wq{grid-column:2}}
+@media (min-width:760px){.mgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media (max-width:420px){.tabs{gap:4px}.tab{padding:0 10px;font-size:14px}.tab .n{margin-left:4px;padding:0 5px;min-width:18px}#v-msg h2{flex-wrap:wrap}#v-msg h2 small{width:100%}}
+.replying[hidden]{display:none}
+
 td{white-space:nowrap}td:last-child{white-space:normal}
 /* WO-379 #698b: black head, orange accent */
 header.top{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9F;--dim:#A39A8F;--line:#2E2A26;--line2:#45403A;--acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--logo-ink:#F5F1EA;--logo-sub:#B3AA9F;color-scheme:dark;background:#111111!important;color:var(--ink);border-bottom-color:#2E2A26!important}
@@ -144,6 +202,7 @@ header.top{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9
   <div class="head"><div><h1>12월 6일 일요일</h1><p>직원 10명 · 오늘 근무 9명 · 쉬는 날 1명</p></div></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-v="today">오늘</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="msg"><span class="only-pc-i">직원에게 </span>지시<span class="n" id="msg-n" hidden>0</span></button>
     <button class="tab" role="tab" aria-selected="false" data-v="period">급여 기간</button>
     <button class="tab" role="tab" aria-selected="false" data-v="todo">확인할 기록<span class="n" id="todo-n">4</span></button>
   </div>
@@ -160,6 +219,34 @@ header.top{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9
       <h2>오늘 누가&nbsp;·&nbsp;몇&nbsp;시 <small>이름을 누르면 이번 기간 기록이 열려요</small></h2>
       <table class="only-pc"><thead><tr><th>직원</th><th>근무 예정</th><th class="r">출근</th><th class="r">퇴근</th><th>상태</th><th>위치</th><th>서명</th></tr></thead><tbody id="today-t"></tbody></table>
       <div class="rows only-ph" id="today-l"></div>
+    </div>
+  </section>
+
+  <!-- msg (WO-382) -->
+  <section class="view" id="v-msg">
+    <div class="mgrid">
+      <div class="card" id="compose">
+        <h2>직원에게 지시 <small>한국어로 쓰면 직원 휴대폰에는 그 직원이 고른 말로 보여요</small></h2>
+        <div class="sh"><i>1</i>자주 쓰는 지시 <span class="chip ok">미리 다듬은 번역</span></div>
+        <div class="cats" id="cats" role="group" aria-label="지시 묶음"></div>
+        <div class="plist" id="plist"></div>
+        <div class="sh"><i>2</i>직접 쓰기 <span class="chip warn">기계 번역 · 아래에서 뜻 확인</span></div>
+        <label for="free" class="note" style="display:block;margin:0 0 6px">짧은 문장 하나에 지시 하나씩 쓰면 번역이 정확해요.</label>
+        <textarea id="free" rows="3" placeholder="예: 오늘 6시에 단체 손님 12명 와요."></textarea>
+        <div class="ex" id="ex"><span>시안에서 옮겨 볼 수 있는 예시</span></div>
+        <p class="tip" id="tip" hidden></p>
+        <div class="sh"><i>3</i>받는 사람</div>
+        <div class="to" id="to"></div>
+        <div class="replying" id="replying" hidden></div>
+        <div class="sh"><i>4</i>직원이 받는 글 <small>보내기 전에 「한국어로 다시」 줄로 뜻을 확인하세요</small></div>
+        <div class="pv" id="pv"></div>
+        <div class="sendrow"><button class="btn pri" type="button" id="msend" disabled>보내기</button><span class="note" id="msendmsg" aria-live="polite" style="margin:0"></span></div>
+      </div>
+      <div class="card">
+        <h2>보낸 지시 <small>누가 읽었는지, 질문이 있는지 봐요</small></h2>
+        <div id="sent"></div>
+        <div class="lockrow"><button class="btn sec sm" type="button" id="mreset">시안 처음으로</button><span>보낸 지시는 이 기기의 브라우저에만 남아요.</span></div>
+      </div>
     </div>
   </section>
 
@@ -209,6 +296,13 @@ header.top{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9
   <table><thead><tr><th>날짜</th><th class="r">출근</th><th class="r">퇴근</th><th class="r">시간</th><th>서명</th></tr></thead><tbody id="dlg-t"></tbody></table>
 </div></div>
 
+<div class="dlg dlg2" id="dlg2" role="dialog" aria-modal="true" aria-labelledby="dlg2-h"><div class="panel">
+  <div class="ph"><h2 id="dlg2-h" style="font-size:16px;margin:0">누가 읽었나</h2><button class="x" type="button" id="dlg2-x" aria-label="닫기">×</button></div>
+  <p class="note" id="dlg2-p" style="margin:0 0 10px"></p>
+  <div class="wl" id="dlg2-t"></div>
+</div></div>
+
+<script src="msg.js"></script>
 <script>
 (function(){
   var root=document.documentElement;
@@ -345,11 +439,72 @@ header.top{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9
   document.getElementById('x-sum').onclick=function(){var name='Tension_DTR_'+PN[P]+'.xlsx',a=document.createElement('a');a.href=URL.createObjectURL(book());a.download=name;document.body.appendChild(a);a.click();a.remove();
     document.getElementById('x-msg').textContent=name+' 받았어요.'};
   window.__book=book;
+
+  // ---- msg (WO-382): owner writes Korean, each staff member reads their own language ----
+  var M={cat:'close',p:null,f:null,to:'all',reply:null};
+  var LN={fil:'Filipino',en:'English'};
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function rcOf(to){return MSG.GROUPS.some(function(g){return g.id===to})?MSG.members(to):[to]}
+  function renderCats(){document.getElementById('cats').innerHTML=MSG.CATS.map(function(c){return '<button type="button" data-cat="'+c.id+'" aria-pressed="'+(M.cat===c.id)+'">'+c.ko+'</button>'}).join('');
+    document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){M.cat=b.dataset.cat;renderCats();renderPresets()}})}
+  function renderPresets(){document.getElementById('plist').innerHTML=MSG.PRESETS.filter(function(x){return x.c===M.cat}).map(function(x){return '<button type="button" class="pi" data-pid="'+x.id+'" aria-pressed="'+(M.p===x.id)+'">'+x.ko+'</button>'}).join('');
+    document.querySelectorAll('[data-pid]').forEach(function(b){b.onclick=function(){M.p=M.p===b.dataset.pid?null:b.dataset.pid;M.f=null;document.getElementById('free').value='';renderPresets();renderTip();renderPv()}})}
+  var EXL={group:'단체 손님 12명',salt:'파스타 소금 줄이기',yuzu:'유자청 품절',by530:'5시 반까지'};
+  document.getElementById('ex').insertAdjacentHTML('beforeend',MSG.FREE.map(function(x){return '<button type="button" data-ex="'+x.id+'">'+EXL[x.id]+'</button>'}).join(''));
+  document.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){var x=MSG.FBY[b.dataset.ex];document.getElementById('free').value=x.ko;onFree()}});
+  var freeEl=document.getElementById('free');freeEl.addEventListener('input',onFree);
+  function onFree(){var v=freeEl.value.trim(),m=MSG.match(v);M.f=m?m.id:null;if(v){M.p=null;renderPresets()}renderTip();renderPv()}
+  function renderTip(){var v=freeEl.value.trim(),t=document.getElementById('tip'),w=MSG.vague(v);
+    if(v&&w.length){t.hidden=false;t.textContent='「'+w.join('」 「')+'」 같은 말은 옮기면 뜻이 흐려져요. 무엇을, 언제까지 할지 적어 주세요.'}
+    else if(v&&!M.f){t.hidden=false;t.textContent='시안에서는 위 예시 문장만 옮겨져요. 실제로 만들면 쓰신 문장이 바로 영어와 필리핀어로 바뀌어요.'}
+    else t.hidden=true}
+  function renderTo(){var h=MSG.GROUPS.map(function(g){return '<button type="button" data-to="'+g.id+'" aria-pressed="'+(M.to===g.id)+'">'+g.ko+'<small>'+MSG.members(g.id).length+'명</small></button>'}).join('');
+    h+='<span class="lbl">한 사람에게</span>'+MSG.STAFF.map(function(x){return '<button type="button" data-to="'+x.n+'" aria-pressed="'+(M.to===x.n)+'">'+x.n+'<small>'+x.r+'</small></button>'}).join('');
+    var el=document.getElementById('to');el.innerHTML=h;el.querySelectorAll('[data-to]').forEach(function(b){b.onclick=function(){M.to=b.dataset.to;if(M.reply&&M.reply.n!==M.to)M.reply=null;renderTo();renderPv()}});
+    var r=document.getElementById('replying');r.hidden=!M.reply;if(M.reply)r.innerHTML='<span><b>'+M.reply.n+'</b>의 질문에 회신하는 중이에요.</span><button class="btn sec sm" type="button" id="rcancel">그만두기</button>';
+    if(M.reply)document.getElementById('rcancel').onclick=function(){M.reply=null;renderTo()}}
+  function cur(){return M.p?{p:M.p}:M.f?{f:M.f}:null}
+  function renderPv(){var o=cur(),pv=document.getElementById('pv'),btn=document.getElementById('msend'),rc=rcOf(M.to);
+    if(!o){pv.innerHTML='<p class="empty">1에서 지시를 고르거나 2에 쓰시면, 직원이 받을 글이 여기에 보여요.</p>';btn.disabled=true;btn.textContent='보내기';return}
+    var src=o.p?MSG.PBY[o.p]:MSG.FBY[o.f],by={fil:[],en:[]};rc.forEach(function(n){by[MSG.BY[n].l].push(n)});
+    pv.innerHTML=['fil','en'].filter(function(l){return by[l].length}).map(function(l){var who=by[l].length>3?by[l].slice(0,3).join(', ')+' 외 '+(by[l].length-3)+'명':by[l].join(', ');
+      return '<div class="lc"><div class="lh"><b>'+LN[l]+'</b><span>'+who+'</span><span class="chip '+(o.p?'ok':'warn')+'">'+(o.p?'미리 다듬은 번역':'기계 번역')+'</span></div><p class="tx" lang="'+l+'">'+esc(src[l])+'</p><p class="bk"><span>한국어로 다시</span>'+esc(src.bk[l])+'</p></div>'}).join('');
+    btn.disabled=false;btn.textContent='보내기 · '+rc.length+'명'}
+  document.getElementById('msend').onclick=function(){var o=cur();if(!o)return;var rc=rcOf(M.to),m=MSG.send(o,M.to,rc,M.reply);
+    document.getElementById('msendmsg').textContent=rc.length+'명에게 보냈어요. 오른쪽 「보낸 지시」에서 읽음이 바뀌어요.';
+    M.p=null;M.f=null;M.reply=null;freeEl.value='';renderPresets();renderTip();renderTo();renderPv();renderSent(m&&m.id)};
+  function staffCell(n){var x=MSG.BY[n];return '<div class="nm"><i>'+n[0]+'</i><span><b>'+n+'</b><small>'+x.r+'</small></span></div>'}
+  function renderSent(fresh){var s=MSG.load(),open=0,h='';
+    s.msgs.slice().sort(function(a,b){return MSG.order(b.at)-MSG.order(a.at)}).forEach(function(m){var c=MSG.stats(m);open+=c.open;
+      var to=m.rc.length===1&&!MSG.GROUPS.some(function(g){return g.id===m.to})?m.to:MSG.toLabel(m,'ko')+' '+c.n+'명';
+      h+='<div class="smi'+(m.id===fresh?' new':'')+'"><div class="top2"><span class="chip">'+to+'</span><span>'+MSG.when(m.at,'ko')+'</span><span class="chip '+(m.p?'ok':'warn')+'">'+(m.p?'미리 다듬은 번역':'기계 번역')+'</span></div>'+
+        '<p class="ko">'+esc(MSG.text(m,'ko'))+'</p><div class="meter" aria-hidden="true"><i style="width:'+Math.round(c.read/c.n*100)+'%"></i></div>'+
+        '<div class="counts"><span>읽음 <b>'+c.read+'/'+c.n+'</b></span><span>알겠어요 <b>'+c.ack+'</b></span><span>질문 <b>'+c.q+'</b></span><button type="button" class="lk" data-who="'+m.id+'">누가 읽었나</button></div>';
+      m.rc.forEach(function(n){var q=(m.st[n]||{}).q;if(!q)return;
+        h+='<div class="qa'+(q.done?' done':'')+'">'+staffCell(n).replace('<span><b>'+n+'</b><small>'+MSG.BY[n].r+'</small></span>','')+'<div class="qb"><b>'+n+'</b><span class="dim">'+MSG.when(q.at,'ko')+'</span>'+
+          '<p>'+(q.ko?esc(q.ko):esc(q.t))+'</p><small>'+(q.own?'직원이 직접 쓴 글이에요. 실제로 만들면 한국어로 옮겨져요.':'원문('+LN[q.l]+') · '+esc(q.t))+'</small></div>'+
+          '<div class="act">'+(q.done?'<span class="chip ok">회신함</span>':'<button class="btn sec sm" type="button" data-reply="'+m.id+'" data-rn="'+n+'">'+n+'에게 회신</button>')+'</div></div>'})
+      h+='</div>'});
+    document.getElementById('sent').innerHTML=h;var b=document.getElementById('msg-n');b.textContent=open;b.hidden=!open;
+    document.querySelectorAll('[data-who]').forEach(function(x){x.onclick=function(){openWho(x.dataset.who)}});
+    document.querySelectorAll('[data-reply]').forEach(function(x){x.onclick=function(e){e.stopPropagation();M.reply={id:x.dataset.reply,n:x.dataset.rn};M.to=x.dataset.rn;renderTo();renderPv();
+      document.getElementById('compose').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){freeEl.focus({preventScroll:true})},400)}})}
+  function openWho(id){var s=MSG.load(),m=MSG.get(s,id),h='';document.getElementById('dlg2-p').textContent=MSG.when(m.at,'ko')+' · '+MSG.text(m,'ko');
+    m.rc.forEach(function(n){var x=m.st[n]||{},st=MSG.BY[n];
+      h+='<div class="wr">'+staffCell(n)+'<div class="wc"><span class="dim">'+LN[st.l]+'</span>'+(x.read?'<span>읽음 '+MSG.when(x.read,'ko').replace(/^오늘 /,'')+'</span>':'<span class="chip'+(st.off?'':' warn')+'">'+(st.off?'쉬는 날':'아직 안 읽음')+'</span>')+(x.ack?'<span class="chip ok">알겠어요 '+MSG.when(x.ack,'ko').replace(/^오늘 /,'')+'</span>':'')+'</div>'+(x.q?'<p class="wq">질문 · '+esc(x.q.ko||x.q.t)+'</p>':'')+'</div>'});
+    document.getElementById('dlg2-t').innerHTML=h;document.getElementById('dlg2').classList.add('on')}
+  document.getElementById('dlg2-x').onclick=function(){document.getElementById('dlg2').classList.remove('on')};
+  document.getElementById('dlg2').onclick=function(e){if(e.target.id==='dlg2')this.classList.remove('on')};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('dlg2').classList.remove('on')});
+  document.getElementById('mreset').onclick=function(){MSG.reset();M={cat:'close',p:null,f:null,to:'all',reply:null};freeEl.value='';renderCats();renderPresets();renderTip();renderTo();renderPv();renderSent();document.getElementById('msendmsg').textContent=''};
+  MSG.on(function(){renderSent()});setInterval(function(){if(document.getElementById('v-msg').classList.contains('on'))renderSent()},30000);
+  renderCats();renderPresets();renderTo();renderPv();renderSent();
   // ---- tabs ----
   function tab(v){document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.v===v)});document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)})}
   document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){tab(t.dataset.v)}});
   renderToday();renderPeriod();renderTodo();
   var q=new URLSearchParams(location.search);if(q.get('tab'))tab(q.get('tab'));if(q.get('open'))openDlg(+q.get('open'));
+  if(q.get('pick')){M.p=q.get('pick');M.cat=MSG.PBY[M.p].c;renderCats();renderPresets();renderPv()}if(q.get('free')){freeEl.value=MSG.FBY[q.get('free')].ko;onFree()}if(q.get('who'))openWho(q.get('who'));
 })();
 </script>
 </body>
