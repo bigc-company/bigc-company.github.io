@@ -570,7 +570,7 @@ const hours = () => '<div style="padding:4px 16px 14px"><div class="sb" style="m
 
 const S = {
  restaurant: {
-  n:'Restaurants', q:"Every branch's sales and stock on one screen.", fr:'₱55,000', page:'restaurant.html', url:'sample · Kusina Group · cash count',
+  n:'Restaurants', q:"Every branch's sales and stock on one screen.", fr:'₱65,000', page:'restaurant.html', url:'sample · Kusina Group · cash count',
   title:'Cash count', sub:'Every branch, every shift, POS cash vs the count',
   notes:[['PC · Owner','Every shift at every branch in one list: POS cash, the count and the difference. Short shifts turn red.'],['Phone · Branch manager','The manager counts the drawer bill by bill and sends it. The phone shows the POS cash to match.'],['Both screens update','When a count comes in, the owner\'s screen changes with it. Shifts not yet counted stay grey.']],
   pc(){ return side('Kusina Group','Sample · 4 branches',[{t:'Today'},{t:'Branches'},{t:'Cash count',on:1,n:1},{t:'Stock',n:2},{t:'Transfers'},{t:'Delivery payouts',n:1},'STAFF',{t:'Staff'},{t:'Time records'},'SETTINGS',{t:'Branch setup'},{t:'POS data'}],['Owner','Admin'])+
@@ -593,7 +593,7 @@ const S = {
   ev:{t:'Ortigas night · count sent',x:'L. Lopez · ₱19,460 · matches the POS',sel:'tbody tr:nth-child(6)',fx(ap){ const r=ap.querySelector('tbody tr:nth-child(6)'); if(!r) return; const td=r.children; td[3].textContent='₱19,460'; td[4].textContent='0'; td[5].innerHTML=P(['ok','Matched']); const k=ap.querySelector('.kc:nth-child(2)'); k.classList.remove('warn'); k.querySelector('.v').innerHTML='8<small>/8</small>'; k.querySelector('.s').textContent='All shifts counted'; }}
  },
  grocery: {
-  n:'Grocery stores', q:'One stock count for your counter, GrabMart and foodpanda sales.', fr:'₱10,000', page:'grocery.html', url:'sample · Sari Fresh Mart · payout check',
+  n:'Grocery stores', q:'One stock count for your counter, GrabMart and foodpanda sales.', fr:'₱15,000', page:'grocery.html', url:'sample · Sari Fresh Mart · payout check',
   title:'Payout check', sub:'Apps and counter vs what reached the bank',
   notes:[['PC · Owner','Each app and the counter, matched to what reached the bank. Only the gaps stay red.'],['Phone · Staff','Staff see what is low or sold out on the shelf, and which apps you sell it on.'],['Both screens update','If staff add an item to the app fix list, the owner sees it on the same screen.']],
   pc(){ return side('Sari Fresh&nbsp;Mart','Sample · 1 store',[{t:'Today'},{t:'Orders'},{t:'Payout check',on:1,n:1},{t:'Stock',n:3},{t:'Reorder'},'APPS',{t:'GrabMart'},{t:'foodpanda'},'SETTINGS',{t:'Items and prices'},{t:'App reports'}],['Owner','Admin'])+
@@ -654,7 +654,7 @@ const S = {
   ev:{t:'K. Tanaka · booked a visit',x:'Dec 2, 10:00 · visa extension',sel:'.qi.on'}
  },
  factory: {
-  n:'Factories', q:'Track each work order with output your line staff enter on the shop floor.', fr:'₱35,000', page:'factory.html', url:'sample · plant · production today',
+  n:'Factories', q:'Track each work order with output your line staff enter on the shop floor.', fr:'₱40,000', page:'factory.html', url:'sample · plant · production today',
   title:'Production today', sub:'Each order with floor output, material and rejects',
   notes:[['PC · Office','Each order with its floor output, material and rejects in one line. Orders that will ship late turn red before ship day.'],['Phone · Line staff','Operators pick the loom and log a stop or restart in three taps. English, Korean or Vietnamese.'],['Both screens update','Enter it once on the floor, and the office screen and the wall TV both update.']],
   pc(){ const L=[['Loom 1','Running','92%'],['Loom 2','Running','88%'],['Loom 3','Running','90%'],['Loom 4','Waiting','yarn','id'],['Loom 5','Running','103%'],['Loom 6','Running','91%'],['Loom 7','Stopped','beam change','st'],['Loom 8','Running','98%'],['Loom 9','Running','86%'],['Loom 10','Running','90%'],['Loom 11','Stopped','check','st'],['Loom 12','Running','87%']];
