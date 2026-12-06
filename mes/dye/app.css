@@ -2,10 +2,10 @@
 /* MES 공통 뼈대 — 설계 와이어 공통 스타일 (WO-264 설계 몫, 2026-12-04)
    기준: 홍보/브랜드/디자인_기준선.md 쓰임 B(데모 안 앱) · 한글조판 스킬 기본 네 줄
    글꼴은 홍보/시안/인테리어_1단계/fonts 의 Pretendard 를 읽기만 한다. */
-@font-face{font-family:Pretendard;font-weight:400;font-display:block;src:url("fonts/Pretendard-Regular.woff2") format("woff2")}
-@font-face{font-family:Pretendard;font-weight:500;font-display:block;src:url("fonts/Pretendard-Medium.woff2") format("woff2")}
-@font-face{font-family:Pretendard;font-weight:600;font-display:block;src:url("fonts/Pretendard-SemiBold.woff2") format("woff2")}
-@font-face{font-family:Pretendard;font-weight:700;font-display:block;src:url("fonts/Pretendard-Bold.woff2") format("woff2")}
+@font-face{font-family:Pretendard;font-weight:400;font-display:block;src:url("fonts/Pretendard-Regular.s366.woff2") format("woff2")}
+@font-face{font-family:Pretendard;font-weight:500;font-display:block;src:url("fonts/Pretendard-Medium.s366.woff2") format("woff2")}
+@font-face{font-family:Pretendard;font-weight:600;font-display:block;src:url("fonts/Pretendard-SemiBold.s366.woff2") format("woff2")}
+@font-face{font-family:Pretendard;font-weight:700;font-display:block;src:url("fonts/Pretendard-Bold.s366.woff2") format("woff2")}
 
 :root{
   --bg:#F2F4F6; --card:#FFFFFF; --ink:#191F28; --ink2:#333D4B; --sub:#5B6573; --meta:#6B7684; --dim:#8B95A1;
