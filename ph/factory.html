@@ -6,9 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../_s/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_s/favicon-16.png">
 <link rel="apple-touch-icon" href="../_s/apple-touch-icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fonts/PretendardVariable.subset.91.woff2" crossorigin>
 <style>
 /* bigC company — English pages. Standard (261): Pretendard (WO-198: loaded from fonts/; Inter only for glyphs Pretendard lacks, e.g. ₱), grey page, white cards, one accent (#2B64E3, WO-198 AA), light/dark by device + switch. */
 /* WO-198: Pretendard (OFL, official dynamic subsets, fonts/ next to the page = site/ph/fonts/). Regenerate: 검수/WO-198/tools/fontcss.py */
@@ -36,6 +34,10 @@
 @font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.89.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.89.woff2) format('woff2');unicode-range:U+d,U+7c,U+ad6d,U+c9d1,U+d30c}
 @font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.90.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.90.woff2) format('woff2');unicode-range:U+b9c8,U+baa8,U+c120,U+c5b4,U+ce58,U+d06c,U+d2b8,U+d55c}
 @font-face{font-family:'Pretendard';font-style:normal;font-weight:45 920;font-display:swap;src:url(fonts/PretendardVariable.subset.91.woff2) format('woff2-variations'),url(fonts/PretendardVariable.subset.91.woff2) format('woff2');unicode-range:U+20-22,U+27-2a,U+2c-3b,U+3f,U+41-5d,U+61-7b,U+7d,U+a0-a1,U+ab,U+ad-ae,U+b7,U+bb,U+bf,U+2013-2014,U+201c-201d,U+2122,U+d558}
+/* WO-392: Inter self-hosted, only the glyphs Pretendard lacks and Inter has (was Google Fonts css2). Same Inter v20 outlines, wght axis kept. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Inter-latin.subset.woff2) format('woff2');unicode-range:U+2212}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Inter-latinext.subset.woff2) format('woff2');unicode-range:U+20B1}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Inter-vi.subset.woff2) format('woff2');unicode-range:U+1EBF,U+1EC7}
 :root{
   /* WO-198: AA 4.5:1 on every light surface (WO-191 partner values made shared) */
   --bg:#F2F4F6; --card:#FFFFFF; --card2:#F9FAFB; --ink:#191F28; --sub:#4E5968; --mute:#5F6977;
@@ -1011,14 +1013,17 @@ function gallery(root){
   }
   function stopBp(){ bpTimers.forEach(clearTimeout); bpTimers=[]; }
 
-  function setDev(v){ dev=v; show.className='show v-'+v; seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v));
+  // (WO-392) the phone and TV screens of the picked business, drawn when idle or when they are switched to
+  let later=null; const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1200}):setTimeout(f,200);
+  function rest(){ if(later===null) return; const k=later; later=null; render(show.querySelector('.phw'),k,'ph'); render(show.querySelector('.tvw'),k,'tv'); placeTap(); }
+  function setDev(v){ if(v!=='pc') rest(); dev=v; show.className='show v-'+v; seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v));
     zoom.hidden=(v==='ph'); zoom.textContent=(v==='tv'?'View the wall TV full size':'View the PC screen full size');
     requestAnimationFrame(()=>{ fitAll(show); placeTap(); }); }
   function pick(k, focus){
     cur=k; const s=S[k]; stopBp();
     root.querySelectorAll('.ib').forEach(b=>{ const on=b.dataset.k===k; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; if(on&&focus) b.focus(); });
     $('.tt').innerHTML=s.title+'<span class="smp">Sample data</span><span class="ts">'+s.sub+'</span>';
-    render(show.querySelector('.pcw'),k,'pc'); render(show.querySelector('.phw'),k,'ph'); render(show.querySelector('.tvw'),k,'tv');
+    render(show.querySelector('.pcw'),k,'pc'); later=k; if(dev!=='pc') rest(); else idle(rest);  // (WO-392) phone and TV screens are hidden in the PC view: drawn after the first paint
     const tvb=seg.querySelector('[data-v="tv"]'); tvb.hidden=!s.tv; if(!s.tv&&dev==='tv') setDev('pc');
     sig.innerHTML=''; tap.classList.remove('done'); hint.hidden=false; firing=false;
     $('.notes').innerHTML=s.notes.map(n=>'<div><p class="k2">'+n[0]+'</p><p>'+n[1]+'</p></div>').join('');
@@ -1247,5 +1252,5 @@ document.addEventListener('DOMContentLoaded',()=>{
   <span>Visits available in Metro Manila</span>
 </div></footer>
 
-<script src="../_s/config.js"></script><script src="../_s/shell.js" data-root="../" data-page="ph" data-trade="" data-region="ph" defer></script><p style="margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.6">© 2026 bigC company · 화면·문구·구성의 무단 복제와 배포를&nbsp;금합니다.</p></body>
+<script src="../_s/config.js" defer></script><script src="../_s/shell.js" data-root="../" data-page="ph" data-trade="" data-region="ph" defer></script><p style="margin:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.6">© 2026 bigC company · 화면·문구·구성의 무단 복제와 배포를&nbsp;금합니다.</p></body>
 </html>
