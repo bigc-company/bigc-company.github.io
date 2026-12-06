@@ -373,9 +373,9 @@ section{padding:56px 0}
 .ap .bn{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;padding:0 8px 18px;line-height:1.3}
 .ap .bn i{width:26px;height:26px;border-radius:8px;background:var(--a-acc);display:block;flex:none}
 .ap .bn small{display:block;font-weight:500;color:var(--a-mu);font-size:12px}
-.ap .sd a{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;color:var(--a-mu);text-decoration:none;font-size:14px}
-.ap .sd a.on{background:var(--a-acc-soft);color:var(--a-ink);font-weight:600}
-.ap .sd a em{font-style:normal;font-size:12px;font-weight:700;background:var(--a-bad);color:var(--on-bad);border-radius:10px;padding:0 7px;line-height:19px}
+.ap .sd .ni{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;color:var(--a-mu);text-decoration:none;font-size:14px}
+.ap .sd .ni.on{background:var(--a-acc-soft);color:var(--a-ink);font-weight:600}
+.ap .sd .ni em{font-style:normal;font-size:12px;font-weight:700;background:var(--a-bad);color:var(--on-bad);border-radius:10px;padding:0 7px;line-height:19px}
 .ap .gp{font-size:11px;letter-spacing:.06em;color:var(--a-mu);padding:16px 10px 6px;font-weight:600}
 .ap .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--a-ln);font-size:13px}
 .ap .me i{width:30px;height:30px;border-radius:50%;background:var(--a-ln);display:block}
@@ -750,7 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
 (function(){
 const P = s => '<span class="pl '+s[0]+'">'+s[1]+'</span>';
 const side = (brand, sub, items, me) => '<aside class="sd"><div class="bn"><i></i><div>'+brand+'<small>'+sub+'</small></div></div>'+
-  items.map(x => typeof x==='string' ? '<div class="gp">'+x+'</div>' : '<a class="'+(x.on?'on':'')+'">'+x.t+(x.n?'<em>'+x.n+'</em>':'')+'</a>').join('')+
+  items.map(x => typeof x==='string' ? '<div class="gp">'+x+'</div>' : '<span class="ni'+(x.on?' on':'')+'">'+x.t+(x.n?'<em>'+x.n+'</em>':'')+'</span>').join('')+
   '<div class="me"><i></i><div>'+me[0]+'<small>'+me[1]+'</small></div></div></aside>';
 const top = (h, d, ch, pb) => '<div class="tb"><h4>'+h+'</h4><span class="d">'+d+'</span><span class="sp"></span>'+(ch||[]).map(c=>'<span class="ch">'+c+'</span>').join('')+(pb?'<span class="pb">'+pb+'</span>':'')+'</div>';
 const kpis = a => '<div class="kp">'+a.map(k=>'<div class="kc '+(k.c||'')+'"><div class="l">'+k.l+'</div><div class="v">'+k.v+'</div><div class="s">'+k.s+'</div></div>').join('')+'</div>';
