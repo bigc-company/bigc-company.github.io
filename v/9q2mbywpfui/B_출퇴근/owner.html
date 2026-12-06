@@ -51,6 +51,7 @@ header.top .wrap{height:60px;display:flex;align-items:center;gap:14px}
 .kpi b{font-size:26px;font-weight:700;letter-spacing:-.02em}
 .kpi b small{font-size:15px;color:var(--sub);font-weight:600;margin-left:2px}
 .kpi.bad b{color:var(--bad)}
+.kpi:not(.bad) b{color:var(--acc)} /* WO-380 carry-over: warnings red, other key numbers orange */
 .grid2{display:grid;gap:12px}
 h2{font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 h2 small{font-size:13px;color:var(--sub);font-weight:500}
