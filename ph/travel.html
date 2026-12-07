@@ -1066,14 +1066,17 @@ setInterval(()=>{ if(RM||!document.querySelector('.tvp')) return; odo+=6+Math.ro
   const pc=Math.min(100,odo/460); document.querySelectorAll('.tvp .tpct').forEach(e=>e.textContent=Math.floor(pc));
   document.querySelectorAll('.tvp .tbar').forEach(e=>e.style.width=pc.toFixed(1)+'%'); },1000);
 
-document.addEventListener('DOMContentLoaded',()=>{
+// (WO-396) draw as soon as the page is parsed: DOMContentLoaded also waits for the deferred shell scripts, so on the live site
+// the first paint came without the gallery and the page below was pushed down when it arrived (CLS 0.64)
+const boot396=()=>{ if(boot396.done) return; boot396.done=true;
   document.querySelectorAll('[data-gal]').forEach(gallery);
   document.querySelectorAll('[data-thumb]').forEach(thumb);
   addEventListener('resize',()=>fitAll(document));
   if(location.hash==='#pricing') openPricing();
   document.addEventListener('click',e=>{ const a=e.target.closest('a[href="#pricing"]'); if(a) openPricing(); });
   addEventListener('hashchange',()=>{ if(location.hash==='#pricing') openPricing(); });
-});
+};
+if(document.readyState!=='loading') boot396(); else { document.addEventListener('readystatechange',()=>{ if(document.readyState!=='loading') boot396(); }); document.addEventListener('DOMContentLoaded',boot396); }
 })();
 </script>
 <title>bigC company · Travel and Golf Tours</title>
