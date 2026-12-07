@@ -1699,7 +1699,7 @@ var d=document,$=function(s,r){return (r||d).querySelector(s)},$$=function(s,r){
 var RM=matchMedia('(prefers-reduced-motion: reduce)');
 /* (WO-344) hero slider: chips (draft 11) · per-slide question block · each slide first drawn as a blueprint (draft 5 kick) */
 var vp=$('#slVp'),sl=$('#sl'),SS=$$('.sl-s',vp),N=SS.length,chips=$$('#slChips button'),kqs=$$('#kqs .kq'),cur=0,hold=false,user=false,inview=true,tm=null,pp=$('#slPause'),bpT=null;
-var STEP=RM.matches?4500:(KICK==='pieces'?6000:8000);/* (WO-345) pieces scene 2 s + 4 s to look; the blueprint took about 5 s */
+var STEP=4000;/* (728b) PC · 휴대폰 모두 한 장 4초 *//* (WO-345) pieces scene 2 s + 4 s to look; the blueprint took about 5 s */
 function go(i,smooth){cur=(i+N)%N;vp.scrollTo({left:cur*vp.clientWidth,behavior:(smooth&&!RM.matches)?'smooth':'auto'});mark()}
 function mark(){var ci=+SS[cur].dataset.ci;chips.forEach(function(b,k){b.setAttribute('aria-current',k===ci)});SS.forEach(function(s,k){s.setAttribute('aria-hidden',k!==cur);s.inert=k!==cur});
  kqs.forEach(function(q,k){q.hidden=k!==cur});clearTimeout(bpT);var at=cur;bpT=setTimeout(function(){if(at===cur){if(KICK==='pieces')kick(SS[cur]);else drawBP(SS[cur])}},420)}
