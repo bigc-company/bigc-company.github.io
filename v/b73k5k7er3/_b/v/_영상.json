@@ -1,0 +1,122 @@
+{
+ "check_ko": {
+  "frames": 193,
+  "used": 6,
+  "sec": 6.4,
+  "kb": 20
+ },
+ "check_en": {
+  "frames": 192,
+  "used": 5.99,
+  "sec": 6.4,
+  "kb": 22
+ },
+ "reply_ko": {
+  "frames": 340,
+  "used": 6.08,
+  "sec": 6.4,
+  "kb": 52
+ },
+ "reply_en": {
+  "frames": 339,
+  "used": 6.08,
+  "sec": 6.4,
+  "kb": 54
+ },
+ "map_ko": {
+  "frames": 507,
+  "used": 5.95,
+  "sec": 6.4,
+  "kb": 50
+ },
+ "map_en": {
+  "frames": 501,
+  "used": 5.94,
+  "sec": 6.4,
+  "kb": 50
+ },
+ "home": {
+  "frames": 281,
+  "used": 6.4,
+  "sec": 6.4,
+  "kb": 124
+ },
+ "shorts_ko": {
+  "frames": 257,
+  "used": 4.37,
+  "sec": 6.15,
+  "kb": 76
+ },
+ "shorts_en": {
+  "frames": 258,
+  "used": 4.37,
+  "sec": 6.1,
+  "kb": 74
+ },
+ "ai_ko": {
+  "frames": 391,
+  "used": 6.09,
+  "sec": 6.4,
+  "kb": 36
+ },
+ "ai_en": {
+  "frames": 393,
+  "used": 6.09,
+  "sec": 6.4,
+  "kb": 37
+ },
+ "qr": {
+  "frames": 273,
+  "used": 6.09,
+  "sec": 6.4,
+  "kb": 97
+ },
+ "clock": {
+  "frames": 249,
+  "used": 6.4,
+  "sec": 6.4,
+  "kb": 92
+ },
+ "msg": {
+  "frames": 266,
+  "used": 6.09,
+  "sec": 6.4,
+  "kb": 107
+ },
+ "social_ko": {
+  "frames": 284,
+  "used": 6.18,
+  "sec": 6.25,
+  "kb": 31
+ },
+ "social_en": {
+  "frames": 293,
+  "used": 6.2,
+  "sec": 6.25,
+  "kb": 33
+ },
+ "creator_ko": {
+  "frames": 361,
+  "used": 6.09,
+  "sec": 6.4,
+  "kb": 34
+ },
+ "creator_en": {
+  "frames": 360,
+  "used": 6.08,
+  "sec": 6.4,
+  "kb": 35
+ },
+ "shorts_sample_ko": {
+  "frames": 415,
+  "used": 9.4,
+  "sec": 12.3,
+  "kb": 172
+ },
+ "shorts_sample_en": {
+  "frames": 416,
+  "used": 9.4,
+  "sec": 12.05,
+  "kb": 173
+ }
+}
