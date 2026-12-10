@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>출퇴근 · 사장님 화면 (시안)</title>
+<style>
+@font-face{font-family:'Pretendard';font-weight:400;font-display:swap;src:url('../fonts/Pretendard-Regular.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:500;font-display:swap;src:url('../fonts/Pretendard-Medium.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:600;font-display:swap;src:url('../fonts/Pretendard-SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:700;font-display:swap;src:url('../fonts/Pretendard-Bold.woff2') format('woff2')}
+:root{--logo-ink:#0f1416;--logo-acc:#0b7a6e;--logo-sub:#58636a}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab}}:root[data-theme="dark"]{--logo-ink:#eef2f3;--logo-acc:#4fc1ae;--logo-sub:#9aa6ab}
+:root{--bg:#F8F5F0;--card:#FFFFFF;--ink:#141210;--ink2:#36302A;--sub:#655D55;--dim:#6E665E;--line:#E8E2DA;--line2:#D5CDC3;
+  --acc:#BA4C10;--acc-ink:#FFFFFF;--acc-soft:#FDF4EE;--ok:#0F7553;--ok-soft:#E6F4EE;--bad:#B8261F;--bad-soft:#FDECEB;--warn:#B45309;--warn-soft:#FEF3E2;
+  --sh:0 1px 2px rgba(25,31,40,.04),0 18px 48px -24px rgba(25,31,40,.18);--ease:cubic-bezier(.22,.8,.24,1);
+  --sans:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0D0C;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--dim:#9E968B;--line:#2B2724;--line2:#3D3833;
+  --acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--ok:#4CC79A;--ok-soft:#163328;--bad:#FF7A70;--bad-soft:#3A1E1C;--warn:#F5A84A;--warn-soft:#3A2A14;--sh:0 18px 48px -24px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0D0C;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--dim:#9E968B;--line:#2B2724;--line2:#3D3833;
+  --acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--ok:#4CC79A;--ok-soft:#163328;--bad:#FF7A70;--bad-soft:#3A1E1C;--warn:#F5A84A;--warn-soft:#3A2A14;--sh:0 18px 48px -24px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.025em;line-height:1.25}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn,.chip,.tab,.seg button{white-space:nowrap}
+.num,td.r{font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.sample{background:var(--ink);color:var(--bg);font-size:13px;padding:7px 0;line-height:1.4}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{height:60px;display:flex;align-items:center;gap:14px}
+.lockup{display:flex;align-items:center;margin-left:-6px;min-height:44px}
+.lockup svg{height:38px;width:auto}
+.store{font-size:14px;color:var(--sub);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.store b{color:var(--ink);font-weight:600}
+.icon-btn{flex-shrink:0;margin-left:auto;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.icon-btn svg{width:20px;height:20px}
+.head{padding:20px 0 6px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.head h1{font-size:28px;font-weight:700;letter-spacing:-.035em}
+.head p{font-size:14px;color:var(--sub)}
+.tabs{display:flex;gap:6px;margin:12px 0 14px;overflow-x:auto;scrollbar-width:none}
+.tab{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600;color:var(--ink2)}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tab .n{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--bad);color:#fff;font-size:13px;margin-left:6px;padding:0 6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab .n{color:#111111}}
+:root[data-theme="dark"] .tab .n{color:#111111}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--sub);font-weight:500}
+.kpi b{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.kpi b small{font-size:15px;color:var(--sub);font-weight:600;margin-left:2px}
+.kpi.bad b{color:var(--bad)}
+.kpi:not(.bad) b{color:var(--acc)} /* WO-380 carry-over: warnings red, other key numbers orange */
+.grid2{display:grid;gap:12px}
+h2{font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:13px;color:var(--sub);font-weight:500}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--sub);font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th.r,td.r{text-align:right}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;border-top:1px solid var(--line2);border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--bg)}
+.nm{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.nm i{width:30px;height:30px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;flex:none}
+.nm small{display:block;font-size:13px;color:var(--sub);font-weight:400;line-height:1.2}
+.nm b{font-weight:600;display:block;line-height:1.25}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:600;background:var(--bg);color:var(--ink2)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.sig{height:26px;width:72px;display:block}
+.sig path{stroke:var(--ink2)}
+.dim{color:var(--dim)}
+/* list rows (phone) */
+.rows{display:grid}
+.rowc{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.rowc:last-child{border-bottom:0}
+.rowc .meta{grid-column:1/-1;display:flex;gap:12px;font-size:13px;color:var(--sub);flex-wrap:wrap;padding-left:40px}
+.rowc .meta b{color:var(--ink);font-weight:600}
+.only-pc{display:none}.only-pc-i{display:none}.store{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* period */
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;align-items:center}
+.seg button{height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.pbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:600;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);color:var(--acc-ink)}
+.btn.sec{background:var(--card);border:1px solid var(--line2)}
+.btn.sm{height:44px;padding:0 14px;font-size:14px}
+.btn svg{width:18px;height:18px}
+.rules{font-size:13px;color:var(--sub);margin:-4px 0 12px}
+.lockrow{display:flex;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.export{display:grid;gap:8px;margin-top:12px}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.todo{display:grid;gap:8px}
+.todo .it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:12px 14px}
+.todo .it b{font-weight:600;display:block}
+.todo .it span{font-size:13px;color:var(--sub)}
+.todo .it.done{opacity:.55}
+.todo .it.done .btn{pointer-events:none}
+/* drawer */
+.fl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.fl:empty{display:none}
+.dlg td{white-space:normal}
+.dlg{position:fixed;inset:0;z-index:50;display:none;background:rgba(15,20,25,.45);align-items:end;justify-content:center}
+.dlg.on{display:flex}
+.dlg .panel{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;animation:up .3s var(--ease)}
+.dlg .ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dlg .ph .x{margin-left:auto;width:44px;height:44px;border-radius:999px;background:var(--bg);display:grid;place-items:center;font-size:20px}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.view{display:none}.view.on{display:block;animation:fade .3s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.view.on,.dlg .panel{animation:none}.btn{transition:none}}
+.foot{padding:28px 0;font-size:13px;color:var(--sub)}
+@media (min-width:760px){
+  header.top .wrap{height:72px}
+  .lockup svg{height:45px}
+  .head h1{font-size:34px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .only-pc{display:table}
+  .only-ph{display:none}.only-pc-i{display:inline}
+  .export{grid-template-columns:auto auto;justify-content:start}
+  .dlg{align-items:center}
+  .dlg .panel{border-radius:20px}
+}
+
+/* WO-382 직원에게 지시 */
+.mgrid{display:grid;gap:12px;align-items:start}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:18px 0 8px;font-size:15px;font-weight:700}
+.sh:first-of-type{margin-top:4px}
+.sh i{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.sh small{font-size:13px;font-weight:500;color:var(--sub)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cats button,.to button{height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.cats button[aria-pressed="true"],.to button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.to button small{font-weight:500;opacity:.75;margin-left:4px}
+.plist{display:grid;gap:6px}
+.pi{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:12px;background:var(--bg);text-align:left;font-size:15px;line-height:1.45;border:1.5px solid transparent}
+.pi[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.pi::before{content:'';width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.pi[aria-pressed="true"]::before{border-color:var(--acc);background:radial-gradient(var(--acc) 0 45%,transparent 50%)}
+textarea{width:100%;font:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;resize:vertical;min-height:84px}
+textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}
+.ex button{height:44px;padding:0 12px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tip{margin-top:8px;font-size:14px;line-height:1.5;border-radius:12px;padding:10px 12px;background:var(--warn-soft);color:var(--warn)}
+.to{display:flex;flex-wrap:wrap;gap:6px}
+.to .lbl{width:100%;font-size:13px;color:var(--sub);margin-top:4px}
+.pv{display:grid;gap:8px}
+.pv .empty{font-size:14px;color:var(--sub);background:var(--bg);border-radius:12px;padding:14px}
+.lc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.lc .lh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--sub);margin-bottom:4px}
+.lc .lh b{color:var(--ink);font-size:14px}
+.lc .tx{font-size:16px;line-height:1.5;color:var(--ink)}
+.lc .bk{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);font-size:14px;color:var(--ink2)}
+.lc .bk span{display:block;font-size:13px;color:var(--sub);font-weight:600}
+.sendrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.sendrow .btn.pri{min-width:180px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.replying{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:var(--acc-soft);border-radius:12px;padding:6px 6px 6px 12px;margin-top:4px}
+.replying b{color:var(--acc)}
+.smi{padding:14px 0;border-bottom:1px solid var(--line)}
+.smi:last-child{border-bottom:0}
+.smi .top2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
+.smi .ko{font-size:15px;font-weight:600;margin:6px 0 8px;line-height:1.5}
+.smi .new{animation:fade .6s var(--ease)}
+.meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .5s var(--ease)}
+.counts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;color:var(--ink2)}
+.counts b{font-variant-numeric:tabular-nums}
+.counts .lk{margin-left:auto;height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--acc)}
+.qa{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:4px 10px;background:var(--bg);border-radius:12px;padding:12px;margin-top:8px}
+.qa .nm i{width:30px;height:30px}
+.qa .qb b{font-weight:600}
+.qa .qb .dim{font-size:13px;margin-left:6px}
+.qa .qb p{font-size:15px;margin-top:2px}
+.qa .qb small{display:block;font-size:13px;color:var(--sub);margin-top:4px}
+.qa .act{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qa.done{opacity:.7}
+.wl{display:grid}.wr{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}.wr:last-child{border-bottom:0}.wc{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;padding-left:40px}.wq{font-size:14px;color:var(--ink2);padding-left:40px}@media (min-width:760px){.wr{grid-template-columns:200px minmax(0,1fr);align-items:center}.wc,.wq{padding-left:0}.wq{grid-column:2}}
+@media (min-width:760px){.mgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media (max-width:420px){.tabs{gap:4px}.tab{padding:0 10px;font-size:14px}.tab .n{margin-left:4px;padding:0 5px;min-width:18px}#v-msg h2{flex-wrap:wrap}#v-msg h2 small{width:100%}}
+.replying[hidden]{display:none}
+
+td{white-space:nowrap}td:last-child{white-space:normal}
+/* WO-379 #698b: black head, orange accent */
+header.top{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9F;--dim:#A39A8F;--line:#2E2A26;--line2:#45403A;--acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--logo-ink:#F5F1EA;--logo-sub:#B3AA9F;color-scheme:dark;background:#111111!important;color:var(--ink);border-bottom-color:#2E2A26!important}
+</style>
+</head>
+<body>
+<div class="sample" role="note"><div class="wrap">시안이에요. 가게 이름은 실제, 직원 이름 · 시간 · 기록은 예시예요. 기준 날짜 12월 6일(일) 오후 2시 20분.</div></div>
+<header class="top"><div class="wrap">
+  <a class="lockup" href="#" aria-label="bigC company"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 319.37 87" width="165.2" height="45" role="img" aria-label="bigC company"><g transform="translate(14.5 14.5) scale(0.58)" fill="none" stroke-width="18" stroke-linecap="butt"><path d="M74.51 70.57A32 32 0 0 1 38.01 79.67" stroke="var(--logo-ink)"/><path d="M32.11 76.53A32 32 0 0 1 21.75 34.98" stroke="var(--logo-ink)"/><path d="M25.49 29.43A32 32 0 0 1 74.51 29.43" stroke="var(--logo-acc)"/></g><path d="M99.23 58.624Q96.17099999999999 58.624 94.119 57.199Q92.06700000000001 55.774 91.0315 53.323Q89.996 50.872 89.996 47.794000000000004Q89.996 44.716 91.02199999999999 42.265Q92.048 39.81400000000001 94.043 38.389Q96.038 36.964 98.964 36.964Q101.90899999999999 36.964 104.094 38.370000000000005Q106.279 39.776 107.4855 42.2175Q108.69200000000001 44.659000000000006 108.69200000000001 47.794000000000004Q108.69200000000001 50.872 107.50450000000001 53.323Q106.31700000000001 55.774 104.18900000000001 57.199Q102.061 58.624 99.23 58.624ZM89.122 58.054V30.694000000000003H94.328V43.994H93.682V58.054ZM98.394 54.026Q100.066 54.026 101.13 53.19Q102.194 52.354 102.707 50.938500000000005Q103.22 49.523 103.22 47.794000000000004Q103.22 46.084 102.688 44.6685Q102.156 43.253 101.0445 42.4075Q99.93299999999999 41.562 98.204 41.562Q96.589 41.562 95.5915 42.341Q94.594 43.120000000000005 94.138 44.526Q93.682 45.932 93.682 47.794000000000004Q93.682 49.656000000000006 94.138 51.062000000000005Q94.594 52.468 95.6295 53.247Q96.66499999999999 54.026 98.394 54.026ZM111.92200000000001 34.684V30.124000000000002H117.09V34.684ZM111.92200000000001 58.054V37.534000000000006H117.09V58.054ZM130.238 67.744Q128.49 67.744 126.91300000000001 67.18350000000001Q125.33600000000001 66.623 124.09150000000001 65.6255Q122.84700000000001 64.628 122.06800000000001 63.298L126.85600000000001 60.980000000000004Q127.35000000000001 61.892 128.2715 62.367000000000004Q129.193 62.842 130.276 62.842Q131.435 62.842 132.461 62.4525Q133.48700000000002 62.063 134.10450000000003 61.2935Q134.722 60.524 134.68400000000003 59.384V53.418H135.33V37.534000000000006H139.852V59.46Q139.852 60.22 139.7855 60.8945Q139.71900000000002 61.569 139.548 62.234Q139.054 64.11500000000001 137.7145 65.331Q136.375 66.547 134.437 67.1455Q132.49900000000002 67.744 130.238 67.744ZM129.782 58.624Q126.95100000000001 58.624 124.82300000000001 57.199Q122.69500000000001 55.774 121.50750000000001 53.323Q120.32000000000001 50.872 120.32000000000001 47.794000000000004Q120.32000000000001 44.659000000000006 121.5265 42.2175Q122.733 39.776 124.918 38.370000000000005Q127.10300000000001 36.964 130.048 36.964Q132.97400000000002 36.964 134.969 38.389Q136.964 39.81400000000001 137.99 42.265Q139.01600000000002 44.716 139.01600000000002 47.794000000000004Q139.01600000000002 50.872 137.9805 53.323Q136.94500000000002 55.774 134.89300000000003 57.199Q132.841 58.624 129.782 58.624ZM130.61800000000002 54.026Q132.347 54.026 133.3825 53.247Q134.418 52.468 134.87400000000002 51.062000000000005Q135.33 49.656000000000006 135.33 47.794000000000004Q135.33 45.932 134.87400000000002 44.526Q134.418 43.120000000000005 133.4205 42.341Q132.423 41.562 130.80800000000002 41.562Q129.079 41.562 127.9675 42.4075Q126.85600000000001 43.253 126.32400000000001 44.6685Q125.79200000000002 46.084 125.79200000000002 47.794000000000004Q125.79200000000002 49.523 126.305 50.938500000000005Q126.81800000000001 52.354 127.882 53.19Q128.946 54.026 130.61800000000002 54.026ZM155.58399999999997 58.624Q151.48 58.624 148.5065 56.838Q145.533 55.052 143.92749999999998 51.841Q142.32199999999997 48.63 142.32199999999997 44.374Q142.32199999999997 40.118 143.92749999999998 36.907Q145.533 33.696 148.5065 31.91Q151.48 30.124000000000002 155.58399999999997 30.124000000000002Q160.296 30.124000000000002 163.4975 32.461Q166.69899999999998 34.798 168.01 38.788000000000004L162.80399999999997 40.232Q162.04399999999998 37.743 160.23899999999998 36.3655Q158.434 34.988 155.58399999999997 34.988Q152.981 34.988 151.2425 36.147Q149.504 37.306 148.63 39.415Q147.756 41.524 147.756 44.374Q147.756 47.224000000000004 148.63 49.333Q149.504 51.442 151.2425 52.601Q152.981 53.760000000000005 155.58399999999997 53.760000000000005Q158.434 53.760000000000005 160.23899999999998 52.373000000000005Q162.04399999999998 50.986000000000004 162.80399999999997 48.516000000000005L168.01 49.96Q166.69899999999998 53.95 163.4975 56.287000000000006Q160.296 58.624 155.58399999999997 58.624Z" fill="var(--logo-ink)"/><path d="M187.45499999999998 58.504000000000005Q184.98749999999998 58.504000000000005 183.26999999999998 57.4015Q181.55249999999998 56.299 180.65249999999997 54.36775Q179.75249999999997 52.4365 179.72999999999996 49.954Q179.75249999999997 47.426500000000004 180.67499999999995 45.499Q181.59749999999997 43.5715 183.3225 42.487750000000005Q185.04749999999999 41.404 187.48499999999999 41.404Q190.04249999999996 41.404 191.89499999999998 42.664Q193.74749999999997 43.92400000000001 194.38499999999996 46.114000000000004L191.74499999999998 46.909000000000006Q191.22749999999996 45.499 190.07999999999998 44.719Q188.93249999999998 43.939 187.45499999999998 43.939Q185.78999999999996 43.939 184.70999999999998 44.7115Q183.62999999999997 45.484 183.10499999999996 46.841499999999996Q182.57999999999998 48.199 182.56499999999997 49.954Q182.58749999999998 52.661500000000004 183.81374999999997 54.315250000000006Q185.03999999999996 55.969 187.45499999999998 55.969Q189.03749999999997 55.969 190.08749999999998 55.2415Q191.13749999999996 54.514 191.68499999999997 53.134L194.38499999999996 53.839Q193.53749999999997 56.104 191.75249999999997 57.304Q189.96749999999997 58.504000000000005 187.45499999999998 58.504000000000005ZM203.75999999999996 58.504000000000005Q201.33749999999995 58.504000000000005 199.58999999999997 57.409000000000006Q197.84249999999997 56.314 196.90124999999995 54.38275Q195.95999999999995 52.4515 195.95999999999995 49.939Q195.95999999999995 47.3965 196.91999999999996 45.472750000000005Q197.87999999999997 43.54900000000001 199.63124999999997 42.4765Q201.38249999999996 41.404 203.75999999999996 41.404Q206.18999999999997 41.404 207.94124999999997 42.49525Q209.69249999999997 43.5865 210.63374999999996 45.51025Q211.57499999999996 47.434000000000005 211.57499999999996 49.939Q211.57499999999996 52.481500000000004 210.62624999999997 54.409000000000006Q209.67749999999995 56.3365 207.92249999999996 57.42025Q206.16749999999996 58.504000000000005 203.75999999999996 58.504000000000005ZM203.75999999999996 55.969Q206.27249999999995 55.969 207.50624999999997 54.289Q208.73999999999995 52.609 208.73999999999995 49.939Q208.73999999999995 47.2015 207.49499999999995 45.57025Q206.24999999999997 43.939 203.75999999999996 43.939Q202.06499999999997 43.939 200.96624999999995 44.704Q199.86749999999995 45.469 199.33124999999995 46.819Q198.79499999999996 48.169000000000004 198.79499999999996 49.939Q198.79499999999996 52.676500000000004 200.05499999999995 54.32275Q201.31499999999997 55.969 203.75999999999996 55.969ZM233.64 58.054 233.65499999999997 47.689Q233.65499999999997 45.874 232.68374999999997 44.846500000000006Q231.71249999999998 43.819 230.17499999999998 43.819Q229.26749999999998 43.819 228.46124999999998 44.23525Q227.65499999999997 44.6515 227.14499999999998 45.52525Q226.635 46.399 226.635 47.764L225.225 47.194Q225.18749999999997 45.469 225.92999999999998 44.1715Q226.67249999999999 42.874 227.96625 42.153999999999996Q229.26 41.434 230.88 41.434Q233.415 41.434 234.87 42.97525Q236.325 44.5165 236.325 47.104L236.30999999999997 58.054ZM214.26 58.054V41.854H216.64499999999998V46.189H216.945V58.054ZM223.96499999999997 58.054 223.98 47.794000000000004Q223.98 45.941500000000005 223.01999999999998 44.880250000000004Q222.05999999999997 43.819 220.46999999999997 43.819Q218.8875 43.819 217.91625 44.902750000000005Q216.945 45.98650000000001 216.945 47.764L215.535 46.92400000000001Q215.535 45.349000000000004 216.28499999999997 44.10775Q217.03499999999997 42.8665 218.325 42.15025Q219.61499999999998 41.434 221.24999999999997 41.434Q222.885 41.434 224.09625 42.12775Q225.30749999999998 42.8215 225.97125 44.104Q226.635 45.386500000000005 226.635 47.149L226.61999999999998 58.054ZM247.06499999999997 58.504000000000005Q244.78499999999997 58.504000000000005 243.22499999999997 57.371500000000005Q241.66499999999996 56.239000000000004 240.86249999999995 54.300250000000005Q240.05999999999997 52.3615 240.05999999999997 49.939Q240.05999999999997 47.494 240.86249999999995 45.56275Q241.66499999999996 43.6315 243.22875 42.51775000000001Q244.7925 41.404 247.07999999999998 41.404Q249.32999999999998 41.404 250.95374999999999 42.52525Q252.5775 43.6465 253.45125 45.57775Q254.325 47.509 254.325 49.939Q254.325 52.369 253.45125 54.30775Q252.5775 56.246500000000005 250.95374999999999 57.37525000000001Q249.32999999999998 58.504000000000005 247.06499999999997 58.504000000000005ZM239.60999999999999 65.254V41.854H241.99499999999998V53.779H242.295V65.254ZM246.73499999999999 56.059000000000005Q248.33249999999998 56.059000000000005 249.38624999999996 55.249Q250.43999999999997 54.439 250.96499999999997 53.051500000000004Q251.48999999999998 51.664 251.48999999999998 49.939Q251.48999999999998 48.229 250.96875 46.849000000000004Q250.4475 45.469 249.37874999999997 44.659000000000006Q248.30999999999997 43.849000000000004 246.65999999999997 43.849000000000004Q245.0775 43.849000000000004 244.04249999999996 44.621500000000005Q243.00749999999996 45.394000000000005 242.50124999999997 46.770250000000004Q241.99499999999998 48.1465 241.99499999999998 49.939Q241.99499999999998 51.7165 242.49749999999997 53.10025Q242.99999999999997 54.484 244.04999999999995 55.2715Q245.09999999999997 56.059000000000005 246.73499999999999 56.059000000000005ZM261.63 58.504000000000005Q259.815 58.504000000000005 258.58875 57.840250000000005Q257.36249999999995 57.176500000000004 256.74375 56.07775Q256.125 54.979 256.125 53.674Q256.125 52.399 256.60875 51.46525Q257.0925 50.5315 257.98125 49.90525Q258.87 49.279 260.09999999999997 48.919000000000004Q261.255 48.61150000000001 262.68375 48.37525000000001Q264.11249999999995 48.139 265.5825 47.94775Q267.0525 47.7565 268.335 47.569L267.375 48.124Q267.41249999999997 45.971500000000006 266.50874999999996 44.932750000000006Q265.60499999999996 43.894000000000005 263.385 43.894000000000005Q261.91499999999996 43.894000000000005 260.80875 44.565250000000006Q259.7025 45.23650000000001 259.26 46.729L256.72499999999997 45.964Q257.3025 43.834 258.98625 42.619Q260.66999999999996 41.404 263.41499999999996 41.404Q265.61249999999995 41.404 267.19499999999994 42.191500000000005Q268.7775 42.979 269.47499999999997 44.569Q269.82 45.319 269.90999999999997 46.1965Q270.0 47.074 270.0 48.034000000000006V58.054H267.63V54.169000000000004L268.185 54.529Q267.27 56.5015 265.62375 57.502750000000006Q263.97749999999996 58.504000000000005 261.63 58.504000000000005ZM262.03499999999997 56.269000000000005Q263.47499999999997 56.269000000000005 264.53249999999997 55.755250000000004Q265.59 55.2415 266.235 54.39025Q266.88 53.539 267.075 52.534000000000006Q267.29249999999996 51.784000000000006 267.31874999999997 50.86525Q267.34499999999997 49.9465 267.34499999999997 49.444L268.275 49.849000000000004Q266.96999999999997 50.036500000000004 265.70624999999995 50.2015Q264.4425 50.3665 263.3175 50.550250000000005Q262.1925 50.734 261.29999999999995 50.989000000000004Q260.6325 51.199000000000005 260.05875 51.53275000000001Q259.48499999999996 51.8665 259.13249999999994 52.384Q258.78 52.9015 258.78 53.659000000000006Q258.78 54.3265 259.11375 54.92275000000001Q259.4475 55.519000000000005 260.16375 55.894000000000005Q260.88 56.269000000000005 262.03499999999997 56.269000000000005ZM284.8349999999999 58.054V49.939Q284.8349999999999 48.7915 284.62874999999997 47.7265Q284.42249999999996 46.661500000000004 283.91999999999996 45.81025Q283.4174999999999 44.959 282.56999999999994 44.464Q281.7224999999999 43.969 280.43999999999994 43.969Q279.43499999999995 43.969 278.6137499999999 44.310249999999996Q277.7924999999999 44.6515 277.2074999999999 45.33775Q276.62249999999995 46.024 276.3037499999999 47.066500000000005Q275.98499999999996 48.109 275.98499999999996 49.519000000000005L274.2299999999999 48.979Q274.2299999999999 46.6315 275.07749999999993 44.940250000000006Q275.92499999999995 43.249 277.4625 42.341499999999996Q278.99999999999994 41.434 281.0849999999999 41.434Q282.6524999999999 41.434 283.7662499999999 41.929Q284.87999999999994 42.42400000000001 285.6149999999999 43.245250000000006Q286.3499999999999 44.066500000000005 286.7699999999999 45.075250000000004Q287.18999999999994 46.084 287.36249999999995 47.130250000000004Q287.5349999999999 48.176500000000004 287.5349999999999 49.099000000000004V58.054ZM273.2849999999999 58.054V41.854H275.68499999999995V46.189H275.98499999999996V58.054ZM293.0849999999999 65.254 296.2199999999999 56.734 296.2649999999999 59.254000000000005 289.1849999999999 41.854H291.9899999999999L297.5399999999999 55.849000000000004H296.5799999999999L301.7849999999999 41.854H304.4999999999999L295.6799999999999 65.254Z" fill="var(--logo-sub)"/></svg></a>
+  <span class="store"><b>Korea Terrace</b><span class="only-pc-i"> · 출퇴근</span></span>
+  <button class="icon-btn" id="theme" type="button" aria-label="밝게 · 어둡게 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></header>
+
+<main class="wrap">
+  <div class="head"><div><h1>12월 6일 일요일</h1><p>직원 10명 · 오늘 근무 9명 · 쉬는 날 1명</p></div></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-v="today">오늘</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="msg"><span class="only-pc-i">직원에게 </span>지시<span class="n" id="msg-n" hidden>0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-v="period">급여 기간</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="todo">확인할 기록<span class="n" id="todo-n">4</span></button>
+  </div>
+
+  <!-- today -->
+  <section class="view on" id="v-today">
+    <div class="kpis">
+      <div class="kpi"><span>지금 근무 중</span><b class="num" id="k-in">7<small>/ 9</small></b></div>
+      <div class="kpi bad"><span>지각</span><b class="num" id="k-late">2<small>명</small></b></div>
+      <div class="kpi bad"><span>아직 안 옴</span><b class="num" id="k-no">1<small>명</small></b></div>
+      <div class="kpi"><span>오늘 쓴 시간(지금까지)</span><b class="num" id="k-h">31.5<small>시간</small></b></div>
+    </div>
+    <div class="card">
+      <h2>오늘 누가&nbsp;·&nbsp;몇&nbsp;시 <small>이름을 누르면 이번 기간 기록이 열려요</small></h2>
+      <table class="only-pc"><thead><tr><th>직원</th><th>근무 예정</th><th class="r">출근</th><th class="r">퇴근</th><th>상태</th><th>위치</th><th>서명</th></tr></thead><tbody id="today-t"></tbody></table>
+      <div class="rows only-ph" id="today-l"></div>
+    </div>
+  </section>
+
+  <!-- msg (WO-382) -->
+  <section class="view" id="v-msg">
+    <div class="mgrid">
+      <div class="card" id="compose">
+        <h2>직원에게 지시 <small>한국어로 쓰면 직원 휴대폰에는 그 직원이 고른 말로 보여요</small></h2>
+        <div class="sh"><i>1</i>자주 쓰는 지시 <span class="chip ok">미리 다듬은 번역</span></div>
+        <div class="cats" id="cats" role="group" aria-label="지시 묶음"></div>
+        <div class="plist" id="plist"></div>
+        <div class="sh"><i>2</i>직접 쓰기 <span class="chip warn">기계 번역 · 아래에서 뜻 확인</span></div>
+        <label for="free" class="note" style="display:block;margin:0 0 6px">짧은 문장 하나에 지시 하나씩 쓰면 번역이 정확해요.</label>
+        <textarea id="free" rows="3" placeholder="예: 오늘 6시에 단체 손님 12명 와요."></textarea>
+        <div class="ex" id="ex"><span>시안에서 옮겨 볼 수 있는 예시</span></div>
+        <p class="tip" id="tip" hidden></p>
+        <div class="sh"><i>3</i>받는 사람</div>
+        <div class="to" id="to"></div>
+        <div class="replying" id="replying" hidden></div>
+        <div class="sh"><i>4</i>직원이 받는 글 <small>보내기 전에 「한국어로 다시」 줄로 뜻을 확인하세요</small></div>
+        <div class="pv" id="pv"></div>
+        <div class="sendrow"><button class="btn pri" type="button" id="msend" disabled>보내기</button><span class="note" id="msendmsg" aria-live="polite" style="margin:0"></span></div>
+      </div>
+      <div class="card">
+        <h2>보낸 지시 <small>누가 읽었는지, 질문이 있는지 봐요</small></h2>
+        <div id="sent"></div>
+        <div class="lockrow"><button class="btn sec sm" type="button" id="mreset">시안 처음으로</button><span>보낸 지시는 이 기기의 브라우저에만 남아요.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- period -->
+  <section class="view" id="v-period">
+    <div class="pbar">
+      <div class="seg" role="group" aria-label="급여 기간">
+        <button type="button" data-p="cur" aria-pressed="true">12월 1~15일</button>
+        <button type="button" data-p="prev" aria-pressed="false">11월 16~30일</button>
+      </div>
+      <span class="chip" id="p-state">진행 중</span>
+    </div>
+    <p class="rules">규칙: 지각은 5분 넘게 늦을 때부터 · 일찍 찍어도 시간은 근무 예정 시각부터 · 쉬는 1시간 뺌 · 휴일은 11월 30일(정규) · 12월 8일(특별)</p>
+    <div class="grid2">
+      <div class="card">
+        <h2>직원별 묶음 <small>시간은 쉬는 1시간을 뺀 값이에요</small></h2>
+        <table class="only-pc"><thead><tr><th>직원</th><th class="r">근무일</th><th class="r">근무 시간</th><th class="r">지각(분)</th><th class="r">일찍 퇴근(분)</th><th class="r">초과(시간)</th><th class="r">야간(시간)</th><th class="r">휴일(시간)</th><th>지급</th><th>확인할 것</th></tr></thead><tbody id="per-t"></tbody><tfoot id="per-f"></tfoot></table>
+        <div class="rows only-ph" id="per-l"></div>
+      </div>
+      <div class="card">
+        <h2>회계사에게 넘기기</h2>
+        <p style="font-size:14px;color:var(--ink2)">급여 계산은 회계사가 해요. 여기서는 기간마다 출퇴근 기록을 엑셀로 받아 그대로 보내요. 열 이름은 영어예요.</p>
+        <div class="export">
+          <button class="btn pri" type="button" id="x-sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/></svg>회계사용 엑셀 받기</button>
+
+        </div>
+        <p class="note">엑셀 파일(.xlsx) 하나에 「직원별 묶음」 · 「날짜별 기록」 두 장이 들어가요. 야간은 밤 10시~아침 6시 사이 근무 시간이에요.</p>
+        <p class="note" id="x-msg" aria-live="polite"></p>
+        <div class="lockrow" id="lock"><button class="btn sec sm" type="button" disabled>15일 마감 · 잠그기</button><span>16일부터 눌러요. 잠근 뒤 고치면 누가 · 언제 고쳤는지 남아요.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- todo -->
+  <section class="view" id="v-todo">
+    <div class="card">
+      <h2>확인할 기록 <small>회계사에게 넘기기 전에 정리해요</small></h2>
+      <div class="todo" id="todo"></div>
+    </div>
+  </section>
+  <p class="foot">기록은 직원이 매장 QR을 찍고, 매장 안 위치가 확인된 뒤 손가락 서명을 해야 남아요. 사장님이 고친 기록에는 「사장님 수정」 표시가 붙고, 기록은 3년 넘게 보관해요.</p>
+</main>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h"><div class="panel">
+  <div class="ph"><div class="nm" id="dlg-nm"></div><button class="x" type="button" id="dlg-x" aria-label="닫기">×</button></div>
+  <h2 id="dlg-h" style="font-size:16px">날짜별 기록 <small id="dlg-p"></small></h2>
+  <table><thead><tr><th>날짜</th><th class="r">출근</th><th class="r">퇴근</th><th class="r">시간</th><th>서명</th></tr></thead><tbody id="dlg-t"></tbody></table>
+</div></div>
+
+<div class="dlg dlg2" id="dlg2" role="dialog" aria-modal="true" aria-labelledby="dlg2-h"><div class="panel">
+  <div class="ph"><h2 id="dlg2-h" style="font-size:16px;margin:0">누가 읽었나</h2><button class="x" type="button" id="dlg2-x" aria-label="닫기">×</button></div>
+  <p class="note" id="dlg2-p" style="margin:0 0 10px"></p>
+  <div class="wl" id="dlg2-t"></div>
+</div></div>
+
+<script src="msg.js"></script>
+<script>
+(function(){
+  var root=document.documentElement;
+  document.getElementById('theme').onclick=function(){var d=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=d?'light':'dark'};
+  // ---- sample data (deterministic) ----
+  var STAFF=[
+    {n:'Ella',pm:'GCash',r:'서빙',s:600,e:1140,off:1},{n:'Joy',pm:'계좌',r:'계산',s:600,e:1140,off:2},{n:'Ramon',pm:'현금',r:'주방',s:540,e:1080,off:3},
+    {n:'Mark',pm:'GCash',r:'주방',s:780,e:1320,off:4},{n:'Gino',pm:'현금',r:'설거지',s:780,e:1320,off:5},{n:'Bea',pm:'GCash',r:'서빙',s:600,e:1140,off:0},
+    {n:'Paolo',pm:'계좌',r:'주방 보조',s:540,e:1080,off:4},{n:'Kat',pm:'GCash',r:'서빙',s:780,e:1320,off:1},{n:'Jun',pm:'현금',r:'배달',s:660,e:1200,off:3},
+    {n:'Liza',pm:'계좌',r:'계산 · 마감',s:840,e:1380,off:2}];
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  function hm(m){if(m==null)return '—';var h=Math.floor(m/60)%24,mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm}
+  function sigPath(k){var s=k*97+13,p='M4 18',x=4;function r(){s=(s*16807)%2147483647;return s/2147483647}
+    for(var i=0;i<7;i++){x+=7+r()*4;p+=' Q'+(x-4).toFixed(0)+' '+(2+r()*10).toFixed(0)+' '+x.toFixed(0)+' '+(12+r()*10).toFixed(0)}return p}
+  function sig(k){return '<svg class="sig" viewBox="0 0 72 26" aria-label="서명"><path d="'+sigPath(k)+'" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>'}
+  function days(y,mo,a,b){var out=[];for(var d=a;d<=b;d++)out.push(new Date(y,mo,d));return out}
+  function gen(list,todayIdx){var rec={};STAFF.forEach(function(st,i){rec[st.n]=list.map(function(dt,j){
+      var dow=dt.getDay(); if(dow===st.off) return {d:dt,off:1};
+      var lateP=rnd(), inM=st.s-12+Math.floor(rnd()*14); if(lateP<.1) inM=st.s+5+Math.floor(rnd()*20);
+      var outM=st.e+Math.floor(rnd()*12); if(rnd()<.12) outM=st.e+60; if(rnd()<.04) outM=st.e-30;
+      return {d:dt,inM:inM,outM:outM,signed:1,k:i*40+j}})});return rec}
+  var GRACE=5, HOL={'2026-11-30':'정규 휴일','2026-12-8':'특별 휴일'};
+  function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  var DEC=days(2026,11,1,15), NOV=days(2026,10,16,30);
+  var R={cur:gen(DEC),prev:gen(NOV)};
+  // today (Dec 6, 14:20) and fixed exceptions for the demo
+  var NOW=14*60+20, TI=5;
+  STAFF.forEach(function(st){var r=R.cur[st.n];for(var j=TI;j<r.length;j++){r[j].future=1}});
+  [[594,1142],[608,1140],[597,1145],[599,1141],[590,1170]].forEach(function(v,j){var r=R.cur.Ella[j];r.inM=v[0];r.outM=v[1]});
+  var T={Ella:{inM:598},Joy:{inM:592},Ramon:{inM:531},Mark:{inM:777,far:140},Gino:{inM:795},Paolo:{inM:538},Kat:{inM:771},Jun:{inM:null},Liza:{inM:852}};
+  Object.keys(T).forEach(function(n){var r=R.cur[n][TI];r.future=0;if(r.off)return;r.today=1;r.inM=T[n].inM;r.far=T[n].far;r.outM=null;r.signed=T[n].inM!=null?1:0});
+  // Gino Dec 3: no time-out; Paolo Dec 2: asked a fix; Kat Dec 4 late 24
+  var g=R.cur.Gino[2]; g.outM=null; g.miss=1;
+  var p=R.cur.Paolo[1]; p.ask='퇴근 19:30이 맞다고 함'; p.outM=1080;
+  var k=R.cur.Kat[3]; if(!k.off){k.inM=804}
+  // ---- calc ----
+  function calc(r){if(r.off||r.future||r.today||r.inM==null||r.outM==null)return null;var st=r.st;
+    var start=Math.max(r.inM,st.s),work=Math.round(Math.max(0,r.outM-start-60)/6)*6,late=r.inM-st.s>GRACE?r.inM-st.s:0,under=Math.max(0,st.e-r.outM),over=r.outM-st.e>=30?Math.floor((r.outM-st.e)/30)*30:0;
+    var nd=Math.round(Math.max(0,Math.min(r.outM,1800)-Math.max(r.inM,1320))/6)*6;return{work:work,late:late,under:under,over:over,nd:nd,hol:HOL[key(r.d)]?work:0}}
+  Object.keys(R).forEach(function(p){STAFF.forEach(function(st){R[p][st.n].forEach(function(r){r.st=st})})});
+  function h1(m){return (Math.round(m/6)/10).toFixed(1).replace(/\.0$/,'')}
+  function sum(p,st){var o={days:0,work:0,late:0,under:0,over:0,nd:0,hol:0,flags:[]};R[p][st.n].forEach(function(r){var c=calc(r);if(c){o.days++;o.work+=c.work;o.late+=c.late;o.under+=c.under;o.over+=c.over;o.nd+=c.nd;o.hol+=c.hol}
+      if(r.miss)o.flags.push('<span class="chip bad">'+(r.d.getMonth()+1)+'/'+r.d.getDate()+' 퇴근 없음</span>');
+      if(r.ask)o.flags.push('<span class="chip warn">'+(r.d.getMonth()+1)+'/'+r.d.getDate()+' 직원 수정 요청</span>')});return o}
+  function nmCell(st,i){return '<div class="nm"><i>'+st.n[0]+'</i><span><b>'+st.n+'</b><small>'+st.r+'</small></span></div>'}
+  // ---- today ----
+  function renderToday(){var t='',l='',inN=0,late=0,no=0,used=0,sched=0;
+    STAFF.forEach(function(st,i){var r=R.cur[st.n][TI];if(r.off){t+='<tr><td>'+nmCell(st)+'</td><td class="dim">쉬는 날</td><td class="r dim">—</td><td class="r dim">—</td><td><span class="chip">쉬는 날</span></td><td></td><td></td></tr>';
+        l+='<div class="rowc">'+nmCell(st)+'<span class="chip">쉬는 날</span></div>';return}
+      sched++;var chip,loc='<span class="chip ok">매장 안</span>';
+      if(r.inM==null){if(NOW>st.s){chip='<span class="chip bad">아직 안 옴 · '+(NOW-st.s)+'분 지남</span>';no++}else chip='<span class="chip">'+hm(st.s)+' 출근 예정</span>';loc='';}
+      else{inN++;used+=Math.max(0,NOW-r.inM);if(r.far)loc='<span class="chip warn">확인 필요 · '+r.far+' m</span>';if(r.inM-st.s>GRACE){chip='<span class="chip bad">지각 '+(r.inM-st.s)+'분</span>';late++}else chip='<span class="chip ok">근무 중</span>'}
+      if(r.inM==null&&NOW<=st.s){}
+      t+='<tr class="click" data-n="'+i+'"><td>'+nmCell(st)+'</td><td class="num">'+hm(st.s)+'–'+hm(st.e)+'</td><td class="r">'+hm(r.inM)+'</td><td class="r dim">—</td><td>'+chip+'</td><td>'+loc+'</td><td>'+(r.inM!=null?sig(r.k||i):'')+'</td></tr>';
+      l+='<div class="rowc click" data-n="'+i+'">'+nmCell(st)+chip+'<div class="meta"><span>예정 <b class="num">'+hm(st.s)+'–'+hm(st.e)+'</b></span><span>출근 <b class="num">'+hm(r.inM)+'</b></span>'+(r.inM!=null?'<span>서명 ✓ · '+(r.far?'<b style="color:var(--warn)">매장 밖 '+r.far+' m</b>':'매장 안')+'</span>':'')+'</div></div>'});
+    document.getElementById('today-t').innerHTML=t;document.getElementById('today-l').innerHTML=l;
+    document.getElementById('k-in').innerHTML=inN+'<small>/ '+sched+'</small>';document.getElementById('k-late').innerHTML=late+'<small>명</small>';
+    document.getElementById('k-no').innerHTML=no+'<small>명</small>';document.getElementById('k-h').innerHTML=h1(used)+'<small>시간</small>';bindRows()}
+  // ---- period ----
+  var P='cur';
+  function renderPeriod(){var t='',l='',tot={days:0,work:0,late:0,under:0,over:0,nd:0,hol:0};
+    STAFF.forEach(function(st,i){var o=sum(P,st);['days','work','late','under','over','nd','hol'].forEach(function(k){tot[k]+=o[k]});
+      t+='<tr class="click" data-n="'+i+'"><td>'+nmCell(st)+'</td><td class="r">'+o.days+'</td><td class="r"><b>'+h1(o.work)+'</b></td><td class="r">'+(o.late||'—')+'</td><td class="r">'+(o.under||'—')+'</td><td class="r">'+(o.over?h1(o.over):'—')+'</td><td class="r">'+(o.nd?h1(o.nd):'—')+'</td><td class="r">'+(o.hol?h1(o.hol):'—')+'</td><td>'+st.pm+'</td><td>'+(o.flags.join(' ')||'<span class="dim">없음</span>')+'</td></tr>';
+      l+='<div class="rowc click" data-n="'+i+'">'+nmCell(st)+'<b class="num" style="font-size:17px">'+h1(o.work)+'시간</b><div class="meta"><span>근무일 <b>'+o.days+'</b></span><span>지각 <b>'+o.late+'분</b></span><span>초과 <b>'+h1(o.over)+'시간</b></span><span>일찍 퇴근 <b>'+o.under+'분</b></span><span>야간 <b>'+h1(o.nd)+'시간</b></span><span>휴일 <b>'+h1(o.hol)+'시간</b></span>'+'<span>지급 <b>'+st.pm+'</b></span>'+o.flags.join(' ')+'</div></div>'});
+    document.getElementById('per-t').innerHTML=t;document.getElementById('per-l').innerHTML=l;
+    document.getElementById('per-f').innerHTML='<tr><td>합계</td><td class="r">'+tot.days+'</td><td class="r">'+h1(tot.work)+'</td><td class="r">'+tot.late+'</td><td class="r">'+tot.under+'</td><td class="r">'+h1(tot.over)+'</td><td class="r">'+h1(tot.nd)+'</td><td class="r">'+h1(tot.hol)+'</td><td></td><td></td></tr>';
+    document.getElementById('p-state').textContent=P==='cur'?'진행 중 · 5일까지 끝난 기록':'마감 · 잠김 (12월 1일 사장님)';
+    document.getElementById('lock').hidden=P!=='cur';
+    document.getElementById('p-state').className='chip'+(P==='cur'?'':' ok');bindRows()}
+  document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){P=b.dataset.p;document.querySelectorAll('[data-p]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});renderPeriod()}});
+  // ---- todo ----
+  var TODO=[{h:'Gino · 12월 3일 퇴근 기록 없음',s:'퇴근 QR을 안 찍었어요. 근무표는 22:00 끝.',a:'22:00으로 넣기',trail:'퇴근 빈칸 → 22:00',f:function(){g.outM=1320;g.miss=0;g.edited=1}},
+    {h:'Paolo · 12월 2일 수정 요청',s:'직원이 「퇴근 19:30이 맞다」고 보냈어요. 기록은 18:00.',a:'19:30으로 고치기',trail:'퇴근 18:00 → 19:30',f:function(){p.outM=1170;p.ask=null;p.edited=1}},
+    {h:'Mark · 오늘 출근 위치 확인 필요',s:'출근할 때 매장에서 140 m 떨어져 있었어요. 지금 근무 중이에요.',a:'매장 안 확인함',f:function(){},trail:'매장 안 확인'},
+    {h:'Jun · 오늘 아직 안 옴',s:'11:00 출근 예정, 연락이 필요해요.',a:'확인함',f:function(){},trail:'연락함'}];
+  function renderTodo(){var h='',open=0;TODO.forEach(function(x,i){if(!x.done)open++;h+='<div class="it'+(x.done?' done':'')+'"><div><b>'+x.h+'</b><span>'+(x.done?'사장님 수정 · 12/6 14:25 · '+x.trail:x.s)+'</span></div><button class="btn sec sm" type="button" data-t="'+i+'">'+(x.done?'완료':x.a)+'</button></div>'});
+    document.getElementById('todo').innerHTML=h;var n=document.getElementById('todo-n');n.textContent=open;n.hidden=!open;
+    document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){var x=TODO[+b.dataset.t];x.f();x.done=1;renderTodo();renderPeriod()}})}
+  // ---- detail ----
+  function openDlg(i){var st=STAFF[i],h='';document.getElementById('dlg-nm').innerHTML=nmCell(st);document.getElementById('dlg-p').textContent=P==='cur'?'12월 1~15일':'11월 16~30일';
+    R[P][st.n].forEach(function(r){var dd=(r.d.getMonth()+1)+'/'+r.d.getDate()+' '+'일월화수목금토'[r.d.getDay()];
+      var hc=HOL[key(r.d)]?'<span class="chip">'+HOL[key(r.d)]+'</span>':'';
+      if(r.off){h+='<tr><td>'+dd+'<div class="fl">'+hc+'</div></td><td class="r dim" colspan="3">쉬는 날</td><td></td></tr>';return}
+      if(r.future){h+='<tr><td class="dim">'+dd+'<div class="fl">'+hc+'</div></td><td class="r dim">—</td><td class="r dim">—</td><td class="r dim">—</td><td></td></tr>';return}
+      var c=calc(r),tl=r.today&&r.inM-st.s>GRACE?'<span class="chip bad">지각 '+(r.inM-st.s)+'분</span>':'';h+='<tr><td>'+dd+'<div class="fl">'+tl+(r.miss?'<span class="chip bad">퇴근 없음</span>':'')+(r.ask?'<span class="chip warn">수정 요청</span>':'')+(r.edited?'<span class="chip">사장님 수정</span>':'')+hc+(c&&c.late?'<span class="chip bad">지각 '+c.late+'분</span>':'')+'</div></td><td class="r">'+hm(r.inM)+'</td><td class="r">'+(r.today?'근무 중':hm(r.outM))+'</td><td class="r">'+(c?h1(c.work):'—')+'</td><td>'+(r.inM!=null?sig(r.k):'')+'</td></tr>'});
+    document.getElementById('dlg-t').innerHTML=h;document.getElementById('dlg').classList.add('on')}
+  document.getElementById('dlg-x').onclick=function(){document.getElementById('dlg').classList.remove('on')};
+  document.getElementById('dlg').onclick=function(e){if(e.target.id==='dlg')this.classList.remove('on')};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('dlg').classList.remove('on')});
+  function bindRows(){document.querySelectorAll('[data-n]').forEach(function(r){r.onclick=function(){openDlg(+r.dataset.n)}})}
+  // ---- export: real .xlsx (two sheets), built in the browser, no library ----
+  var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+  function crc(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+  function zip(files){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+    function u16(v){return [v&255,(v>>8)&255]}function u32(v){return [v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]}
+    files.forEach(function(f){var name=enc.encode(f[0]),data=enc.encode(f[1]),c=crc(data);
+      var lh=[].concat([0x50,0x4b,3,4],u16(20),u16(0x800),u16(0),u16(0),u16(0),u32(c),u32(data.length),u32(data.length),u16(name.length),u16(0));
+      parts.push(new Uint8Array(lh),name,data);
+      cd.push([].concat([0x50,0x4b,1,2],u16(20),u16(20),u16(0x800),u16(0),u16(0),u16(0),u32(c),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)),name);
+      off+=lh.length+name.length+data.length});
+    var out=parts.slice(),size=0;for(var i=0;i<cd.length;i+=2){out.push(new Uint8Array(cd[i]),cd[i+1]);size+=cd[i].length+cd[i+1].length}
+    out.push(new Uint8Array([].concat([0x50,0x4b,5,6],u16(0),u16(0),u16(files.length),u16(files.length),u32(size),u32(off),u16(0))));
+    return new Blob(out,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+  function xe(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function col(i){var s='';i++;while(i){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+  function sheet(rows,boldRows,widths){var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="'+(boldRows[0]+1)+'" topLeftCell="A'+(boldRows[0]+2)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
+    widths.forEach(function(w,i){x+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'});x+='</cols><sheetData>';
+    rows.forEach(function(r,ri){x+='<row r="'+(ri+1)+'">';r.forEach(function(v,ci){if(v===''||v==null)return;var ref=col(ci)+(ri+1),st=boldRows.indexOf(ri)>=0?' s="1"':'';
+      if(typeof v==='number')x+='<c r="'+ref+'"'+st+'><v>'+v+'</v></c>';else x+='<c r="'+ref+'" t="inlineStr"'+st+'><is><t>'+xe(v)+'</t></is></c>'});x+='</row>'});
+    return x+'</sheetData></worksheet>'}
+  function n1(m){return Math.round(m/6)/10}
+  function book(){var head=['Employee','Role','Pay via','Days worked','Hours worked','Late (min)','Undertime (min)','Overtime (hrs)','Night diff 10PM-6AM (hrs)','Holiday work (hrs)','Open issues'];
+    var EN={'서빙':'Server','계산':'Cashier','주방':'Cook','설거지':'Dishwasher','주방 보조':'Kitchen helper','배달':'Rider','계산 · 마감':'Cashier, closing','현금':'Cash','계좌':'Bank','GCash':'GCash'};
+    var a=[['The Korea Terrace Coffee &amp; Restaurant (sample staff data)'],['Cut-off',P==='cur'?'Dec 1-15, 2026 (open, records to Dec 5)':'Nov 16-30, 2026 (closed)'],[],head],tot=[0,0,0,0,0,0,0];
+    STAFF.forEach(function(st){var o=sum(P,st),v=[o.days,n1(o.work),o.late,o.under,n1(o.over),n1(o.nd),n1(o.hol)];v.forEach(function(x,i){tot[i]+=x});
+      a.push([st.n,EN[st.r],EN[st.pm],v[0],v[1],v[2],v[3],v[4],v[5],v[6],o.flags.map(function(f){return f.replace(/<[^>]+>/g,'').replace('퇴근 없음','no time-out').replace('직원 수정 요청','fix requested')}).join('; ')])});
+    a.push(['Total','','',tot[0],Math.round(tot[1]*10)/10,tot[2],tot[3],Math.round(tot[4]*10)/10,Math.round(tot[5]*10)/10,Math.round(tot[6]*10)/10,'']);
+    var d=[['Employee','Date','Day type','Scheduled','Time in','Time out','Hours worked','Late (min)','Undertime (min)','Overtime (hrs)','Night diff (hrs)','Signed','Note']];
+    STAFF.forEach(function(st){R[P][st.n].forEach(function(r){if(r.future)return;var ds=r.d.getFullYear()+'-'+('0'+(r.d.getMonth()+1)).slice(-2)+'-'+('0'+r.d.getDate()).slice(-2),
+      ht=HOL[key(r.d)]==='정규 휴일'?'Regular holiday':HOL[key(r.d)]?'Special non-working':'';
+      if(r.off){d.push([st.n,ds,'Rest day']);return}var c=calc(r);
+      d.push([st.n,ds,ht||'Regular',hm(st.s)+'-'+hm(st.e),hm(r.inM),r.today?'':hm(r.outM),c?n1(c.work):'',c?c.late:'',c?c.under:'',c?n1(c.over):'',c?n1(c.nd):'',r.inM!=null?'Yes':'',
+        r.miss?'No time-out':r.ask?'Fix requested':r.edited?'Edited by owner':r.today?'On shift':''])})});
+    var W='http://schemas.openxmlformats.org/',ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return zip([
+      ['[Content_Types].xml',ct+'<Types xmlns="'+W+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels',ct+'<Relationships xmlns="'+W+'package/2006/relationships"><Relationship Id="rId1" Type="'+W+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml',ct+'<workbook xmlns="'+W+'spreadsheetml/2006/main" xmlns:r="'+W+'officeDocument/2006/relationships"><sheets><sheet name="Summary" sheetId="1" r:id="rId1"/><sheet name="Daily" sheetId="2" r:id="rId2"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels',ct+'<Relationships xmlns="'+W+'package/2006/relationships"><Relationship Id="rId1" Type="'+W+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+W+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="'+W+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml',ct+'<styleSheet xmlns="'+W+'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+      ['xl/worksheets/sheet1.xml',sheet(a,[3,a.length-1],[14,16,9,12,13,11,15,14,24,17,30])],
+      ['xl/worksheets/sheet2.xml',sheet(d,[0],[12,12,18,13,9,9,13,11,15,14,14,8,16])]])}
+  var PN={cur:'2026-12-01_to_12-15',prev:'2026-11-16_to_11-30'};
+  document.getElementById('x-sum').onclick=function(){var name='Korea_Terrace_DTR_'+PN[P]+'.xlsx',a=document.createElement('a');a.href=URL.createObjectURL(book());a.download=name;document.body.appendChild(a);a.click();a.remove();
+    document.getElementById('x-msg').textContent=name+' 받았어요.'};
+  window.__book=book;
+
+  // ---- msg (WO-382): owner writes Korean, each staff member reads their own language ----
+  var M={cat:'close',p:null,f:null,to:'all',reply:null};
+  var LN={fil:'Filipino',en:'English'};
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function rcOf(to){return MSG.GROUPS.some(function(g){return g.id===to})?MSG.members(to):[to]}
+  function renderCats(){document.getElementById('cats').innerHTML=MSG.CATS.map(function(c){return '<button type="button" data-cat="'+c.id+'" aria-pressed="'+(M.cat===c.id)+'">'+c.ko+'</button>'}).join('');
+    document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){M.cat=b.dataset.cat;renderCats();renderPresets()}})}
+  function renderPresets(){document.getElementById('plist').innerHTML=MSG.PRESETS.filter(function(x){return x.c===M.cat}).map(function(x){return '<button type="button" class="pi" data-pid="'+x.id+'" aria-pressed="'+(M.p===x.id)+'">'+x.ko+'</button>'}).join('');
+    document.querySelectorAll('[data-pid]').forEach(function(b){b.onclick=function(){M.p=M.p===b.dataset.pid?null:b.dataset.pid;M.f=null;document.getElementById('free').value='';renderPresets();renderTip();renderPv()}})}
+  var EXL={group:'단체 손님 12명',salt:'파스타 소금 줄이기',yuzu:'유자청 품절',by530:'5시 반까지'};
+  document.getElementById('ex').insertAdjacentHTML('beforeend',MSG.FREE.map(function(x){return '<button type="button" data-ex="'+x.id+'">'+EXL[x.id]+'</button>'}).join(''));
+  document.querySelectorAll('[data-ex]').forEach(function(b){b.onclick=function(){var x=MSG.FBY[b.dataset.ex];document.getElementById('free').value=x.ko;onFree()}});
+  var freeEl=document.getElementById('free');freeEl.addEventListener('input',onFree);
+  function onFree(){var v=freeEl.value.trim(),m=MSG.match(v);M.f=m?m.id:null;if(v){M.p=null;renderPresets()}renderTip();renderPv()}
+  function renderTip(){var v=freeEl.value.trim(),t=document.getElementById('tip'),w=MSG.vague(v);
+    if(v&&w.length){t.hidden=false;t.textContent='「'+w.join('」 「')+'」 같은 말은 옮기면 뜻이 흐려져요. 무엇을, 언제까지 할지 적어 주세요.'}
+    else if(v&&!M.f){t.hidden=false;t.textContent='시안에서는 위 예시 문장만 옮겨져요. 실제로 만들면 쓰신 문장이 바로 영어와 필리핀어로 바뀌어요.'}
+    else t.hidden=true}
+  function renderTo(){var h=MSG.GROUPS.map(function(g){return '<button type="button" data-to="'+g.id+'" aria-pressed="'+(M.to===g.id)+'">'+g.ko+'<small>'+MSG.members(g.id).length+'명</small></button>'}).join('');
+    h+='<span class="lbl">한 사람에게</span>'+MSG.STAFF.map(function(x){return '<button type="button" data-to="'+x.n+'" aria-pressed="'+(M.to===x.n)+'">'+x.n+'<small>'+x.r+'</small></button>'}).join('');
+    var el=document.getElementById('to');el.innerHTML=h;el.querySelectorAll('[data-to]').forEach(function(b){b.onclick=function(){M.to=b.dataset.to;if(M.reply&&M.reply.n!==M.to)M.reply=null;renderTo();renderPv()}});
+    var r=document.getElementById('replying');r.hidden=!M.reply;if(M.reply)r.innerHTML='<span><b>'+M.reply.n+'</b>의 질문에 회신하는 중이에요.</span><button class="btn sec sm" type="button" id="rcancel">그만두기</button>';
+    if(M.reply)document.getElementById('rcancel').onclick=function(){M.reply=null;renderTo()}}
+  function cur(){return M.p?{p:M.p}:M.f?{f:M.f}:null}
+  function renderPv(){var o=cur(),pv=document.getElementById('pv'),btn=document.getElementById('msend'),rc=rcOf(M.to);
+    if(!o){pv.innerHTML='<p class="empty">1에서 지시를 고르거나 2에 쓰시면, 직원이 받을 글이 여기에 보여요.</p>';btn.disabled=true;btn.textContent='보내기';return}
+    var src=o.p?MSG.PBY[o.p]:MSG.FBY[o.f],by={fil:[],en:[]};rc.forEach(function(n){by[MSG.BY[n].l].push(n)});
+    pv.innerHTML=['fil','en'].filter(function(l){return by[l].length}).map(function(l){var who=by[l].length>3?by[l].slice(0,3).join(', ')+' 외 '+(by[l].length-3)+'명':by[l].join(', ');
+      return '<div class="lc"><div class="lh"><b>'+LN[l]+'</b><span>'+who+'</span><span class="chip '+(o.p?'ok':'warn')+'">'+(o.p?'미리 다듬은 번역':'기계 번역')+'</span></div><p class="tx" lang="'+l+'">'+esc(src[l])+'</p><p class="bk"><span>한국어로 다시</span>'+esc(src.bk[l])+'</p></div>'}).join('');
+    btn.disabled=false;btn.textContent='보내기 · '+rc.length+'명'}
+  document.getElementById('msend').onclick=function(){var o=cur();if(!o)return;var rc=rcOf(M.to),m=MSG.send(o,M.to,rc,M.reply);
+    document.getElementById('msendmsg').textContent=rc.length+'명에게 보냈어요. 오른쪽 「보낸 지시」에서 읽음이 바뀌어요.';
+    M.p=null;M.f=null;M.reply=null;freeEl.value='';renderPresets();renderTip();renderTo();renderPv();renderSent(m&&m.id)};
+  function staffCell(n){var x=MSG.BY[n];return '<div class="nm"><i>'+n[0]+'</i><span><b>'+n+'</b><small>'+x.r+'</small></span></div>'}
+  function renderSent(fresh){var s=MSG.load(),open=0,h='';
+    s.msgs.slice().sort(function(a,b){return MSG.order(b.at)-MSG.order(a.at)}).forEach(function(m){var c=MSG.stats(m);open+=c.open;
+      var to=m.rc.length===1&&!MSG.GROUPS.some(function(g){return g.id===m.to})?m.to:MSG.toLabel(m,'ko')+' '+c.n+'명';
+      h+='<div class="smi'+(m.id===fresh?' new':'')+'"><div class="top2"><span class="chip">'+to+'</span><span>'+MSG.when(m.at,'ko')+'</span><span class="chip '+(m.p?'ok':'warn')+'">'+(m.p?'미리 다듬은 번역':'기계 번역')+'</span></div>'+
+        '<p class="ko">'+esc(MSG.text(m,'ko'))+'</p><div class="meter" aria-hidden="true"><i style="width:'+Math.round(c.read/c.n*100)+'%"></i></div>'+
+        '<div class="counts"><span>읽음 <b>'+c.read+'/'+c.n+'</b></span><span>알겠어요 <b>'+c.ack+'</b></span><span>질문 <b>'+c.q+'</b></span><button type="button" class="lk" data-who="'+m.id+'">누가 읽었나</button></div>';
+      m.rc.forEach(function(n){var q=(m.st[n]||{}).q;if(!q)return;
+        h+='<div class="qa'+(q.done?' done':'')+'">'+staffCell(n).replace('<span><b>'+n+'</b><small>'+MSG.BY[n].r+'</small></span>','')+'<div class="qb"><b>'+n+'</b><span class="dim">'+MSG.when(q.at,'ko')+'</span>'+
+          '<p>'+(q.ko?esc(q.ko):esc(q.t))+'</p><small>'+(q.own?'직원이 직접 쓴 글이에요. 실제로 만들면 한국어로 옮겨져요.':'원문('+LN[q.l]+') · '+esc(q.t))+'</small></div>'+
+          '<div class="act">'+(q.done?'<span class="chip ok">회신함</span>':'<button class="btn sec sm" type="button" data-reply="'+m.id+'" data-rn="'+n+'">'+n+'에게 회신</button>')+'</div></div>'})
+      h+='</div>'});
+    document.getElementById('sent').innerHTML=h;var b=document.getElementById('msg-n');b.textContent=open;b.hidden=!open;
+    document.querySelectorAll('[data-who]').forEach(function(x){x.onclick=function(){openWho(x.dataset.who)}});
+    document.querySelectorAll('[data-reply]').forEach(function(x){x.onclick=function(e){e.stopPropagation();M.reply={id:x.dataset.reply,n:x.dataset.rn};M.to=x.dataset.rn;renderTo();renderPv();
+      document.getElementById('compose').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){freeEl.focus({preventScroll:true})},400)}})}
+  function openWho(id){var s=MSG.load(),m=MSG.get(s,id),h='';document.getElementById('dlg2-p').textContent=MSG.when(m.at,'ko')+' · '+MSG.text(m,'ko');
+    m.rc.forEach(function(n){var x=m.st[n]||{},st=MSG.BY[n];
+      h+='<div class="wr">'+staffCell(n)+'<div class="wc"><span class="dim">'+LN[st.l]+'</span>'+(x.read?'<span>읽음 '+MSG.when(x.read,'ko').replace(/^오늘 /,'')+'</span>':'<span class="chip'+(st.off?'':' warn')+'">'+(st.off?'쉬는 날':'아직 안 읽음')+'</span>')+(x.ack?'<span class="chip ok">알겠어요 '+MSG.when(x.ack,'ko').replace(/^오늘 /,'')+'</span>':'')+'</div>'+(x.q?'<p class="wq">질문 · '+esc(x.q.ko||x.q.t)+'</p>':'')+'</div>'});
+    document.getElementById('dlg2-t').innerHTML=h;document.getElementById('dlg2').classList.add('on')}
+  document.getElementById('dlg2-x').onclick=function(){document.getElementById('dlg2').classList.remove('on')};
+  document.getElementById('dlg2').onclick=function(e){if(e.target.id==='dlg2')this.classList.remove('on')};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('dlg2').classList.remove('on')});
+  document.getElementById('mreset').onclick=function(){MSG.reset();M={cat:'close',p:null,f:null,to:'all',reply:null};freeEl.value='';renderCats();renderPresets();renderTip();renderTo();renderPv();renderSent();document.getElementById('msendmsg').textContent=''};
+  MSG.on(function(){renderSent()});setInterval(function(){if(document.getElementById('v-msg').classList.contains('on'))renderSent()},30000);
+  renderCats();renderPresets();renderTo();renderPv();renderSent();
+  // ---- tabs ----
+  function tab(v){document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.v===v)});document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)})}
+  document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){tab(t.dataset.v)}});
+  renderToday();renderPeriod();renderTodo();
+  var q=new URLSearchParams(location.search);if(q.get('tab'))tab(q.get('tab'));if(q.get('open'))openDlg(+q.get('open'));
+  if(q.get('pick')){M.p=q.get('pick');M.cat=MSG.PBY[M.p].c;renderCats();renderPresets();renderPv()}if(q.get('free')){freeEl.value=MSG.FBY[q.get('free')].ko;onFree()}if(q.get('who'))openWho(q.get('who'));
+})();
+</script>
+</body>
+</html>
