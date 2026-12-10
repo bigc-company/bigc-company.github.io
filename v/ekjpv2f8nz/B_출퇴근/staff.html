@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Time in / Time out · LITTLE JEJU RESTAURANT staff (sample)</title>
+<style>
+@font-face{font-family:'Pretendard';font-weight:400;font-display:swap;src:url('../fonts/Pretendard-Regular.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:500;font-display:swap;src:url('../fonts/Pretendard-Medium.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:600;font-display:swap;src:url('../fonts/Pretendard-SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:700;font-display:swap;src:url('../fonts/Pretendard-Bold.woff2') format('woff2')}
+:root{--bg:#F8F5F0;--card:#FFFFFF;--ink:#141210;--ink2:#36302A;--sub:#655D55;--dim:#6E665E;--line:#E8E2DA;--line2:#D5CDC3;
+  --acc:#BA4C10;--acc-ink:#FFFFFF;--acc-soft:#FDF4EE;--ok:#0F7553;--ok-soft:#E6F4EE;--bad:#B8261F;--bad-soft:#FDECEB;
+  --sh:0 1px 2px rgba(25,31,40,.04),0 18px 48px -24px rgba(25,31,40,.18);--ease:cubic-bezier(.22,.8,.24,1);
+  --sans:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0D0C;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--dim:#9E968B;--line:#2B2724;--line2:#3D3833;
+  --acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--ok:#4CC79A;--ok-soft:#163328;--bad:#FF7A70;--bad-soft:#3A1E1C;--sh:0 18px 48px -24px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0D0C;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--dim:#9E968B;--line:#2B2724;--line2:#3D3833;
+  --acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--ok:#4CC79A;--ok-soft:#163328;--bad:#FF7A70;--bad-soft:#3A1E1C;--sh:0 18px 48px -24px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.025em;line-height:1.25}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn,.chip,.seg button{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+html:lang(fil) [lang="en"]{display:none!important}
+html:lang(en) [lang="fil"]{display:none!important}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.sample{background:var(--ink);color:var(--bg);font-size:13px;padding:6px 16px;line-height:1.4}
+header{position:sticky;top:0;z-index:5;height:60px;display:flex;align-items:center;gap:10px;padding:0 16px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mk{width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+header b{font-size:16px;font-weight:700;display:block;line-height:1.2}
+.nmw{min-width:0}
+@media (max-width:400px){header b{font-size:15px}.seg button{padding:0 9px}}
+header small{font-size:13px;color:var(--sub);display:block}
+.seg{margin-left:auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;align-items:center}
+.seg button{height:44px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+main{flex:1;padding:16px 16px 24px;display:grid;gap:12px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}
+.clock{text-align:center;padding:20px 18px}
+.clock .t{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.clock .d{font-size:14px;color:var(--sub);margin-top:4px}
+.loc{display:flex;gap:10px;align-items:center;background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:14px;text-align:left}
+.loc svg{width:20px;height:20px;flex:none}
+.loc span{font-weight:500;color:var(--ink2)}
+h2{font-size:18px;font-weight:700;margin-bottom:10px}
+.names{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.name{display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left;transition:transform .15s var(--ease)}
+.name:active{transform:scale(.98)}
+.name i{width:32px;height:32px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;flex:none}
+.name b{font-size:15px;font-weight:600}
+.name small{display:block;font-size:13px;color:var(--sub);line-height:1.2}
+.name.in small{color:var(--ok);font-weight:600}
+.hello{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.hello i{width:44px;height:44px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:700}
+.hello b{font-size:19px}
+.hello small{display:block;font-size:13px;color:var(--sub)}
+.dots{display:flex;justify-content:center;gap:14px;margin:18px 0 20px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2)}
+.dots i.on{background:var(--ink);border-color:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{height:60px;border-radius:14px;background:var(--bg);font-size:22px;font-weight:600}
+.pad button.sm{font-size:14px;color:var(--sub)}
+.pad button:active{background:var(--line)}
+.hint{font-size:13px;color:var(--sub);text-align:center;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:14px;font-size:17px;font-weight:700;transition:transform .15s var(--ease),opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);color:var(--acc-ink)}
+.btn.sec{background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;height:52px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.big{height:88px;font-size:22px;border-radius:18px;flex-direction:column;gap:2px}
+.big small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.sched{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;margin:12px 0 16px}
+.sched div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.sched span{display:block;font-size:13px;color:var(--sub)}
+.sched b{font-size:16px;font-weight:700;white-space:nowrap}
+.sig-wrap{position:relative;border:1.5px dashed var(--line2);border-radius:14px;background:var(--bg);height:200px;touch-action:none;margin:10px 0 12px}
+.sig-wrap canvas{width:100%;height:100%;display:block;border-radius:14px}
+.sig-wrap .ph{position:absolute;inset:auto 16px 40px;border-bottom:1.5px solid var(--line2);pointer-events:none}
+.sig-wrap .ph span{position:absolute;left:0;bottom:6px;font-size:13px;color:var(--dim)}
+.sig-wrap.has .ph span{display:none}
+.row2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.done{text-align:center}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:4px auto 12px}
+.done .ok svg{width:32px;height:32px}
+.done h2{font-size:22px;margin-bottom:2px}
+.done .when{font-size:15px;color:var(--sub)}
+.done .sig-img{height:64px;margin:12px auto 4px;display:block}
+.mine table{width:100%;border-collapse:collapse;font-size:14px}
+.mine td,.mine th{padding:8px 0;border-bottom:1px solid var(--line);text-align:left}
+.mine th{font-size:13px;color:var(--sub);font-weight:600}
+.mine td.r,.mine th.r{text-align:right;font-variant-numeric:tabular-nums}
+.mine tr:last-child td{border-bottom:0}
+.mine .tot{display:flex;justify-content:space-between;align-items:baseline;background:var(--acc-soft);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.mine .tot b{font-size:20px;color:var(--acc)}
+.chip{display:inline-flex;height:22px;align-items:center;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;background:var(--bad-soft);color:var(--bad)}
+.link{display:block;text-align:center;font-size:14px;color:var(--acc);font-weight:600;padding:12px;min-height:44px}
+.view{display:none}
+.view.on{display:grid;gap:12px;animation:up .35s var(--ease)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}.btn,.name{transition:none}}
+.me .hello{margin-bottom:12px}
+.saved{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--ok);font-weight:600;margin-top:6px}
+.toast{font-size:14px;background:var(--acc-soft);color:var(--ink2);border-radius:12px;padding:10px 12px}
+.early{display:flex;gap:10px;align-items:flex-start;background:#FEF3E2;color:#7A3608;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;margin:0 0 12px;text-align:left}
+.early svg{width:20px;height:20px;flex:none;margin-top:1px}
+:root[data-theme="dark"] .early{background:#3A2A14;color:#F5C38A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .early{background:#3A2A14;color:#F5C38A}}
+.chip.n{background:var(--bg);color:var(--sub)}.chip.w{background:#FEF3E2;color:#A1490A}
+.mine td .chip{display:flex;width:max-content;margin-top:4px}
+.mine th.r{padding-left:10px}
+.name.off small{color:var(--dim)}
+
+/* WO-382 manager instructions */
+main,.view.on{grid-template-columns:minmax(0,1fr)}
+.alert{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--acc);border-radius:18px;padding:14px 16px;box-shadow:var(--sh)}
+.alert .ic{width:40px;height:40px;border-radius:12px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
+.alert .ic svg{width:22px;height:22px}
+.alert b{display:block;font-size:15px;line-height:1.3}
+.alert span.pv{font-size:14px;color:var(--ink2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
+.alert .tx{min-width:0;flex:1}
+.alert .go{font-size:14px;font-weight:700;color:var(--acc);flex:none}
+.ibx{display:grid}
+.ibx button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);min-height:56px}
+.ibx button:last-child{border-bottom:0}
+.ibx .t1{font-size:15px;line-height:1.4;text-wrap:pretty}
+.ibx .t2{grid-column:1/2;font-size:13px;color:var(--sub)}
+.ibx .pill{grid-row:1/3;grid-column:2;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--bg);color:var(--sub);white-space:nowrap}
+.ibx .pill.new{background:var(--acc);color:var(--acc-ink)}
+.ibx .pill.ok{background:var(--ok-soft);color:var(--ok)}
+.ibx .pill.q{background:#FEF3E2;color:#A1490A}
+:root[data-theme="dark"] .ibx .pill.q{background:#3A2A14;color:#F5C38A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ibx .pill.q{background:#3A2A14;color:#F5C38A}}
+.mh{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.mh .ic{width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}.mh .ic svg{width:22px;height:22px}
+.mh b{display:block;font-size:15px}
+.mh small{display:block;font-size:13px;color:var(--sub)}
+.mtx{font-size:20px;font-weight:600;line-height:1.5;letter-spacing:-.01em}
+.mtag{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--sub)}
+.mtag svg{width:16px;height:16px;flex:none}
+.orig{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+.orig button{min-height:44px;font-size:14px;font-weight:600;color:var(--acc)}
+.orig p{font-size:16px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:4px}
+.acts{display:grid;gap:8px;margin-top:16px}
+.acked{display:flex;gap:10px;align-items:center;background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;margin-top:16px}
+.acked svg{width:20px;height:20px;flex:none}
+.qchips{display:grid;gap:6px;margin:10px 0}
+.qchips button{min-height:48px;padding:10px 14px;border-radius:12px;background:var(--bg);text-align:left;font-size:15px;line-height:1.4;border:1.5px solid transparent}
+.qchips button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.qbox textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;min-height:80px;resize:vertical;margin-bottom:10px}
+.qsent{background:var(--acc-soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:12px}
+.qsent small{display:block;font-size:13px;color:var(--sub);margin-top:4px}
+/* WO-379 #698b: black head, orange accent */
+header{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9F;--dim:#A39A8F;--line:#2E2A26;--line2:#45403A;--acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--logo-ink:#F5F1EA;--logo-sub:#B3AA9F;color-scheme:dark;background:#111111!important;color:var(--ink);border-bottom-color:#2E2A26!important}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sample" role="note"><span lang="fil">Sample lang ito. Totoo ang pangalan ng tindahan. Halimbawa lang ang mga pangalan ng staff at oras (Dis 6, 9:58 AM).</span><span lang="en">Sample only. The shop name is real. Staff names and times are examples (Dec 6, 9:58 AM).</span></div>
+<header>
+  <div class="mk" aria-hidden="true">L</div>
+  <div class="nmw"><b>LITTLE JEJU RESTAURANT</b><small>Staff · Time in / out</small></div>
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" data-lang="fil" aria-pressed="true">Filipino</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main>
+<!-- 1. pick name -->
+<section class="view on" id="v-home">
+  <div id="alert"></div>
+  <div class="card clock">
+    <div class="t num js-now">9:58 AM</div>
+    <div class="d js-day">Sabado, Disyembre 6</div>
+    <div class="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+      <div><span lang="fil">Nasa tindahan ka</span><span lang="en">You're at the shop</span> <span>· 35 m</span></div></div>
+  </div>
+  <div class="card me">
+    <div class="hello"><i>E</i><div><b>Ella</b><small><span lang="fil">Naaalala ng phone na ito si Ella</span><span lang="en">This phone remembers Ella</span></small></div></div>
+    <button class="btn pri big" id="quick" type="button"></button>
+  </div>
+  <div class="card">
+    <h2><span lang="fil">Mga bilin ni Boss</span><span lang="en">Instructions from the owner</span></h2>
+    <div class="ibx" id="inbox"></div>
+  </div>
+  <div class="card">
+    <h2><span lang="fil">Hindi ikaw si Ella? Piliin ang pangalan</span><span lang="en">Not Ella? Pick your name</span></h2>
+    <div class="names" id="names"></div>
+  </div>
+</section>
+
+<!-- 2. PIN -->
+<section class="view" id="v-pin">
+  <div class="card">
+    <div class="hello"><i class="js-ini">E</i><div><b class="js-nm">Ella</b><small><span lang="fil">Ilagay ang 4-digit PIN mo</span><span lang="en">Enter your 4-digit PIN</span></small></div></div>
+    <div class="dots" id="dots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad"></div>
+    <p class="hint"><span lang="fil">Sa sample na ito, kahit anong 4 na numero ay puwede.</span><span lang="en">In this sample, any 4 digits work.</span></p>
+  </div>
+  <button class="link" data-back type="button"><span lang="fil">Hindi ako ito</span><span lang="en">This isn't me</span></button>
+</section>
+
+<!-- 3. action -->
+<section class="view" id="v-act">
+  <div class="card">
+    <div class="hello"><i class="js-ini">E</i><div><b class="js-nm">Ella</b><small class="js-state"></small></div></div>
+    <div class="sched">
+      <div><span lang="fil">Iskedyul ngayon</span><span lang="en">Today's shift</span><b class="num js-shift">10:00–19:00</b></div>
+      <div><span lang="fil">Oras ngayon</span><span lang="en">Time now</span><b class="num js-now">9:58 AM</b></div>
+    </div>
+    <div class="early js-early" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></div>
+    <button class="btn pri big" id="act" type="button"></button>
+  </div>
+  <button class="link" data-back type="button"><span lang="fil">Bumalik</span><span lang="en">Back</span></button>
+</section>
+
+<!-- 4. sign -->
+<section class="view" id="v-sign">
+  <div class="card">
+    <h2><span lang="fil">Pumirma para makumpirma</span><span lang="en">Sign to confirm</span></h2>
+    <p style="font-size:14px;color:var(--ink2)" class="js-confirm"></p>
+    <div class="sig-wrap" id="sigw"><canvas id="sig" aria-label="Signature pad"></canvas>
+      <div class="ph"><span lang="fil">Pirma mo rito</span><span lang="en">Sign here</span></div></div>
+    <div class="row2">
+      <button class="btn sec" id="clr" type="button"><span lang="fil">Burahin</span><span lang="en">Clear</span></button>
+      <button class="btn pri" id="ok" type="button" disabled><span lang="fil">Kumpirmahin</span><span lang="en">Confirm</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 5. done -->
+<section class="view" id="v-done">
+  <div class="card done">
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h2 class="js-done-h"></h2>
+    <p class="when num js-done-t"></p>
+    <div class="early js-early" hidden style="margin:12px 0 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></div>
+    <img class="sig-img" id="sigimg" alt="Your signature">
+    <p class="saved"><span lang="fil">✓ Naipadala sa manager. Kapag walang signal, ipapadala pagbalik ng internet.</span><span lang="en">✓ Sent to the manager. With no signal, it sends when you're back online.</span></p>
+  </div>
+  <div class="card mine">
+    <h2><span lang="fil">Mga oras mo ngayong cutoff</span><span lang="en">Your hours this cutoff</span></h2>
+    <div class="tot"><span><span lang="fil">Dis 1–15, hanggang ngayon</span><span lang="en">Dec 1–15, so far</span></span><b class="num js-tot">40.5 h</b></div>
+    <table><thead><tr><th><span lang="fil">Petsa</span><span lang="en">Date</span></th><th class="r">In</th><th class="r">Out</th><th class="r"><span lang="fil">Oras</span><span lang="en">Hours</span></th></tr></thead><tbody id="mine"></tbody></table>
+  </div>
+  <div class="toast" id="fixmsg" hidden></div>
+  <button class="link" id="fix" type="button"><span lang="fil">May mali sa oras? Sabihin sa manager</span><span lang="en">Time looks wrong? Tell the manager</span></button>
+  <button class="btn sec" data-back type="button"><span lang="fil">Tapos na</span><span lang="en">Done</span></button>
+</section>
+
+<!-- 6. instruction from the manager (WO-382) -->
+<section class="view" id="v-msg">
+  <div class="card" id="mcard"></div>
+  <div class="card qbox" id="qbox" hidden>
+    <h2><span lang="fil">Ano ang tanong mo?</span><span lang="en">What’s your question?</span></h2>
+    <div class="qchips" id="qchips"></div>
+    <label for="qown" style="display:block;font-size:13px;color:var(--sub);margin-bottom:6px"><span lang="fil">O isulat sa sarili mong salita (Tagalog, English o Taglish)</span><span lang="en">Or write it in your own words</span></label>
+    <textarea id="qown" rows="2"></textarea>
+    <button class="btn pri" id="qsend" type="button" disabled><span lang="fil">Ipadala ang tanong</span><span lang="en">Send question</span></button>
+  </div>
+  <button class="link" data-back type="button"><span lang="fil">Bumalik</span><span lang="en">Back</span></button>
+</section>
+</main>
+</div>
+
+<script src="msg.js"></script>
+<script>
+(function(){
+  var root=document.documentElement, L=function(){return root.lang};
+  var T={fil:{notIn:'Hindi pa naka-time in',inSince:'Naka-time in mula ',tin:'TIME IN',tout:'TIME OUT',tinS:'Simulan ang shift',toutS:'Tapusin ang shift',
+      cIn:'Time in ngayong ',cOut:'Time out ngayong ',dIn:'Naka-time in ka na',dOut:'Naka-time out ka na',on:'Nasa shift',
+      days:['Linggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'],mon:['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Setyembre','Oktubre','Nobyembre','Disyembre'],
+      fix:'Naipadala sa manager. Makikita niya ito sa app niya.',late:'late',del:'Burahin',back:'Bumalik',
+      off:'Pahinga ngayon',offS:'Pahinga mo ngayon (iskedyul)',rest:'Pahinga',noOut:'walang time out',asked:'nagpadala ng ayos',
+      early:function(d,st){return 'Maaga ka nang '+d+'. Ang oras mo ay bibilangin mula '+st+', ang simula ng iskedyul mo.'},hr:' oras',mn:' minuto',and:' at '},
+    en:{notIn:'Not timed in yet',inSince:'Timed in since ',tin:'TIME IN',tout:'TIME OUT',tinS:'Start your shift',toutS:'End your shift',
+      cIn:'Time in at ',cOut:'Time out at ',dIn:'You’re timed in',dOut:'You’re timed out',on:'On shift',
+      days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],mon:['January','February','March','April','May','June','July','August','September','October','November','December'],
+      fix:'Sent to the manager. They’ll see it in their app.',late:'late',del:'Del',back:'Back',
+      off:'Day off today',offS:'Today is your day off (schedule)',rest:'Day off',noOut:'no time-out',asked:'fix sent',
+      early:function(d,st){return 'You’re '+d+' early. Your hours count from '+st+', when your shift starts.'},hr:' h',mn:' min',and:' '}};
+  // sample staff — same list, shifts, rest days and records as the owner view (owner.html), so both screens show the same hours
+  var STAFF=[{n:'Ella',r:'Server',s:600,e:1140,off:1},{n:'Joy',r:'Cashier',s:600,e:1140,off:2,inAt:'9:52 AM'},{n:'Ramon',r:'Cook',s:540,e:1080,off:3,inAt:'8:51 AM'},
+    {n:'Mark',r:'Cook',s:780,e:1320,off:4},{n:'Gino',r:'Dishwasher',s:780,e:1320,off:5},{n:'Bea',r:'Server',s:600,e:1140,off:0},
+    {n:'Paolo',r:'Kitchen helper',s:540,e:1080,off:4,inAt:'8:58 AM'},{n:'Kat',r:'Server',s:780,e:1320,off:1},{n:'Jun',r:'Rider',s:660,e:1200,off:3},{n:'Liza',r:'Cashier, closing',s:840,e:1380,off:2}];
+  function hm(m){var h=Math.floor(m/60)%24,mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm}
+  function h12(m){return fmt(new Date(2026,11,6,Math.floor(m/60),m%60))}
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+  var DAYS=[];for(var dd=1;dd<=15;dd++)DAYS.push(new Date(2026,11,dd));
+  var REC={};STAFF.forEach(function(st){REC[st.n]=DAYS.map(function(dt){if(dt.getDay()===st.off)return{d:dt,off:1};
+    var lateP=rnd(),inM=st.s-12+Math.floor(rnd()*14);if(lateP<.1)inM=st.s+5+Math.floor(rnd()*20);
+    var outM=st.e+Math.floor(rnd()*12);if(rnd()<.12)outM=st.e+60;if(rnd()<.04)outM=st.e-30;return{d:dt,inM:inM,outM:outM}})});
+  [[594,1142],[608,1140],[597,1145],[599,1141],[590,1170]].forEach(function(v,j){REC.Ella[j].inM=v[0];REC.Ella[j].outM=v[1]});
+  REC.Gino[2].outM=null;REC.Gino[2].miss=1; REC.Paolo[1].outM=1080;REC.Paolo[1].ask=1; if(!REC.Kat[3].off)REC.Kat[3].inM=804;
+  function work(st,r){if(r.off||r.inM==null||r.outM==null)return null;return Math.round(Math.max(0,r.outM-Math.max(r.inM,st.s)-60)/6)*6}
+  var TODAY=5; // Dec 6 (index 5)
+  var cur=null, pin='';
+  function manila(){return new Date(2026,11,6,9,58)} // demo clock fixed: Dec 6, 9:58 AM (same as the owner view)
+  function fmt(d){var h=d.getHours(),m=d.getMinutes();return ((h%12)||12)+':'+(m<10?'0':'')+m+(h<12?' AM':' PM')}
+  function tick(){var n=manila(),t=T[L()];document.querySelectorAll('.js-now').forEach(function(e){e.textContent=fmt(n)});
+    document.querySelectorAll('.js-day').forEach(function(e){e.textContent=t.days[n.getDay()]+(L()==='fil'?', ':', ')+t.mon[n.getMonth()]+' '+n.getDate()});}
+  function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id===id)});window.scrollTo(0,0)}
+  function quick(){var t=T[L()],e=STAFF[0];document.getElementById('quick').innerHTML=(e.inAt?t.tout+'<small>'+t.toutS+'</small>':t.tin+'<small>'+t.tinS+' · '+h12(e.s)+'–'+h12(e.e)+'</small>')}
+  document.getElementById('quick').onclick=function(){cur=STAFF[0];document.querySelectorAll('.js-nm').forEach(function(x){x.textContent=cur.n});act();document.getElementById('act').click()};
+  function names(){quick();var h='',t=T[L()];STAFF.forEach(function(s,i){var off=REC[s.n][TODAY].off;h+='<button class="name'+(s.inAt?' in':'')+(off?' off':'')+'" data-i="'+i+'" type="button"><i>'+s.n[0]+'</i><span><b>'+s.n+'</b><small>'+(s.inAt?'✓ '+s.inAt:off?t.off:s.r)+'</small></span></button>'});
+    var el=document.getElementById('names');el.innerHTML=h;el.querySelectorAll('.name').forEach(function(b){b.onclick=function(){pick(+b.dataset.i)}})}
+  function pick(i){cur=STAFF[i];pin='';dots();document.querySelectorAll('.js-nm').forEach(function(e){e.textContent=cur.n});
+    document.querySelectorAll('.js-ini').forEach(function(e){e.textContent=cur.n[0]});show('v-pin')}
+  function dots(){document.querySelectorAll('#dots i').forEach(function(d,k){d.classList.toggle('on',k<pin.length)})}
+  function pad(){var t=T[L()],h='';[1,2,3,4,5,6,7,8,9].forEach(function(k){h+='<button type="button" data-k="'+k+'">'+k+'</button>'});
+    h+='<button type="button" class="sm" data-k="b">'+t.back+'</button><button type="button" data-k="0">0</button><button type="button" class="sm" data-k="d">'+t.del+'</button>';
+    var p=document.getElementById('pad');p.innerHTML=h;p.querySelectorAll('button').forEach(function(b){b.onclick=function(){var k=b.dataset.k;
+      if(k==='b'){show('v-home');return} if(k==='d'){pin=pin.slice(0,-1);dots();return}
+      if(pin.length<4){pin+=k;dots(); if(pin.length===4) setTimeout(act,180)}}})}
+  function act(){var t=T[L()],a=document.getElementById('act');
+    document.querySelector('.js-shift').textContent=h12(cur.s)+'–'+h12(cur.e);
+    document.querySelector('.js-state').textContent=cur.inAt?t.inSince+cur.inAt:REC[cur.n][TODAY].off?t.offS:t.notIn;
+    early(!cur.inAt);
+    a.innerHTML=(cur.inAt?t.tout+'<small>'+t.toutS+'</small>':t.tin+'<small>'+t.tinS+'</small>');show('v-act')}
+  document.getElementById('act').onclick=function(){var t=T[L()];document.querySelector('.js-confirm').textContent=(cur.inAt?t.cOut:t.cIn)+fmt(manila())+'.';clearSig();show('v-sign');setTimeout(size,30)};
+  // big early time-in: tell the staff their hours count from the shift start (owner rule)
+  function nowMin(){var n=manila();return n.getHours()*60+n.getMinutes()}
+  function early(show){var t=T[L()],d=cur.s-nowMin(),on=show&&d>30&&!REC[cur.n][TODAY].off;
+    var txt=on?t.early((Math.floor(d/60)?Math.floor(d/60)+t.hr+(d%60?t.and:''):'')+(d%60?d%60+t.mn:''),fmt(new Date(2026,11,6,Math.floor(cur.s/60),cur.s%60))):'';
+    document.querySelectorAll('.js-early').forEach(function(e){e.hidden=!on;e.querySelector('span').textContent=txt})}
+  // signature
+  var cv=document.getElementById('sig'),cx=cv.getContext('2d'),drawing=false,has=false,last=null;
+  function size(){var r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    cx.lineWidth=2.6;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=getComputedStyle(root).getPropertyValue('--ink').trim()}
+  function pos(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+  cv.addEventListener('pointerdown',function(e){drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);cx.beginPath();cx.moveTo(last.x,last.y);cx.lineTo(p.x,p.y);cx.stroke();last=p;
+    if(!has){has=true;document.getElementById('sigw').classList.add('has');document.getElementById('ok').disabled=false}});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){cv.addEventListener(ev,function(){drawing=false})});
+  function clearSig(){cx.clearRect(0,0,cv.width,cv.height);has=false;document.getElementById('sigw').classList.remove('has');document.getElementById('ok').disabled=true}
+  document.getElementById('clr').onclick=clearSig;
+  document.getElementById('ok').onclick=function(){var t=T[L()],now=fmt(manila()),wasIn=!!cur.inAt,inWas=cur.inAt;
+    document.getElementById('sigimg').src=cv.toDataURL('image/png');
+    document.querySelector('.js-done-h').textContent=wasIn?t.dOut:t.dIn;
+    document.querySelector('.js-done-t').textContent=cur.n+' · '+now;
+    early(!wasIn);if(wasIn){cur.inAt=null}else{cur.inAt=now}
+    mine(wasIn,now,inWas);document.getElementById('fixmsg').hidden=true;show('v-done')};
+  // the picked person's own records for Dec 1–5 (same records and same hour rule as the owner view) + today
+  function mine(wasIn,now,inWas){var t=T[L()],en=L()==='en',h='',tot=0;
+    function f(m){return fmt(new Date(2026,11,1,Math.floor(m/60),m%60))}
+    REC[cur.n].slice(0,TODAY).forEach(function(r){var dl=(en?'Dec ':'Dis ')+r.d.getDate();
+      if(r.off){h+='<tr><td>'+dl+'</td><td class="r" colspan="3"><span class="chip n">'+t.rest+'</span></td></tr>';return}
+      var w=work(cur,r);if(w!=null)tot+=w;
+      h+='<tr><td>'+dl+(r.miss?'<span class="chip">'+t.noOut+'</span>':'')+(r.ask?'<span class="chip w">'+t.asked+'</span>':'')+'</td><td class="r">'+f(r.inM)+'</td><td class="r">'+(r.outM==null?'—':f(r.outM))+'</td><td class="r">'+(w==null?'—':(Math.round(w/6)/10).toFixed(1))+'</td></tr>'});
+    h+='<tr><td><b>'+(en?'Dec 6':'Dis 6')+'</b></td><td class="r">'+(wasIn?(inWas||f(cur.s)):now)+'</td><td class="r">'+(wasIn?now:'—')+'</td><td class="r">'+(wasIn?'…':'—')+'</td></tr>';
+    document.getElementById('mine').innerHTML=h;document.querySelector('.js-tot').textContent=(Math.round(tot/6)/10).toFixed(1)+' h'}
+  document.getElementById('fix').onclick=function(){var m=document.getElementById('fixmsg');m.textContent=T[L()].fix;m.hidden=false};
+  document.querySelectorAll('[data-back]').forEach(function(b){b.onclick=function(){names();show('v-home')}});
+
+  // ---- instructions from the manager (WO-382): this phone is Ella's ----
+  var ME='Ella',openId=null,qPick=null;
+  var TM={fil:{newH:'Bagong bilin mula kay Boss',read:'Basahin',from:'Mula kay Boss',to:'Para sa: ',you:'ikaw',human:'Isinalin mula sa Korean. Sinuri ng tao.',machine:'Isinalin ng makina mula sa Korean.',
+      show:'Tingnan ang orihinal (Korean)',hide:'Itago ang orihinal',ack:'Sige po, gets ko',ask:'May tanong ako',acked:'Makikita ni Boss na gets mo',asked:'Naipadala ang tanong mo. Babasahin ito ni Boss sa Korean.',
+      pNew:'Bago',pOk:'Gets ✓',pQ:'May tanong',pRead:'Nabasa',none:'Wala pang bilin.',more:' pa'},
+    en:{newH:'New instruction from the owner',read:'Read',from:'From the owner',to:'To: ',you:'you',human:'Translated from Korean. Checked by a person.',machine:'Machine-translated from Korean.',
+      show:'Show original (Korean)',hide:'Hide original',ack:'Got it',ask:'I have a question',acked:'The owner will see you got it',asked:'Your question was sent. The owner reads it in Korean.',
+      pNew:'New',pOk:'Got it ✓',pQ:'Asked',pRead:'Read',none:'No instructions yet.',more:' more'}};
+  var ICM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>';
+  var ICT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h8M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-9 4 9M14.5 18h5"/></svg>';
+  function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function mine(){return MSG.load().msgs.filter(function(m){return m.rc.indexOf(ME)>=0}).sort(function(a,b){return MSG.order(b.at)-MSG.order(a.at)})}
+  function renderInbox(){var l=L(),t=TM[l],ms=mine(),fresh=ms.filter(function(m){return !(m.st[ME]||{}).read});
+    var al=document.getElementById('alert');
+    al.innerHTML=fresh.length?'<button class="alert" type="button" data-open="'+fresh[0].id+'"><span class="ic">'+ICM+'</span><span class="tx"><b>'+t.newH+(fresh.length>1?' · '+fresh.length:'')+'</b><span class="pv">'+escH(MSG.text(fresh[0],l))+'</span></span><span class="go">'+t.read+'</span></button>':'';
+    document.getElementById('inbox').innerHTML=ms.length?ms.slice(0,4).map(function(m){var x=m.st[ME]||{},pl=!x.read?'<span class="pill new">'+t.pNew+'</span>':x.q?'<span class="pill q">'+t.pQ+'</span>':x.ack?'<span class="pill ok">'+t.pOk+'</span>':'<span class="pill">'+t.pRead+'</span>';
+      return '<button type="button" data-open="'+m.id+'"><span class="t1">'+escH(MSG.text(m,l))+'</span><span class="t2">'+MSG.when(m.at,l)+'</span>'+pl+'</button>'}).join(''):'<p style="font-size:14px;color:var(--sub)">'+t.none+'</p>';
+    document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){openMsg(b.dataset.open)}});
+    if(openId&&document.getElementById('v-msg').classList.contains('on'))renderMsg()}
+  function openMsg(id){openId=id;qPick=null;document.getElementById('qown').value='';if(!/[?&]peek=1/.test(location.search))MSG.read(id,ME);renderMsg();document.getElementById('qbox').hidden=true;show('v-msg')}
+  function renderMsg(){var l=L(),t=TM[l],m=MSG.get(MSG.load(),openId);if(!m)return;var x=m.st[ME]||{},grp=MSG.GROUPS.some(function(g){return g.id===m.to});
+    var h='<div class="mh"><span class="ic">'+ICM+'</span><div><b>'+t.from+'</b><small>'+MSG.when(m.at,l)+' · '+t.to+(grp?MSG.toLabel(m,l):t.you)+'</small></div></div>'+
+      '<p class="mtx" lang="'+l+'">'+escH(MSG.text(m,l))+'</p><span class="mtag">'+ICT+(m.p?t.human:t.machine)+'</span>'+
+      '<div class="orig"><button type="button" id="otg" aria-expanded="false">'+t.show+'</button><p lang="ko" id="oko" hidden>'+escH(MSG.text(m,'ko'))+'</p></div>';
+    if(x.q)h+='<div class="qsent">'+escH(x.q.t)+'<small>'+t.asked+'</small></div>';
+    if(x.ack)h+='<div class="acked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>'+t.acked+' · '+MSG.when(x.ack,l)+'</div>';
+    h+='<div class="acts">'+(x.ack?'':'<button class="btn pri big" type="button" id="mack" style="height:64px;font-size:19px">'+t.ack+'</button>')+(x.q?'':'<button class="btn sec" type="button" id="mask">'+t.ask+'</button>')+'</div>';
+    document.getElementById('mcard').innerHTML=h;
+    document.getElementById('otg').onclick=function(){var o=document.getElementById('oko'),on=o.hidden;o.hidden=!on;this.setAttribute('aria-expanded',on);this.textContent=on?t.hide:t.show};
+    if(!x.ack)document.getElementById('mack').onclick=function(){MSG.ack(openId,ME);renderInbox();renderMsg()};
+    if(!x.q)document.getElementById('mask').onclick=function(){var b=document.getElementById('qbox');b.hidden=false;this.hidden=true;renderQ();b.scrollIntoView({behavior:'smooth',block:'start'})}}
+  function renderQ(){var l=L();document.getElementById('qchips').innerHTML=MSG.QUICK.map(function(q){return '<button type="button" data-q="'+q.id+'" aria-pressed="'+(qPick===q.id)+'">'+q[l]+'</button>'}).join('');
+    document.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){qPick=qPick===b.dataset.q?null:b.dataset.q;if(qPick)document.getElementById('qown').value='';renderQ()}});
+    document.getElementById('qsend').disabled=!(qPick||document.getElementById('qown').value.trim())}
+  document.getElementById('qown').addEventListener('input',function(){if(this.value.trim())qPick=null;renderQ()});
+  document.getElementById('qsend').onclick=function(){var own=document.getElementById('qown').value.trim(),q=qPick?MSG.QUICK.filter(function(x){return x.id===qPick})[0]:{t:own};
+    MSG.ask(openId,ME,L(),q);document.getElementById('qbox').hidden=true;renderInbox();renderMsg();scrollTo(0,0)};
+  MSG.on(function(){renderInbox()});setInterval(renderInbox,30000);
+  function setLang(l){root.lang=l;document.querySelectorAll('[data-lang]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lang===l)});names();pad();tick();renderInbox();if(!document.getElementById('qbox').hidden)renderQ();
+    if(cur&&document.getElementById('v-act').classList.contains('on'))act();
+    if(cur&&document.getElementById('v-done').classList.contains('on'))early(!!cur.inAt)}
+  document.querySelectorAll('[data-lang]').forEach(function(b){b.onclick=function(){setLang(b.dataset.lang)}});
+  var q=new URLSearchParams(location.search);setLang(q.get('lang')==='en'?'en':'fil');setInterval(tick,15000);
+  // deep link for screenshots: ?step=pin|act|sign|done
+  var st=q.get('step'); if(st==='msg'||st==='ask'){openMsg(q.get('id')||mine()[0].id);if(st==='ask')document.getElementById('mask')&&document.getElementById('mask').click()} else if(st){pick(+(q.get('who')||0)); if(st==='act')act(); if(st==='sign'){act();document.getElementById('act').click();
+      setTimeout(function(){cx.beginPath();var pts=[[30,140],[60,90],[80,150],[110,80],[130,140],[170,100],[200,135],[240,95],[280,130]];cx.moveTo(pts[0][0],pts[0][1]);pts.forEach(function(p){cx.lineTo(p[0],p[1])});cx.stroke();has=true;
+        document.getElementById('sigw').classList.add('has');document.getElementById('ok').disabled=false;},80)}
+    if(st==='done'){act();document.getElementById('act').click();setTimeout(function(){cx.beginPath();cx.moveTo(30,140);[[60,90],[80,150],[110,80],[130,140],[170,100],[200,135]].forEach(function(p){cx.lineTo(p[0],p[1])});cx.stroke();document.getElementById('ok').disabled=false;document.getElementById('ok').click()},80)}}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LITTLE JEJU RESTAURANT · Korean BBQ in Salcedo Village (sample)</title>
+<meta name="description" content="Sample one-page site for LITTLE JEJU RESTAURANT, Korean BBQ in Salcedo Village: menu, location and hours.">
+<style>
+@font-face{font-family:'Pretendard';font-weight:400;font-display:swap;src:url('../fonts/Pretendard-Regular.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:500;font-display:swap;src:url('../fonts/Pretendard-Medium.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:600;font-display:swap;src:url('../fonts/Pretendard-SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:700;font-display:swap;src:url('../fonts/Pretendard-Bold.woff2') format('woff2')}
+:root{
+  --bg:#F8F5F0;--card:#FFFFFF;--ink:#141210;--ink2:#36302A;--sub:#655D55;--dim:#6E665E;--line:#E8E2DA;--line2:#D5CDC3;
+  --acc:#BA4C10;--acc-ink:#FFFFFF;--acc-soft:#FDF4EE;--ok:#0F7553;--ok-soft:#E6F4EE;
+  --ph:#EDE8E1;--ph2:#E3DDD4;
+  --sh:0 1px 2px rgba(25,31,40,.04),0 18px 48px -24px rgba(25,31,40,.18);
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --sans:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E0D0C;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--dim:#9E968B;--line:#2B2724;--line2:#3D3833;
+  --acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--ok:#4CC79A;--ok-soft:#163328;--ph:#24211E;--ph2:#2C2825;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 18px 48px -24px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E0D0C;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--dim:#9E968B;--line:#2B2724;--line2:#3D3833;
+  --acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--ok:#4CC79A;--ok-soft:#163328;--ph:#24211E;--ph2:#2C2825;
+  --sh:0 1px 2px rgba(0,0,0,.3),0 18px 48px -24px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;
+  word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;padding-bottom:84px}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.22;letter-spacing:-.025em}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.btn,.chip,.tab,nav a,.seg button{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+html:lang(en) [lang="ko"],html:lang(en) [lang="fil"],html:lang(ko) [lang="en"],html:lang(ko) [lang="fil"],
+html:lang(fil) [lang="ko"],html:lang(fil) [lang="en"].has-fil{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* sample notice */
+.sample{background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 0}
+.sample .wrap{display:flex;gap:8px;align-items:center}
+.sample b{font-weight:600}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{height:60px;display:flex;align-items:center;gap:12px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0;min-height:44px}
+.mark i{width:36px;height:36px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;
+  font-style:normal;font-weight:700;font-size:15px;flex:none}
+.mark b{font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.mark small{display:block;font-size:13px;color:var(--sub);font-weight:500;line-height:1.2;white-space:nowrap}
+.top nav{display:none;margin-left:24px;gap:4px}
+.top nav a{text-decoration:none;font-size:15px;font-weight:500;color:var(--ink2);padding:10px 12px;border-radius:10px}
+.top nav a:hover{background:var(--card)}
+.tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px;align-items:center}
+.seg button{height:44px;min-width:44px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--sub)}
+@media (max-width:370px){.seg button{padding:0 8px;font-size:13px}.mark{gap:8px}.mark i{width:32px;height:32px}}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.icon-btn{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.icon-btn svg{width:20px;height:20px}
+
+/* status chip */
+.status{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;
+  background:var(--ok-soft);color:var(--ok)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status.closed{background:var(--acc-soft);color:var(--acc)}
+.status.soon{background:#FEF3E2;color:#A1490A}
+:root[data-theme="dark"] .status.soon{background:#3A2A14;color:#F5A84A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .status.soon{background:#3A2A14;color:#F5A84A}}
+
+/* hero */
+.hero{padding:24px 0 8px}
+.hero .grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.hero .grid>*{min-width:0}
+.photo{position:relative;border-radius:20px;overflow:hidden;background:
+  repeating-linear-gradient(135deg,var(--ph) 0 14px,var(--ph2) 14px 28px);display:grid;place-items:center;text-align:center;color:var(--sub)}
+.photo .ph-note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;max-width:80%;box-shadow:var(--sh)}
+.photo .ph-note b{display:block;color:var(--ink);font-size:14px}
+.photo.pic{background:var(--ph)}
+.photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.photo .ex{position:absolute;left:10px;bottom:10px;font-size:13px;line-height:1.2;font-weight:600;color:#fff;background:rgba(17,17,17,.62);border-radius:6px;padding:4px 7px}
+.today .photo .ex,.item .photo .ex{left:4px;right:auto;bottom:4px;font-size:11px;line-height:1.2;padding:2px 5px;border-radius:5px;font-weight:600;white-space:nowrap}
+.hero .photo{aspect-ratio:16/10}
+@media (max-width:440px){.mark small{display:none}.mark b{font-size:15px;line-height:1.12;white-space:normal}.mark b>span{display:block}.mark b>span+span{font-size:13px;font-weight:600;color:var(--sub);letter-spacing:0}#theme{display:none}#theme2{display:inline-flex}.seg button{padding:0 10px}}
+#theme2{display:none;align-items:center;gap:8px;height:44px;font-size:13px;color:var(--sub);text-decoration:underline}
+.kicker{font-size:14px;font-weight:600;color:var(--acc);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rating{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
+.rating svg{width:16px;height:16px;color:#E8A317}
+.stars{color:#E8A317;letter-spacing:1px}
+
+.hero h1{font-size:30px;font-weight:700;letter-spacing:-.035em;margin-bottom:10px}
+.hero p.lead{font-size:16px;color:var(--ink2);margin-bottom:18px;max-width:34em}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 20px;border-radius:12px;font-size:16px;font-weight:600;text-decoration:none;
+  transition:transform .15s var(--ease),background .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);color:var(--acc-ink)}
+.btn.sec{background:var(--card);border:1px solid var(--line2);color:var(--ink)}
+.btn svg{width:18px;height:18px;flex:none}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts>*{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.facts a.tel{display:block;text-decoration:none;color:inherit}
+.facts span{display:block;font-size:13px;color:var(--sub);font-weight:500}
+.perks{font-size:14px;color:var(--sub);margin-top:10px}
+.facts b{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.facts b span{display:inline;font-size:inherit;color:inherit;font-weight:inherit}
+@media (max-width:899px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts>:last-child{grid-column:1/-1}}
+
+/* card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:22px}
+section{padding:28px 0}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sec-h h2{font-size:24px;font-weight:700}
+.sec-h p{font-size:14px;color:var(--sub)}
+
+/* today */
+.today{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
+.today .photo{aspect-ratio:1;border-radius:14px}
+.today .photo .ph-note{display:none}
+.today .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.today h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.today p{font-size:14px;color:var(--ink2)}
+.today .price{font-size:20px;font-weight:700;color:var(--acc);white-space:nowrap}
+.today .price s{font-size:14px;color:var(--dim);font-weight:500;margin-left:6px}
+
+/* menu */
+.tabs{position:sticky;top:60px;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  margin:0 -20px 12px;padding:8px 20px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600;color:var(--ink2);flex:none}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cat{margin-bottom:22px}
+.cat h3{font-size:18px;font-weight:700;margin:4px 0 10px;display:flex;gap:8px;align-items:baseline}
+.cat h3 small{font-size:13px;color:var(--sub);font-weight:500}
+.items{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:1fr 96px;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;align-items:start}
+.item .photo{aspect-ratio:1;border-radius:12px}
+.item .photo .ph-note{display:none}
+.item.nopic{grid-template-columns:1fr}
+.items{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) 96px}.item.nopic,.note-item.nopic{grid-template-columns:minmax(0,1fr)}.chip.star{white-space:normal;height:auto;min-height:24px;line-height:1.3;padding-top:3px;padding-bottom:3px}
+.item h4{font-size:16px;font-weight:700;margin-bottom:2px}
+.item .ko-name{font-size:13px;color:var(--sub);font-weight:500;margin-bottom:4px}
+.item p{font-size:14px;color:var(--ink2);line-height:1.5;margin-bottom:8px}
+.item .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.item .pr{font-size:16px;font-weight:700;margin-right:4px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;background:var(--bg);color:var(--ink2);border:1px solid var(--line)}
+.chip.hot{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.menu-note{font-size:13px;color:var(--sub);margin-top:4px}
+.chip.dim{color:var(--sub)}
+.chip.star{color:var(--acc);background:var(--acc-soft);border-color:transparent}
+.item.real{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.pr-s{font-size:13px;color:var(--sub);font-weight:500;margin-right:4px}
+.note-item{grid-template-columns:1fr 96px;align-items:center}
+.note-item p{margin:0;font-size:15px}
+
+/* group */
+.group{display:grid;gap:14px;align-items:center}
+.group h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.group p{font-size:15px;color:var(--ink2)}
+
+/* visit */
+.visit{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.visit>*{min-width:0}
+.map{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:var(--ph);border:1px solid var(--line)}
+.map svg{width:100%;height:100%;display:block}
+.map .map-note{position:absolute;right:8px;bottom:8px;font-size:13px;color:var(--sub);background:var(--card);border-radius:8px;padding:3px 8px}
+.map .pin-lbl{position:absolute;left:42%;top:76%;transform:translate(-50%,-140%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;box-shadow:var(--sh);white-space:nowrap}
+.addr{font-size:16px;font-weight:600;margin:14px 0 2px}
+.addr-sub{font-size:14px;color:var(--sub);margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:400px){.two{grid-template-columns:minmax(0,1fr)}}
+.hours table{width:100%;border-collapse:collapse;font-size:15px}
+.hours td{padding:9px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hours tr.is-today td{font-weight:700;color:var(--acc)}
+.hours tr:last-child td{border-bottom:0}
+.hours h3,.pay h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.notice{font-size:13px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px}
+.pay{margin-top:16px}
+.pay .row{display:flex;flex-wrap:wrap;gap:6px}
+.pay .chip{height:32px;font-size:13px;padding:0 12px}
+
+/* social */
+.social{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.soc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;min-height:64px;
+  transition:transform .15s var(--ease)}
+.soc:active{transform:scale(.98)}
+.soc svg{width:28px;height:28px;flex:none}
+.soc b{display:block;font-size:15px;font-weight:700}
+.soc span{display:block;font-size:13px;color:var(--sub);line-height:1.35}
+
+footer{padding:28px 0 20px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);margin-top:12px}
+footer .wrap{display:grid;gap:6px}
+
+/* bottom bar (phone) */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:6px}
+.bar a{height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;text-decoration:none;background:var(--bg);color:var(--ink)}
+.bar a.pri{background:var(--acc);color:var(--acc-ink);flex-direction:row;gap:6px;font-size:15px}
+.bar svg{width:18px;height:18px}
+
+/* motion */
+.js .rise{opacity:0;transform:translateY(14px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.js .rise.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rise{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.btn,.soc{transition:none}}
+
+/* PC */
+@media (min-width:900px){
+  body{padding-bottom:0}
+  .bar{display:none}
+  header.top .wrap{height:72px}
+  .top nav{display:flex}
+  .tabs{top:72px}
+  html{scroll-padding-top:140px}
+  .hero{padding:56px 0 24px}
+  .hero .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+  .hero .photo{order:2;aspect-ratio:5/4}
+  .hero h1{font-size:50px;letter-spacing:-.035em}
+  .hero p.lead{font-size:18px}
+  .cta{display:flex;max-width:440px}
+  .cta .btn{flex:1}
+  section{padding:48px 0}
+  .sec-h h2{font-size:34px}
+  .today{grid-template-columns:140px 1fr auto;padding:24px 28px}
+  .items{grid-template-columns:1fr 1fr;gap:12px}
+  .item{grid-template-columns:1fr 112px}
+  .group{grid-template-columns:1fr auto}
+  .visit{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+  .social{grid-template-columns:repeat(4,1fr)}
+}
+/* WO-379 #698b: black head, orange accent */
+header.top{--bg:#111111;--card:#1C1A18;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#B3AA9F;--dim:#A39A8F;--line:#2E2A26;--line2:#45403A;--acc:#F2803A;--acc-ink:#111111;--acc-soft:#3A2416;--logo-ink:#F5F1EA;--logo-sub:#B3AA9F;color-scheme:dark;background:#111111!important;color:var(--ink);border-bottom-color:#2E2A26!important}
+</style>
+<script type="application/ld+json" id="bigc-ld">{"@context":"https://schema.org","@type":"Restaurant","name":"LITTLE JEJU RESTAURANT","alternateName":"리틀제주","address":{"@type":"PostalAddress","streetAddress":"Antel Platinum Tower, SALCEDO VILLAGE, 154 Valero, Makati City, 1227 Metro Manila","addressCountry":"PH","addressLocality":"Salcedo Village"},"geo":{"@type":"GeoCoordinates","latitude":14.55915,"longitude":121.024045},"telephone":"0969 476 7777","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"11:00","closes":"00:00"}],"servesCuisine":"Korean BBQ","url":"https://bigclab.com/v/ekjpv2f8nz/A_%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80/","hasMap":"https://maps.google.com/?cid=2969895389089241663&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA"}</script>
+</head>
+<body>
+
+<div class="sample" role="note"><div class="wrap">
+  <span lang="en"><b>Sample design.</b> Name, address and phone come from Google Maps. Photos and items marked Sample are examples.</span><span lang="fil"><b>Sample na disenyo.</b> Galing sa Google Maps ang pangalan, address at numero. Halimbawa lang ang litrato at ang may markang Sample.</span><span lang="ko"><b>시안이에요.</b> 가게 이름, 주소, 전화는 구글 지도에서 가져왔고, 사진과 「예시」 표시가 붙은 것은 예시예요.</span>
+</div></div>
+
+<header class="top"><div class="wrap">
+  <a class="mark" href="#top" aria-label="LITTLE JEJU RESTAURANT, home">
+    <i aria-hidden="true">L</i>
+    <span><b><span>Little Jeju</span></b><small lang="en">Korean BBQ · Salcedo Village</small><small lang="ko">살세도 고깃집</small></span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#menu"><span lang="en">Menu</span><span lang="ko">메뉴</span></a>
+    <a href="#visit"><span lang="en">Location &amp; hours</span><span lang="fil">Lokasyon at oras</span><span lang="ko">위치 · 영업시간</span></a>
+    <a href="#follow"><span lang="en">Follow&nbsp;us</span><span lang="fil">Sundan kami</span><span lang="ko">SNS</span></a>
+  </nav>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="fil" aria-pressed="false" aria-label="Filipino">FIL</button>
+      <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+    </div>
+    <button type="button" class="icon-btn" id="theme" aria-label="Switch light or dark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap grid">
+  <div class="photo pic">
+    <img src="../img/hero_inside.webp" width="1200" height="960" fetchpriority="high" alt="Sample photo of a cozy dining room">
+    <span class="ex"><span lang="en">Sample photo · yours goes here</span><span lang="fil">Halimbawang larawan · papalitan ng sa inyo</span><span lang="ko">예시 사진 · 가게 사진으로 바꿔요</span></span>
+  </div>
+  <div class="rise">
+    <p class="kicker"><span class="status js-status">Open now</span><span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span class="num">4.4</span> <span lang="en">on Google</span><span lang="fil">sa Google</span><span lang="ko">구글 평점</span></span></p>
+    <h1><span lang="en">Korean BBQ in Salcedo&nbsp;Village. Start with the Frozen Pork Belly (Naengsam).</span><span lang="fil">Korean BBQ sa Salcedo&nbsp;Village. Subukan ang Frozen Pork Belly (Naengsam).</span><span lang="ko">살세도 고깃집<br>냉삼이&nbsp;대표예요</span></h1>
+    <p class="lead"><span lang="en">See the menu and prices below, then tap Directions to find&nbsp;us.</span><span lang="fil">Tingnan ang menu at presyo sa ibaba, tapos pindutin ang Direksyon para&nbsp;makarating.</span><span lang="ko">아래에서 메뉴와 값을 보시고, 길 찾기를 누르면 가게까지 안내해&nbsp;드려요.</span></p>
+    <div class="cta">
+      <a class="btn pri" href="#menu"><span lang="en">See menu</span><span lang="fil">Tingnan ang menu</span><span lang="ko">메뉴 보기</span></a>
+      <a class="btn sec" href="https://www.google.com/maps/dir/?api=1&amp;destination=14.55915,121.024045" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span lang="en">Directions</span><span lang="fil">Direksyon</span><span lang="ko">길 찾기</span></a>
+    </div>
+    <div class="facts">
+      <div><span lang="en">Today</span><span lang="fil">Ngayon</span><span lang="ko">오늘</span><b class="num js-today-hours">10:00–21:00</b></div>
+      <div><span lang="en">Signature</span><span lang="fil">Paborito</span><span lang="ko">대표 메뉴</span><b><span lang="en">Frozen Pork Belly (Naengsam)</span><span lang="ko">냉삼</span></b></div>
+      <a class="tel" href="tel:+639694767777"><span lang="en">Call</span><span lang="fil">Tumawag</span><span lang="ko">전화</span><b class="num">0969 476 7777</b></a>
+    </div>
+    <p class="perks"><span lang="en">Meat grilled in the kitchen · Kimchi jjigae · Rice with grains</span><span lang="fil">karneng iniihaw sa kusina · ang kimchi jjigae · kanin na may grains</span><span lang="ko">주방에서 구워 주는 고기 · 김치찌개 · 잡곡밥</span></p>
+  </div>
+</div></div>
+
+<section aria-labelledby="today-h"><div class="wrap">
+  <div class="card today rise" style="grid-template-columns:minmax(0,1fr) auto">
+    <!-- WO-410: 대표 메뉴 사진이 없으면 다른 음식 사진을 붙이지 않는다 -->
+    <div>
+      <span class="tag"><span lang="en">Today's deal · sample</span><span lang="fil">Deal ngayon · sample</span><span lang="ko">오늘 행사 · 예시</span> · <span class="js-date num">Dec 11</span></span>
+      <h3 id="today-h"><span lang="en">Frozen Pork Belly (Naengsam)</span><span lang="ko">냉삼</span></h3>
+      <p><span lang="en">Your deals go here. The date updates each day.</span><span lang="fil">Dito ilalagay ang mga deal ninyo. Araw-araw nagbabago ang petsa.</span><span lang="ko">가게 행사를 받으면 여기에 넣어요. 날짜는 매일 저절로 바뀌어요.</span></p>
+    </div>
+    <div class="price num">₱520</div>
+  </div>
+</div></section>
+
+<section id="menu" aria-labelledby="menu-h"><div class="wrap">
+  <div class="sec-h"><h2 id="menu-h"><span lang="en">Menu</span><span lang="ko">메뉴</span></h2>
+    <p><span lang="en">Photos are samples</span><span lang="fil">Halimbawa lang ang litrato</span><span lang="ko">사진은 예시예요</span></p></div>
+  <div class="tabs" role="tablist" aria-label="Menu categories">
+    <button class="tab" role="tab" aria-selected="true" data-go="c-g0"><span lang="en">Grill</span><span lang="fil">Ihaw</span><span lang="ko">고기</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-go="c-banchan"><span lang="en">Banchan</span><span lang="ko">밑반찬</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-go="c-g1"><span lang="en">Stews</span><span lang="fil">Sabaw</span><span lang="ko">찌개</span></button>
+  </div>
+  <div id="menu-list"></div>
+  <p class="menu-note"><span lang="en">Item names and prices are samples until we get your menu.</span><span lang="fil">Halimbawa lang ang pangalan at presyo hanggang makuha namin ang menu.</span><span lang="ko">메뉴 이름과 값은 예시이고, 메뉴판을 받으면 바꿔&nbsp;넣어요.</span></p>
+</div></section>
+
+<section aria-labelledby="rev-h"><div class="wrap">
+  <div class="card group rise">
+    <div><h3 id="rev-h"><span class="stars" aria-hidden="true">★★★★☆</span> <span class="num">4.4</span> <span lang="en">on Google&nbsp;Maps</span><span lang="fil">sa Google Maps</span><span lang="ko">구글 지도 평점</span></h3>
+      <p><span lang="en">Guests keep mentioning meat grilled in the kitchen, the kimchi jjigae and rice with grains.</span><span lang="fil">Madalas banggitin ng mga customer karneng iniihaw sa kusina, ang kimchi jjigae at kanin na may grains.</span><span lang="ko">리뷰에는 주방에서 구워 주는 고기, 김치찌개, 잡곡밥 이야기가 많이 나와요.</span></p></div>
+    <a class="btn sec" href="https://maps.google.com/?cid=2969895389089241663&amp;g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg><span lang="en">Read Google reviews</span><span lang="fil">Basahin ang reviews</span><span lang="ko">구글 리뷰 보기</span></a>
+  </div>
+</div></section>
+
+<section id="visit" aria-labelledby="visit-h"><div class="wrap">
+  <div class="sec-h"><h2 id="visit-h"><span lang="en">Location &amp; hours</span><span lang="fil">Lokasyon at oras</span><span lang="ko">위치 · 영업시간</span></h2></div>
+  <div class="visit">
+    <div class="card rise">
+      <div class="map" role="img" aria-label="Map sketch of Salcedo Village">
+        <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="250" fill="var(--ph)"/>
+          <rect x="250" y="16" width="140" height="96" rx="6" fill="var(--ok-soft)"/>
+          <path d="M-10 150 L410 120" stroke="var(--card)" stroke-width="18"/>
+          <path d="M150 -10 L170 260" stroke="var(--card)" stroke-width="10"/>
+          <path d="M310 130 L296 260" stroke="var(--card)" stroke-width="7"/>
+          <circle cx="168" cy="190" r="11" fill="var(--acc)"/><circle cx="168" cy="190" r="4" fill="var(--card)"/>
+        </svg>
+        <span class="pin-lbl">Little Jeju</span>
+        <span class="map-note"><span lang="en">Sketch · exact spot in Google Maps</span><span lang="fil">Sketch lang · eksaktong lugar sa Google Maps</span><span lang="ko">약도 · 정확한 자리는 구글 지도</span></span>
+      </div>
+      <p class="addr">Antel Platinum Tower, SALCEDO VILLAGE, 154 Valero, Makati City, 1227 Metro Manila</p>
+      
+      <div class="two">
+        <a class="btn pri" href="https://maps.google.com/?cid=2969895389089241663&amp;g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA" target="_blank" rel="noopener"><span lang="en">Open in Google Maps</span><span lang="fil">Buksan sa Google Maps</span><span lang="ko">구글 지도로 열기</span></a>
+        <a class="btn sec" href="tel:+639694767777"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span lang="en">Call</span><span lang="fil">Tumawag</span><span lang="ko">전화</span></a>
+      </div>
+      <p class="addr-sub" style="margin:10px 0 0"><span class="num">0969 476 7777</span> · <span lang="en">Messenger link goes in when we get your page.</span><span lang="fil">Ilalagay ang Messenger link kapag nakuha namin ang page ninyo.</span><span lang="ko">페이스북 페이지 주소를 받으면 메신저 링크를&nbsp;넣어요.</span></p>
+    </div>
+    <div class="card hours rise">
+      <h3><span lang="en">Opening hours</span><span lang="fil">Oras</span><span lang="ko">영업시간</span></h3>
+      <table><tbody id="hours"></tbody></table>
+      <p class="notice"><span lang="en">Holiday hours go here once the shop confirms them.</span><span lang="fil">Dito ilalagay ang oras sa holiday kapag kumpirmado na.</span><span lang="ko">공휴일 영업 여부는 정해지면 여기에&nbsp;넣어요.</span></p>
+      <div class="pay"><h3><span lang="en">Payment · sample</span><span lang="fil">Bayad · sample</span><span lang="ko">결제 수단 · 예시</span></h3>
+        <div class="row"><span class="chip">Cash</span><span class="chip">GCash</span><span class="chip">Maya</span><span class="chip"><span lang="en">Cards</span><span lang="ko">카드</span></span></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="follow" aria-labelledby="follow-h"><div class="wrap">
+  <div class="sec-h"><h2 id="follow-h"><span lang="en">Follow&nbsp;us</span><span lang="fil">Sundan kami</span><span lang="ko">SNS</span></h2>
+    <p><span lang="en">New dishes and deals go up here first</span><span lang="fil">Dito unang lumalabas ang bagong pagkain at deal</span><span lang="ko">새 메뉴와 행사 소식을 가장 먼저&nbsp;올려요</span></p></div>
+  <div class="social">
+    <a class="soc" href="#follow" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>
+      <span><b>Facebook</b><span lang="en">Link coming</span><span lang="fil">Darating ang link</span><span lang="ko">주소 받으면 연결</span></span></a>
+    <a class="soc" href="#follow" aria-label="Instagram (link added when we get your page)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#D62976" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#D62976" stroke="none"/></svg>
+      <span><b>Instagram</b><span lang="en">Link coming</span><span lang="fil">Darating ang link</span><span lang="ko">주소 받으면 연결</span></span></a>
+    <a class="soc" href="#follow" aria-label="TikTok (link added when we get your page)">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.3 1.9 3.8 4.2 4v3.1a7.4 7.4 0 0 1-4.1-1.3v6.6A6.1 6.1 0 1 1 10.6 9.3v3.2a2.9 2.9 0 1 0 2.9 2.9V3z"/></svg>
+      <span><b>TikTok</b><span lang="en">Link coming</span><span lang="fil">Darating ang link</span><span lang="ko">주소 받으면 연결</span></span></a>
+    <a class="soc" href="https://maps.google.com/?cid=2969895389089241663&amp;g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA" target="_blank" rel="noopener" aria-label="Google Maps reviews">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
+      <span><b>Google Maps</b><span lang="en">★ 4.4 · reviews</span><span lang="ko">★ 4.4 · 리뷰</span></span></a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span><b>LITTLE JEJU RESTAURANT</b> · Antel Platinum Tower, SALCEDO VILLAGE, 154 Valero, Makati City, 1227 Metro Manila · <span class="num">0969 476 7777</span></span>
+  <button type="button" id="theme2"><span lang="en">Switch light / dark</span><span lang="fil">Light / dark</span><span lang="ko">밝게 · 어둡게 바꾸기</span></button>
+  <span><span lang="en">Site by</span><span lang="fil">Gawa ng</span><span lang="ko">제작</span> <span style="white-space:nowrap">bigC company</span></span>
+</div></footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <a href="#menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/></svg><span lang="en">Menu</span><span lang="ko">메뉴</span></a>
+  <a href="tel:+639694767777"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span lang="en">Call</span><span lang="fil">Tawag</span><span lang="ko">전화</span></a>
+  <a href="#follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg><span lang="en">Message</span><span lang="fil">Mensahe</span><span lang="ko">메시지</span></a>
+  <a class="pri" href="https://www.google.com/maps/dir/?api=1&amp;destination=14.55915,121.024045" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span lang="en">Directions</span><span lang="fil">Direksyon</span><span lang="ko">길 찾기</span></a>
+</nav>
+
+<script>
+(function(){
+  var root=document.documentElement;root.classList.add('js');
+  // Filipino: show the Filipino line where there is one, otherwise keep the English line
+  document.querySelectorAll('[lang="fil"]').forEach(function(f){var p=f.previousElementSibling;if(p&&p.getAttribute('lang')==='en')p.classList.add('has-fil')});
+  function L(){return root.lang}
+  function pick(o){return o[L()]||o.en}
+  // language
+  function setLang(l){if(['en','fil','ko'].indexOf(l)<0)l='en';root.lang=l;document.querySelectorAll('[data-lang]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lang===l)});
+    try{localStorage.setItem('ekjpv2f8nz-lang',l)}catch(e){} render();}
+  document.querySelectorAll('[data-lang]').forEach(function(b){b.addEventListener('click',function(){setLang(b.dataset.lang)})});
+  // theme
+  function flip(){
+    var dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+    root.dataset.theme=dark?'light':'dark';}
+  document.getElementById('theme').addEventListener('click',flip);document.getElementById('theme2').addEventListener('click',flip);
+
+  // menu: from the shop sheet (영업/맞춤시안); items without real:1 show as samples
+  var MENU=[{"id":"c-g0","n":{"en":"Grill","fil":"Ihaw","ko":"고기"},"items":[{"n":{"en":"Frozen Pork Belly (Naengsam)","ko":"냉삼"},"d":{"en":"","ko":""},"p":520,"sig":1,"share":1},{"n":{"en":"Rib Eye Cap (Saewoosal)","ko":"새우살"},"d":{"en":"","ko":""},"p":1040,"share":1},{"n":{"en":"Pork Shoulder (Moksal)","ko":"목살"},"d":{"en":"","ko":""},"p":520,"share":1}]},{"id":"c-banchan","img":"banchan","n":{"en":"Banchan","ko":"밑반찬"},"note":{"en":"Small Korean side dishes (banchan) come with your meal.","fil":"May kasamang maliliit na Korean side dish (banchan) ang order mo.","ko":"식사에 작은 한식 밑반찬이 같이 나와요."}},{"id":"c-g1","n":{"en":"Stews","fil":"Sabaw","ko":"찌개"},"items":[{"n":{"en":"Kimchi Stew","ko":"김치찌개"},"d":{"en":"","ko":""},"p":420,"hot":1}]}];
+  var W={en:{items:' items',spicy:'Spicy',share:'For sharing',sample:'Sample item',real:'Signature',sp:'sample price',ph:'Sample',pha:'Sample photo: '},
+    fil:{items:' items',spicy:'Maanghang',share:'Pang-grupo',sample:'Halimbawa',real:'Paborito',sp:'halimbawang presyo',ph:'Halimbawa',pha:'Halimbawang larawan: '},
+    ko:{items:'가지',spicy:'매워요',share:'나눠 먹기',sample:'예시 메뉴',real:'대표 메뉴',sp:'값은 예시',ph:'예시',pha:'예시 사진: '}};
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function renderMenu(){
+    var l=L(), w=W[l], h='';
+    MENU.forEach(function(c){
+      h+='<div class="cat" id="'+c.id+'"><h3>'+esc(pick(c.n))+(c.items?'<small>'+c.items.length+(c.items.length===1&&l!=='ko'?' item':w.items)+'</small>':'')+'</h3>';
+      if(c.note){h+='<div class="item note-item"><p>'+esc(pick(c.note))+'</p>'+(c.img?'<div class="photo pic"><img src="../img/'+c.img+'.webp" width="480" height="480" loading="lazy" decoding="async" alt="'+esc(w.pha+pick(c.n))+'"><span class="ex">'+w.ph+'</span></div>':'')+'</div></div>';return}
+      h+='<div class="items">';
+      c.items.forEach(function(it){
+        h+='<article class="item'+(it.sig?' real':'')+(it.img?'':' nopic')+'"><div><h4>'+esc(pick(it.n))+'</h4>'
+          +'<p class="ko-name">'+esc(l==='ko'?it.n.en:it.n.ko)+'</p>'
+          +'<p>'+esc(pick(it.d))+'</p><div class="row"><span class="pr num">₱'+it.p+'</span>'
+          +(it.sig?'<span class="chip star">'+w.real+'</span>':'')+(it.real?'':'<span class="chip dim">'+w.sample+'</span>')
+          +(it.hot?'<span class="chip hot">'+w.spicy+'</span>':'')
+          +(it.share?'<span class="chip">'+w.share+'</span>':'')
+          +'</div></div>'+(it.img?'<div class="photo pic"><img src="../img/'+it.img+'.webp" width="480" height="480" loading="lazy" decoding="async" alt="'+esc(w.pha+pick(it.n))+'"><span class="ex">'+w.ph+'</span></div>':'')+'</article>';
+      });
+      h+='</div></div>';
+    });
+    document.getElementById('menu-list').innerHTML=h;
+    if(spy){spy.disconnect();MENU.forEach(function(c){var el=document.getElementById(c.id); if(el) spy.observe(el)});}
+  }
+  // hours (sample until the shop confirms) — Manila time
+  var HOURS=[[11,24],[11,24],[11,24],[11,24],[11,24],[11,24],[11,24]]; // Sun..Sat
+  var DAY={en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],fil:['Linggo','Lunes','Martes','Miyerkules','Huwebes','Biyernes','Sabado'],ko:['일요일','월요일','화요일','수요일','목요일','금요일','토요일']};
+  var MON={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],fil:['Ene','Peb','Mar','Abr','May','Hun','Hul','Ago','Set','Okt','Nob','Dis']};
+  var CLOSED={en:'Closed',fil:'Sarado',ko:'쉬는 날'};var TODAY={en:' (today)',fil:' (ngayon)',ko:' (오늘)'}, SAMPLE={en:'',fil:'',ko:''};
+  var ST={en:{soon:'Closing soon · until ',open:'Open now · until ',pre:'Closed · opens ',post:function(t){return 'Closed · opens '+t+' tomorrow'}},
+    fil:{soon:'Magsasara na · hanggang ',open:'Bukas · hanggang ',pre:'Sarado · bubukas ng ',post:function(t){return 'Sarado · bukas ulit ng '+t}},
+    ko:{soon:'곧 마감 · ',open:'영업 중 · ',pre:'준비 중 · ',post:function(t){return '영업 끝 · 내일 '+t}}};
+  function manila(){var d=new Date();var u=d.getTime()+d.getTimezoneOffset()*60000;return new Date(u+8*3600000);}
+  function hh(n){n=n%24;var H=Math.floor(n+1e-9),m=Math.round((n-H)*60);return (H<10?'0':'')+H+':'+(m<10?'0':'')+m}
+  function span(x,l){return x?(x[0]===0&&x[1]===24?{en:'24 hours',fil:'24 oras',ko:'24시간'}[l]:hh(x[0])+'–'+hh(x[1])):CLOSED[l]}
+  // open: close is hours from today's 00:00 (26 = 02:00 tomorrow); a next day that opens when this one closes
+  // (or earlier) carries the close on; a full week of that = open around the clock (close null)
+  /*HSTAT*/function hstat(H,dow,h){var t=H[dow],p=H[(dow+6)%7],n,x,sd=-1,b,c;
+    if(p&&p[1]>24&&h<p[1]-24){sd=(dow+6)%7;b=-24;c=p[1]-24}
+    else if(t&&h>=t[0]&&h<t[1]){sd=dow;b=0;c=t[1]}
+    if(sd>=0){for(n=0;n<7;n++){x=H[(sd+1)%7];if(x&&b+24+x[0]<=c&&b+24+x[1]>c){sd=(sd+1)%7;b+=24;c=b+x[1]}else break}
+      return{open:1,close:n===7?null:c}}
+    if(t&&h<t[0])return{open:0,day:0,at:t[0]};
+    for(n=1;n<=7;n++){x=H[(dow+n)%7];if(x)return{open:0,day:n,at:x[0],dow:(dow+n)%7}}
+    return{open:0,day:-1}}/*HSTAT-END*/
+  function render(){
+    var l=L(), now=manila(), dow=now.getDay(), h=now.getHours()+now.getMinutes()/60, t=HOURS[dow], st=ST[l];
+    var rows='';
+    for(var i=1;i<=7;i++){var d=i%7;rows+='<tr class="'+(d===dow?'is-today':'')+'"><td>'+DAY[l][d]+(d===dow?TODAY[l]:'')+'</td><td>'+span(HOURS[d],l)+'</td></tr>';}
+    document.getElementById('hours').innerHTML=rows;
+    document.querySelectorAll('.js-today-hours').forEach(function(e){e.textContent=span(t,l)});
+    var r=hstat(HOURS,dow,h), open=!!r.open, soon=open&&r.close!=null&&r.close-h<=1, s, at=r.day>=0?hh(r.at):'';
+    if(open&&r.close==null) s={en:'Open now · 24 hours',fil:'Bukas · 24 oras',ko:'영업 중 · 24시간'}[l];
+    else if(soon) s=l==='ko'?st.soon+hh(r.close)+'까지':st.soon+hh(r.close);
+    else if(open){var cl=r.close>=48?DAY[l][(dow+Math.floor(r.close/24))%7]+' '+hh(r.close):hh(r.close);s=l==='ko'?st.open+cl+'까지':st.open+cl;} // close two or more days on: name the day
+    else if(r.day===0) s=l==='ko'?st.pre+at+' 열어요':st.pre+at;
+    else if(r.day===1&&t) s=st.post(at);
+    else if(r.day===1) s={en:'Closed today · opens '+at+' tomorrow',fil:'Sarado ngayon · bukas ulit ng '+at,ko:'쉬는 날 · 내일 '+at+' 열어요'}[l];
+    else if(r.day>1) s={en:'Closed · opens '+DAY.en[r.dow]+' '+at,fil:'Sarado · bukas ulit sa '+DAY.fil[r.dow]+' ng '+at,ko:(t?'영업 끝 · ':'쉬는 날 · ')+DAY.ko[r.dow]+' '+at+' 열어요'}[l];
+    else s=CLOSED[l];
+    s+=SAMPLE[l];document.querySelectorAll('.js-status').forEach(function(e){e.textContent=s;e.classList.toggle('closed',!open);e.classList.toggle('soon',soon)});
+    document.querySelectorAll('.js-date').forEach(function(e){e.textContent=l==='ko'?(now.getMonth()+1)+'월 '+now.getDate()+'일':MON[l][now.getMonth()]+' '+now.getDate()});
+    renderMenu();
+  }
+  var spy=null;
+  // tabs
+  document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){
+    var el=document.getElementById(b.dataset.go); if(el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});});});
+  spy=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+    document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.go===e.target.id)});}});},{rootMargin:'-40% 0px -55% 0px'});
+  // reveal
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  var saved=null; try{saved=localStorage.getItem('ekjpv2f8nz-lang')}catch(e){}
+  var q=new URLSearchParams(location.search).get('lang');
+  setLang(q||saved||'en');
+  document.querySelectorAll('.rise').forEach(function(el){io.observe(el)});
+  setTimeout(function(){document.querySelectorAll('.rise').forEach(function(el){el.classList.add('in')})},1500);
+  setInterval(render,60000);
+})();
+</script>
+</body>
+</html>

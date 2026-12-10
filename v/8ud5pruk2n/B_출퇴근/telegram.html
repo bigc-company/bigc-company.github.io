@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>직원에게 지시 · 텔레그램으로 받는 길 (시안)</title>
+<style>
+@font-face{font-family:'Pretendard';font-weight:400;font-display:swap;src:url('../fonts/Pretendard-Regular.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:600;font-display:swap;src:url('../fonts/Pretendard-SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Pretendard';font-weight:700;font-display:swap;src:url('../fonts/Pretendard-Bold.woff2') format('woff2')}
+:root{--bg:#EDE8E1;--card:#fff;--ink:#141210;--ink2:#36302A;--sub:#655D55;--line:#D5CDC3;--acc:#BA4C10;--acc-ink:#fff;
+  --chat:#DCE6EE;--me:#E1F3D3;--bot:#fff;--btn:#F2F6F9;--btnink:#1F5E8C;--ok:#0F7553;--ok-soft:#E6F4EE;--warn-soft:#FEF3E2;--warn:#A1490A;
+  --sans:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0A09;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--line:#3D3833;--acc:#F2803A;--acc-ink:#111;
+  --chat:#0F1A22;--me:#2B4A2A;--bot:#1D2630;--btn:#24313D;--btnink:#8CC4EE;--ok:#4CC79A;--ok-soft:#163328;--warn-soft:#3A2A14;--warn:#F5C38A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0A09;--card:#1A1816;--ink:#F5F1EA;--ink2:#DDD6CC;--sub:#ABA398;--line:#3D3833;--acc:#F2803A;--acc-ink:#111;
+  --chat:#0F1A22;--me:#2B4A2A;--bot:#1D2630;--btn:#24313D;--btnink:#8CC4EE;--ok:#4CC79A;--ok-soft:#163328;--warn-soft:#3A2A14;--warn:#F5C38A;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+button,a{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:16px}
+.sample{background:#111;color:#F5F1EA;font-size:13px;padding:7px 16px;line-height:1.4}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0 16px}
+.top h1{font-size:22px;font-weight:700;letter-spacing:-.03em;margin-right:auto;line-height:1.3}
+.top h1 small{display:block;font-size:14px;font-weight:400;color:var(--sub);letter-spacing:0}
+.lk{height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.lk.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.cols{display:grid;gap:20px;align-items:start}
+@media (min-width:1100px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:760px) and (max-width:1099px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col h2{font-size:15px;font-weight:700;margin:0 0 8px 4px;display:flex;gap:8px;align-items:center}
+.col h2 i{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.col>p{font-size:14px;color:var(--ink2);margin:10px 4px 0}
+.phone{background:#0F1416;border-radius:32px;padding:8px;max-width:400px;box-shadow:0 30px 60px -30px rgba(15,20,25,.5)}
+.scr{border-radius:25px;overflow:hidden;background:var(--chat);display:flex;flex-direction:column;min-height:640px}
+.ch{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.ch b{display:block;font-size:15px;line-height:1.25}
+.ch small{display:block;font-size:13px;color:var(--sub)}
+.msgs{flex:1;padding:12px 10px 16px;display:flex;flex-direction:column;gap:8px}
+.day{align-self:center;font-size:13px;color:var(--sub);background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:999px;padding:2px 10px}
+.b{max-width:88%;border-radius:16px;padding:9px 12px 6px;font-size:15px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.06);transition:opacity .35s,transform .35s}
+.b.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:4px}
+.b.me{background:var(--me);align-self:flex-end;border-bottom-right-radius:4px}
+.b .t{display:block;text-align:right;font-size:13px;color:var(--sub);margin-top:2px}
+.b .lb{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-top:6px}
+.b .lb:first-child{margin-top:0}
+.b .bk{display:block;font-size:14px;color:var(--ink2);border-left:3px solid var(--line);padding-left:8px;margin-top:2px}
+.b .pill{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 8px;margin:4px 4px 0 0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.wait{background:var(--warn-soft);color:var(--warn)}
+.kb{align-self:flex-start;max-width:88%;width:88%;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:-4px}
+.kb.one{grid-template-columns:1fr}
+.kb button{min-height:44px;border:0;border-radius:10px;background:var(--btn);color:var(--btnink);font-size:14px;font-weight:600;padding:6px 8px;cursor:default}
+.kb button.on{outline:2px solid var(--btnink);outline-offset:-2px}
+.in{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+.in span{flex:1;border-radius:999px;background:var(--btn);padding:10px 14px}
+.qr{background:var(--card);border-radius:20px;padding:20px;display:grid;gap:12px;justify-items:center;text-align:center;border:1px solid var(--line)}
+.qr svg{width:180px;height:180px}
+.qr b{font-size:17px}
+.qr p{font-size:14px;color:var(--ink2)}
+.qr code{font-size:13px;background:var(--btn);border-radius:8px;padding:4px 8px;word-break:break-all}
+.stamp{font-size:13px;font-weight:700;color:var(--acc);border:2px solid var(--acc);border-radius:6px;padding:1px 8px}
+.web{margin-top:14px;background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.web b{display:block;font-size:15px;color:var(--ink);margin-bottom:4px}
+.note{max-width:1320px;margin:20px auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--ink2)}
+.note b{color:var(--ink)}
+.hide{opacity:0;transform:translateY(6px)}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+</style>
+</head>
+<body>
+<div class="sample" role="note">시안이에요. 텔레그램 대화 화면을 흉내 낸 그림이고, 실제 봇이나 서버는 없어요. 직원 이름과 지시는 예시예요.</div>
+<div class="wrap">
+  <div class="top">
+    <h1>텔레그램으로 받는 길<small>앱 화면 대신 텔레그램 대화로 지시를 주고받는 모습이에요. 웹 화면과 같은 일을 해요.</small></h1>
+    <button class="lk pri" type="button" id="play">처음부터 재생</button>
+    <a class="lk" href="msg_demo.html">웹 화면으로 보기</a>
+    <a class="lk" href="../index.html#d">표지로</a>
+  </div>
+  <div class="cols">
+    <section class="col" aria-labelledby="c1">
+      <h2 id="c1"><i>1</i>사장님 · 가게 봇과 1:1</h2>
+      <div class="phone"><div class="scr">
+        <div class="ch"><span class="av">Y</span><div><b>Yeok Buk 지시 봇</b><small>사장님만 쓰는 대화</small></div></div>
+        <div class="msgs" id="owner">
+          <span class="day">오늘</span>
+          <div class="b me" data-s="1">오늘 6시에 단체 손님 12명 와요. 안쪽 테이블 두 개 붙여 주세요.<span class="t">오전 9:44</span></div>
+          <div class="b bot" data-s="2">누구에게 보낼까요?<span class="t">오전 9:44</span></div>
+          <div class="kb" data-s="2"><button type="button" tabindex="-1">전원 10명</button><button type="button" tabindex="-1" class="on">홀 5명</button><button type="button" tabindex="-1">주방 4명</button><button type="button" tabindex="-1">이름 고르기</button></div>
+          <div class="b bot" data-s="3"><span class="lb">Filipino · Ella</span>May darating na grupo ng 12 mamayang 6 PM. Pakidikit po ang dalawang mesa sa loob.<span class="bk">한국어로 다시: 이따 오후 6시에 12명 단체가 와요. 안쪽 테이블 두 개를 붙여 주세요.</span>
+            <span class="lb">English · Joy, Bea, Kat, Liza</span>A group of 12 is coming at 6 PM today. Please put the two inside tables together.<span class="bk">한국어로 다시: 오늘 오후 6시에 12명 단체가 와요. 안쪽 테이블 두 개를 붙여 주세요.</span><span class="t">오전 9:44</span></div>
+          <div class="kb" data-s="3"><button type="button" tabindex="-1" class="on">보내기</button><button type="button" tabindex="-1">고치기</button></div>
+          <div class="b bot" data-s="4">홀 5명에게 보냈어요.<br><span class="pill ok">5명 중 3명 확인</span><span class="pill wait">질문 1</span><br>Bea는 오늘 쉬는 날이에요.<span class="t">오전 9:45 · 9:56 고침</span></div>
+          <div class="b bot" data-s="5">Joy(계산): 테이블 두 개를 지금 붙여 둘까요, 점심 손님이 빠진 뒤에 할까요?<span class="bk">원문: Should we set the two tables now, or after the lunch rush?</span><span class="t">오전 9:47</span></div>
+          <div class="kb one" data-s="5"><button type="button" tabindex="-1">Joy에게 회신</button></div>
+          <div class="b bot" data-s="6">10분이 지나도 확인하지 않은 Liza에게 한&nbsp;번 더 보냈어요.<span class="t">오전 9:55</span></div>
+        </div>
+        <div class="in"><span>지시를 한국어로 쓰세요</span></div>
+      </div></div>
+      <p>사장님은 텔레그램에서 한국어로 적고, 단추로 받는 사람을 골라요. 확인한 사람 수는 같은 말풍선에서 바뀌어요.</p>
+    </section>
+
+    <section class="col" aria-labelledby="c2">
+      <h2 id="c2"><i>2</i>직원 Ella · 자기 언어로 1:1</h2>
+      <div class="phone"><div class="scr">
+        <div class="ch"><span class="av">Y</span><div><b>Yeok Buk Samgyupsal</b><small>bot</small></div></div>
+        <div class="msgs" id="staff">
+          <span class="day">Dis 1</span>
+          <div class="b bot" data-s="1">Hi Ella! Dito mo matatanggap ang mga bilin ni Boss, sa Filipino. Puwede mo itong gawing English kahit kailan.<span class="t">10:02 AM</span></div>
+          <span class="day" data-s="3">Ngayon</span>
+          <div class="b bot" data-s="3"><span class="lb">Bilin mula kay Boss · Floor team</span>May darating na grupo ng 12 mamayang 6 PM. Pakidikit po ang dalawang mesa sa loob.<span class="bk">Isinalin ng makina mula sa Korean.</span><span class="t">9:45 AM</span></div>
+          <div class="kb" data-s="3"><button type="button" tabindex="-1" class="on">Sige po, gets ko</button><button type="button" tabindex="-1">May tanong ako</button></div>
+          <div class="kb one" data-s="3"><button type="button" tabindex="-1">Tingnan ang orihinal (Korean)</button></div>
+          <div class="b bot" data-s="4">✓ Makikita ni Boss na gets mo<span class="t">9:46 AM</span></div>
+        </div>
+        <div class="in"><span>Message</span></div>
+      </div></div>
+      <div class="web"><b>텔레그램을 안 쓰는 직원은</b>출퇴근 화면 맨 위에 같은 지시가 뜨고, 휴대폰 웹 알림으로 알려요. 「알겠어요」 · 「질문 있어요」도 같아요.</div>
+    </section>
+
+    <section class="col" aria-labelledby="c3">
+      <h2 id="c3"><i>3</i>처음 한 번 · 초대 QR</h2>
+      <div class="qr">
+        <span class="stamp">예시 · 찍어도 열리지 않아요</span>
+        <svg viewBox="0 0 29 29" role="img" aria-label="초대 QR 예시 그림" shape-rendering="crispEdges"><rect width="29" height="29" fill="#fff"/><g fill="#141210" id="qrg"></g></svg>
+        <b>Ella 초대 QR</b>
+        <p>직원마다 한 장씩 사장 화면에서 만들어요. 찍으면 텔레그램이 열리고 「Start」 한 번이면 그 직원 휴대폰이 연결돼요.</p>
+        <code>t.me/가게봇?start=직원코드</code>
+        <p>휴대폰을 바꾸면 사장 화면에서 새 QR을 만들어요. 그만둔 직원은 사장 화면에서 끊어요.</p>
+      </div>
+    </section>
+  </div>
+  <div class="note"><b>실제로 만들 때는</b> 가게 텔레그램 봇과 작은 서버가 필요해요. 서버가 번역하고, 확인한 사람 수를 고치고, 10분 지나도 확인하지 않은 직원에게 한 번 더 보내요. 비용은 담당자가 따로 안내해요.</div>
+</div>
+<script>
+(function(){
+  // decorative QR-like pattern (not a real code)
+  var g=document.getElementById('qrg'),s=11,h='';function r(){s=(s*16807)%2147483647;return s/2147483647}
+  function eye(x,y){h+='<rect x="'+x+'" y="'+y+'" width="7" height="7"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3"/>'}
+  for(var y=0;y<29;y++)for(var x=0;x<29;x++){var inEye=(x<8&&y<8)||(x>20&&y<8)||(x<8&&y>20);if(!inEye&&r()<.45)h+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'}
+  eye(0,0);eye(22,0);eye(0,22);g.innerHTML=h;
+  var items=[].slice.call(document.querySelectorAll('[data-s]'));
+  document.getElementById('play').onclick=function(){items.forEach(function(e){e.classList.add('hide')});
+    for(var k=1;k<=6;k++)(function(k){setTimeout(function(){items.forEach(function(e){if(+e.dataset.s===k)e.classList.remove('hide')})},k*900)})(k)};
+})();
+</script>
+</body>
+</html>
