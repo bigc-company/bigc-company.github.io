@@ -1520,7 +1520,7 @@ window.__bigcHqLayer = (ctx) => {
     // 부동산 · 비자: 개인페이지_단계 scenes.py T[0]~T[5] · 값 (91)(120) · 개인 페이지는 값 하나 (184) · 카나나 (116)
     agent: {
       label: '부동산 · 비자', shop: '대표님 사무실', date: '11월 26일 목', src: '부동산 · 비자 단계별 시안',
-      resp: '비자와 임대 안내는 대표님이 확인한 내용으로 채우며, 규정의 확인과 고객 안내의 책임은 대표님 사무실에 있어요. 법률 또는 이민 자문이 아니며 비자 결과를 약속하지 않아요.',
+      resp: '비자와 임대 안내는 대표님이 확인한 내용으로 채우며, 규정의 확인과 고객 안내의 책임은 대표님 사무실에 있어요. 법률 또는 이민 자문이 아니에요.',
       steps: [
         { name: '답변 정비', list: '50만 원', pilot: '25만 원', inc: '카나나(카카오톡 채널)에 넣어 드림까지', feats: [['반복 질문 정리', 'ok'], ['안내 카드와 링크', 'ok'], ['확인일과 출처', 'ok']], prep: '반복되는 메신저 대화, 지금 쓰는 안내 글' },
         { name: '개인 페이지', list: '60만 원', flat: true, feats: [['질문 하나씩 묻는 안내', 'ok'], ['한 장 페이지', 'ok'], ['상담 예약', 'ok']], prep: '소개 글, 업무 범위, 상담 가능한 시간' },
@@ -1548,7 +1548,7 @@ window.__bigcHqLayer = (ctx) => {
     // 커뮤니티: 커뮤니티_단계 scenes.py T[0]~T[5] · 예시 두 갈래 V[0] 교민 · V[1] 분야별 (139) · 값 (140) 정가 / 첫 다섯 곳 · (184)
     community: {
       label: '커뮤니티', get shop() { return CV[S.cv].room; }, date: '11월 30일 일', src: '커뮤니티 단계별 시안',
-      foot: '검색 순위와 AI 답변 인용은 약속하지 않아요. 같은 질문으로 매달 측정한 결과표를 드려요. 서버 · 도메인 · 측정 도구 비용은 실비예요.',
+      foot: '같은 질문으로 매달 측정한 결과표를 드려요. 서버 · 도메인 · 측정 도구 비용은 실비예요.',
       steps: [
         { name: '운영 정비', list: '50만 원', pilot: '25만 원', feats: [['자주 받는 질문 정리', 'ok'], ['업체 목록과 검색 등록', 'ok'], ['AI 답변 진단표', 'ok']], prep: '지금 쓰는 카페 · 밴드 · 대화방 주소, 자주 받는 질문' },
         { name: '커뮤니티 열기', list: '160만 원', pilot: '80만 원', mo: '월 5만 원', feats: [['공개 게시판과 회원', 'ok'], ['금지선 필터', 'ok'], ['새 글과 문의 알림', 'if']], prep: '커뮤니티 이름과 도메인(대표님 명의), 게시판 주제' },
@@ -1807,7 +1807,7 @@ window.__bigcHqLayer = (ctx) => {
       faq: ['같은 질문에는 정리된 답 링크 하나로', '대화방과 카페에서 자주 나온 질문을 많이 나온 순서대로 정리합니다. AI 세 곳에 질문 10개를 물은 진단표도 함께 드립니다.'],
       board: ['누구나 읽고 회원이 쓰는 게시판', '주제를 누르면 그 주제 글만 남습니다. 선입금 요구 · 불법 광고 · 신분증 사진이 든 글은 올라가기 전에 운영자가 확인합니다.'],
       biz: ['질문 글을 읽은 회원이 맞는 업체에 바로 문의합니다', '업체가 서류를 올리면 운영자가 확인한 뒤 게시합니다. 등록비는 GCash 송금 안내와 영수증 확인으로 받습니다.'],
-      seo: ['같은 질문으로 매주 재는 점검표', '질문 20개를 구글 · 네이버 · ChatGPT · Gemini에 물어 우리 답이 나왔는지 봅니다. 순위와 인용은 약속하지 않습니다.'],
+      seo: ['같은 질문으로 매주 재는 점검표', '질문 20개를 구글 · 네이버 · ChatGPT · Gemini에 물어 우리 답이 나왔는지 봅니다.'],
     },
   };
   function hint(key) {
@@ -2392,7 +2392,7 @@ window.__bigcHqLayer = (ctx) => {
     <div class="sec"><span>협력 골프장 화면</span></div><div class="grp" style="background:var(--surface2)"><div class="row"><div class="m"><div class="t">블루힐 CC · 토요일 빈 티업</div><div class="s">골프장이 직접 올렸어요 · 골프장의 참여 동의가 필요해요</div></div><span class="pill acc">3팀</span></div></div>
     <div class="sec"><span>고객 앱 · 내 여행 2일차</span></div>
     <ol class="tl" style="margin:0 0 14px"><li class="now"><span>05:40 호텔 로비<em>로델 기사 · 흰색 밴 · 4821</em></span></li><li><span>07:30 블루힐 CC 티업<em>카트 2대 · 캐디 4명 준비됨</em></span></li><li><span>13:00 클럽하우스 점심</span></li><li><span>18:30 한식당<em>5명 · 안쪽 방</em></span></li></ol>
-    <p class="sub" style="margin:0 0 12px">검색 순위는 약속드리지 않아요.</p>
+    
     ${isDone('g_tee') ? closeBtn : '<button class="btn p wide" data-a="gteeok">확인</button>'}`;
   const DELAY = [['공항 픽업', '13:50 →', '14:30'], ['밴 A 대기료', '', '₱0'], ['호텔 체크인', '15:00 →', '15:40'], ['한식당 저녁', '', '18:30 그대로'], ['다음 팀 밴 A', '', '밴 B로 바꿈']];
   const NOTES = [['고객 · 한국어', '14:30에 3번 출구에서 모실게요. 석식 예약은 변동 없어요.'], ['기사 · English', 'Pickup moved to 14:30, Gate 3. Four golf bags.'], ['호텔 · English', 'Park party of 5, check-in 15:40.']];
@@ -2797,7 +2797,7 @@ window.__bigcHqLayer = (ctx) => {
       <div class="gcard"><p class="k">출처 · ${v.src}</p><h5>${v.a1}</h5>
         ${v.bullets.map(([a, b]) => `<div class="qr"><span>${a}</span><span${/^\d/.test(b) ? '' : ' style="font-family:var(--f)"'}>${b}</span></div>`).join('')}
         <p style="font-size:14px;color:var(--sub);margin:10px 0 0">검색과 AI가 읽는 정보 · 질문과 답 · 확인일과 출처 · 업체와 장소</p></div>
-      <p class="resp"><b style="color:var(--ink)">약속하지 않는 것</b> · 검색 순위와 AI 답변 인용은 약속하지 않아요. 같은 질문으로 매달 측정한 결과표를 드려요.</p>`;
+      <p class="resp">같은 질문으로 매달 측정한 결과표를 드려요.</p>`;
     h += o.lv >= 6 ? `<div class="sec"><span>확장 구상 · 06:00</span></div><div class="grp"><button class="row" data-a="cchg"><div class="m"><div class="t">공식 출처 변경 · ${v.chgSrc}</div><div class="s">바뀐 문장 2곳 · 정리된 답 3개의 수정안</div></div>${isDone('c_chg') ? '<span class="pill acc">승인함</span>' : ''}${I.chev}</button></div>` : lockCard(6, '공식 출처 변경 감지 · 수정안과 운영자 승인 · 읽은 회원에게 알림');
     return h + '</div>';
   }
