@@ -12,4 +12,5 @@ User-agent: *
 Disallow: /golf-b/
 Disallow: /mart-b/
 Disallow: /restaurant-b/
+Disallow: /a/
 Sitemap: https://bigclab.com/sitemap.xml
