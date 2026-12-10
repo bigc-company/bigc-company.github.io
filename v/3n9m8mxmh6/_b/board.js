@@ -44,7 +44,7 @@
       h += '<p class="ai-line">' + esc(A.line) + '</p><table class="chk aiq"><thead><tr>' + A.qHead.map(function (x, i) { return '<th' + (i ? ' class="c"' : '') + '>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         A.q.map(function (q, i) { return '<tr><td><span class="qn">' + (i + 1) + '</span>' + esc(q) + '</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>'; }).join('') + '</tbody></table><p class="note">' + esc(A.qNote) + '</p>';
       h += '<table class="chk ait"><thead><tr><th>' + esc(A.tHead[0]) + '</th><th style="text-align:right">' + esc(A.tHead[1]) + '</th></tr></thead><tbody>' + A.t.map(function (r, i) { return '<tr' + (i === 2 ? ' class="hl"' : '') + '><td>' + esc(r) + '</td><td class="n avg">–</td></tr>'; }).join('') + '</tbody></table><p class="note">' + esc(A.tNote) + '</p>';
-      h += '<div class="cav"><p class="cav-t">' + esc(A.cav) + '</p><p class="cav-h">' + esc(A.srcH) + '</p>' + A.quotes.map(function (x) { return '<blockquote lang="en">' + esc(x.en) + '</blockquote>' + (L.lang === 'ko' ? '<p class="cav-ko">' + esc(x.ko) + '</p>' : ''); }).join('') + '</div>';
+      h += '<div class="cav">' + (A.cav ? '<p class="cav-t">' + esc(A.cav) + '</p>' : '') + '<p class="cav-h">' + esc(A.srcH) + '</p>' + A.quotes.map(function (x) { return '<blockquote lang="en">' + esc(x.en) + '</blockquote>' + (L.lang === 'ko' ? '<p class="cav-ko">' + esc(x.ko) + '</p>' : ''); }).join('') + '</div>';
     }
     return h;
   }
