@@ -3,7 +3,7 @@
 var TDB = (function () {
   var KEY = 'fk7ums92tx-tableorder-v2', N = 12, H3 = 3 * 3600e3, CLEAR_SHOW = 10 * 60e3;
   // menu: same items, prices and photos as the home page (A_홈페이지), from the shop sheet.
-  var MENU = [{"id":"g0","n":{"en":"Grill","fil":"Ihaw","ko":"고기"},"items":[{"id":"i0","p":599,"n":{"en":"Unlimited Samgyupsal","ko":"삼겹살 무한리필"},"d":{"en":"","ko":""},"real":1,"share":1},{"id":"i1","p":400,"n":{"en":"Pork Galbi","ko":"돼지갈비"},"d":{"en":"","ko":""},"share":1}]},{"id":"g1","n":{"en":"Noodles","fil":"Pansit","ko":"면"},"items":[{"id":"i2","p":350,"n":{"en":"Spicy Cold Noodles","ko":"비빔냉면"},"d":{"en":"","ko":""},"hot":1,"lv":1}]},{"id":"g2","n":{"en":"Stews","fil":"Sabaw","ko":"찌개"},"items":[{"id":"i3","p":450,"n":{"en":"Soybean Paste Stew","ko":"된장찌개"},"d":{"en":"","ko":""}}]}];
+  var MENU = [{"id":"g0","n":{"en":"Grill","fil":"Ihaw","ko":"고기"},"items":[{"id":"i0","p":599,"n":{"en":"Unlimited Samgyupsal","ko":"삼겹살 무한리필"},"d":{"en":"","ko":""},"real":1,"share":1},{"id":"i1","p":400,"n":{"en":"Pork Galbi","ko":"돼지갈비"},"d":{"en":"","ko":""},"share":1}]},{"id":"g1","n":{"en":"Noodles","fil":"Pansit","ko":"면"},"items":[{"id":"i2","p":350,"n":{"en":"Spicy Cold Noodles","ko":"비빔냉면"},"d":{"en":"","ko":""},"hot":1,"lv":1}]},{"id":"g2","n":{"en":"Stews","fil":"Sabaw","ko":"찌개"},"items":[{"id":"i3","p":450,"n":{"en":"Doenjang Stew","ko":"된장찌개"},"d":{"en":"","ko":""}}]}];
   var BYID = {}; MENU.forEach(function (c) { c.items.forEach(function (it) { BYID[it.id] = it; }); });
   function pick(o, l) { return o[l] || o.en; }
 
