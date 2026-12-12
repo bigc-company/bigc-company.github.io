@@ -5,7 +5,12 @@
    - Every copy the page makes (its own 「문의 글 복사」, the bot's summary, MES 「글 복사」) opens this sheet with that text,
      so the customer only has to pick where to send it.  window.bigcAsk.open({...}) opens it from the hub.
    (WO-001) window.BIGC.intake = the intake Worker address -> a 「바로 보내기」 block on top of the sheet (owner's Telegram).
-   Empty -> not one character of the sheet changes. */
+   Empty -> not one character of the sheet changes.
+   (WO-499 · 1020b) with the intake set: a floating 「문의하기」 button bottom-right on every page (not /v/ drafts) and the
+   sheet becomes three questions, one at a time (업종 -> 하고 싶은 것 -> 연락처) -> 「접수했어요」. The header button opens the
+   same sheet. It reads as a pill at the top, folds to a round button once the page scrolls, steps aside while the page
+   scrolls down and whenever it would sit on a link, a button, a table cell or a line of text (checked at its own spot).
+   The first ?from=<tag> of the visit (/go/<tag>/ adds it) is kept in sessionStorage and sent as "go" with every inquiry. */
 (() => {
   const me = document.currentScript || document.querySelector('script[src*="_s/shell.js"]');
   const C = Object.assign({ contacts: {}, preview: true }, window.BIGC || {});
@@ -16,6 +21,13 @@
   const touch = matchMedia('(pointer:coarse)').matches;
   const digits = (s) => String(s || '').replace(/[^\d]/g, '');
   const IN = String(C.intake || '').trim();  // (WO-001) self intake; empty = the copy-and-paste sheet exactly as before
+  // (WO-499) where the visit came from: the first ?from= of this tab's visit, kept while the visitor moves between pages
+  const GO = (() => {
+    const m = location.search.match(/[?&]from=([a-z0-9-]{2,30})(?:[&#]|$)/i), now = m ? m[1].toLowerCase() : '';
+    try { const was = sessionStorage.getItem('bigc-go'); if (was) return was; if (now) sessionStorage.setItem('bigc-go', now); } catch (_) {}
+    return now;
+  })();
+  const DRAFT = /^\/v\//.test(location.pathname) || PAGE === 'v';  // custom drafts sent to one customer stay as they were: no floating button
 
   // ---------- routes (174): one place for every way in. Empty ones are hidden (or shown as 「주소 대기」 in preview).
   const R = {
@@ -120,28 +132,87 @@ details .routes{margin-top:4px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.sheet,:host([open]) .sheet,.scrim,.toast,.rt,.cta,.chips button,textarea,.grab,.ft{transition:none}.how li.on b{animation:none}}
 `;
-  // (WO-001) only added when the intake address is set
+  // (WO-001 -> WO-499) only added when the intake address is set: three questions, one at a time, + the floating button
   const CSS_IN = `
 :host{--er:#B3261E}@media (prefers-color-scheme:dark){:host{--er:#F2B8B5}}
-.in{position:relative;margin:0 0 14px;padding:14px;border-radius:14px;background:var(--cd);border:1px solid var(--ln)}
-.in .lb{margin-top:0}.lb small{font-size:13px}
-.in input{display:block;width:100%;height:48px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);font:inherit;font-size:16px;color:inherit}
-.in input:focus{outline:2px solid var(--ac);outline-offset:1px}.in input[aria-invalid="true"]{border-color:var(--er)}
+.hd .bk{flex:none;width:44px;height:44px;margin-left:-12px;border:0;border-radius:12px;background:transparent;font-size:28px;line-height:1;color:var(--mu);cursor:pointer}
+.hd .bk:hover{background:var(--ln)}.hd .bk:focus-visible{outline:3px solid var(--ac);outline-offset:-3px}
+.hd .tt{display:flex;align-items:baseline;gap:10px;flex:1 1 auto;min-width:0}
+.hd .no{font-size:13px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums}
+.bar{height:3px;margin:0 20px;border-radius:2px;background:var(--ln);overflow:hidden}.bar i{display:block;height:100%;width:33.4%;background:var(--ac);transition:width .3s}
+.q .ask{margin:14px 0 4px;font-size:19px;font-weight:700;line-height:1.4;letter-spacing:-.01em;outline:none}
+.q .sub{margin:0 0 14px;font-size:14px;color:var(--mu)}
+.q .lb{margin-top:18px}
+.q textarea{min-height:96px}
+.q .chips button{font-size:15px}
+.got2{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--cd);border:1px solid var(--ln);font-size:14px;white-space:pre-line;max-height:9.5em;overflow:auto}
+.got2 b{display:block;font-weight:600;margin-bottom:2px}
+.q input:not(.hp){display:block;width:100%;height:52px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:var(--cd);font:inherit;font-size:16px;color:inherit}
+.q input:focus{outline:2px solid var(--ac);outline-offset:1px}.q [aria-invalid="true"]{border-color:var(--er)}
+.q .hint{margin:8px 0 0;font-size:13px;color:var(--mu)}
+.q.ok{text-align:center;padding-top:18px}.q.ok .mk{display:grid;place-items:center;width:56px;height:56px;margin:0 auto;border-radius:50%;background:var(--ac);color:var(--acf);font-size:28px;font-weight:700}
+.q.ok .ask{margin-top:14px;font-size:22px}.q.ok .nx{margin:0 auto 18px;max-width:22em;color:var(--fg);text-wrap:balance}
+.sum{margin:0;padding:12px 14px;border-radius:12px;background:var(--cd);border:1px solid var(--ln);text-align:left;font-size:14px}
+.sum div{display:flex;gap:12px;padding:4px 0}.sum dt{flex:none;width:6.5em;color:var(--mu)}.sum dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.cp[hidden]{display:none!important}.cp .lead{margin-top:16px;color:var(--fg);font-weight:600}
 .go{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--ac);color:var(--acf);font-weight:700;font-size:17px;cursor:pointer;transition:filter .15s,transform .12s}
 .go:hover{filter:brightness(1.08)}.go:active{transform:scale(.98)}.go:disabled{opacity:.7;cursor:progress}.go:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
 .fin{display:block;width:100%;min-height:56px;border:1px solid var(--ln);border-radius:14px;background:var(--cd);font-weight:700;font-size:17px;cursor:pointer}
-.in .msg{margin:10px 0 0;font-size:14px;color:var(--mu)}.in .msg:empty{display:none}.in .msg.err{color:var(--er)}
-.in.done>:not(.msg){display:none}.in.done .msg{margin:0;font-size:15px;font-weight:600;color:var(--fg)}.in.done .msg i{font-style:normal;color:var(--ac);margin-right:6px}
+.say.err{color:var(--er);text-align:left;font-size:14px}
 .hp{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.fab{position:fixed;z-index:2147483000;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--lift,0px));
+  display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 16px;border:0;border-radius:28px;background:var(--fb,var(--ac));color:var(--fbf,var(--acf));
+  font-size:16px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 10px 28px rgba(15,20,22,.22),0 2px 6px rgba(15,20,22,.12);
+  transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),padding .25s,gap .25s,bottom .2s;-webkit-tap-highlight-color:transparent}
+.fab svg{flex:none}.fab .fl{display:inline-block;max-width:8em;overflow:hidden;transition:max-width .25s,opacity .2s}
+.fab.mini{padding:0 16px;gap:0}.fab.mini .fl{max-width:0;opacity:0}
+.fab:hover{filter:brightness(1.07)}.fab:active{transform:scale(.96)}.fab:focus-visible{outline:3px solid var(--fbf,var(--acf));outline-offset:-6px;box-shadow:0 0 0 3px var(--fb,var(--ac))}
+.fab.off{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
+.fab.gone{visibility:hidden}
+@media (max-width:640px){.fab{height:52px;border-radius:26px;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--lift,0px));padding:0 18px 0 14px;font-size:15px}.fab.mini{padding:0 14px}}
+:host([open]) .fab{opacity:0;pointer-events:none}
+@media print{:host{display:none!important}}
+@media (prefers-reduced-motion:reduce){.fab,.fab .fl,.bar i{transition:none}}
 `;
-  // (WO-017) the 「바로 보내기」 button itself sits in the fixed footer (.ft) so it never scrolls away; the contact field stays on top
+  // (WO-499) answer routes for question 3 — label, keyboard and the example in the field
+  const VIA = [
+    { k: '카카오톡', lab: '카카오톡 아이디 또는 전화번호', ph: '예: bigc123', type: 'text', im: 'text' },
+    { k: '바이버', lab: '바이버 전화번호', ph: '예: 0917 123 4567', type: 'tel', im: 'tel' },
+    { k: '텔레그램', lab: '텔레그램 아이디 또는 전화번호', ph: '예: @bigc', type: 'text', im: 'text' },
+    { k: '메일', lab: '메일 주소', ph: '예: name@example.com', type: 'email', im: 'email' },
+    { k: '전화', lab: '전화번호', ph: '예: 0917 123 4567', type: 'tel', im: 'tel' },
+  ];
+  const WANTS3 = ['값과 단계 상담', '맞춤 시안 요청', '엑셀 · 종이 일을 프로그램으로', '현장 방문 상담', '그 밖의 일'];
   const IN_HTML = `
-    <div class="in">
-      <label class="lb" for="bc-r">답을 받으실 연락처 <small>꼭 적어 주십시오</small></label>
-      <input id="bc-r" type="text" maxlength="120" aria-required="true" placeholder="메신저 ID 또는 전화번호">
+    <section class="q" data-n="1" aria-labelledby="bc-q1">
+      <p class="ask" id="bc-q1" tabindex="-1">어떤 일을 하세요?</p>
+      <p class="sub">하나 고르시면 다음 질문으로 넘어가요.</p>
+      <div class="chips" data-q="trade"></div>
+    </section>
+    <section class="q" data-n="2" aria-labelledby="bc-q2" hidden>
+      <p class="ask" id="bc-q2" tabindex="-1">무엇을 하고 싶으세요?</p>
+      <p class="sub">고르기만 하셔도 되고, 한 줄 적으셔도 돼요.</p>
+      <div class="got2" hidden></div>
+      <div class="chips" data-q="want"></div>
+      <label class="lb" for="bc-w">더 적고 싶은 말 <small>안 적어도 돼요</small></label>
+      <textarea id="bc-w" maxlength="1500" rows="3" placeholder="예: 주문을 카톡으로 받는데 하루 끝에 정리가 안 돼요"></textarea>
+    </section>
+    <section class="q" data-n="3" aria-labelledby="bc-q3" hidden>
+      <p class="ask" id="bc-q3" tabindex="-1">답은 어디로 드릴까요?</p>
+      <p class="sub">적어 주신 곳으로만 연락드려요.</p>
+      <div class="chips" data-q="via"></div>
+      <div class="fld" hidden>
+        <label class="lb" for="bc-r"></label>
+        <input id="bc-r" type="text" maxlength="120" aria-required="true" autocomplete="off">
+      </div>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <p class="msg" role="status" aria-live="polite"></p>
-    </div>`;
+    </section>
+    <section class="q ok" data-n="4" aria-labelledby="bc-q4" hidden>
+      <div class="mk" aria-hidden="true">✓</div>
+      <p class="ask" id="bc-q4" tabindex="-1">접수했어요</p>
+      <p class="nx"></p>
+      <dl class="sum"></dl>
+    </section>`;
 
   const host = document.createElement('bigc-ask');
   const root = host.attachShadow({ mode: 'open' });
@@ -149,9 +220,9 @@ details .routes{margin-top:4px}
 <div class="scrim" part="scrim"></div>
 <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="bc-t" aria-hidden="true" inert>
   <div class="grab"><div class="hdl" aria-hidden="true"></div>
-    <div class="hd"><h2 id="bc-t" tabindex="-1">문의하기</h2><button class="x" type="button" aria-label="닫기">×</button></div></div>
-  <div class="bd">
-    <p class="lead">${IN ? '연락처를 적고 「바로 보내기」를 누르시면 아래 문의 글이 담당자에게 갑니다.' : '편하신 방법을 누르시면 아래 문의 글이 함께 복사됩니다. 붙여 넣고 보내 주십시오.'}</p>${IN ? IN_HTML : ''}
+    <div class="hd">${IN ? '<button class="bk" type="button" aria-label="이전 질문" hidden>‹</button><span class="tt"><h2 id="bc-t" tabindex="-1">문의하기</h2><span class="no" aria-hidden="true"></span></span>' : '<h2 id="bc-t" tabindex="-1">문의하기</h2>'}<button class="x" type="button" aria-label="닫기">×</button></div>${IN ? '<div class="bar" aria-hidden="true"><i></i></div>' : ''}</div>
+  <div class="bd">${IN ? IN_HTML + '<div class="cp" hidden>' : ''}
+    <p class="lead">${IN ? '보내지 못했어요. 아래 메신저를 누르시면 같은 글이 복사돼요.' : '편하신 방법을 누르시면 아래 문의 글이 함께 복사됩니다. 붙여 넣고 보내 주십시오.'}</p>
     <div class="got" hidden></div>
     <div class="pick">
       <p class="lb">업종</p><div class="chips" data-k="trade"></div>
@@ -162,17 +233,18 @@ details .routes{margin-top:4px}
     <div class="others" hidden><p class="lb"></p><div class="routes big"></div>
       <details class="more" hidden><summary></summary><div class="routes sm"></div></details></div>
     <a class="alt" href="${C.hub === './' ? '' : C.hub}bot/">어디서부터 시작할지 모르시겠다면 · <b>1분 질문으로 값 먼저 보기 →</b></a>
-    <p class="fine">보내 주신 글은 담당자만 읽습니다. 화면과 금액은 예시이며, 값은 상담에서 맞춰 드립니다.</p>
+    ${IN ? '</div><p class="fine">보내 주신 글은 담당자만 읽어요.</p>' : '<p class="fine">보내 주신 글은 담당자만 읽습니다. 화면과 금액은 예시이며, 값은 상담에서 맞춰 드립니다.</p>'}
   </div>
-  <div class="ft">${IN ? '<button class="go" type="button">바로 보내기</button><button class="fin" type="button" hidden>닫기</button>' : `
+  <div class="ft">${IN ? '<button class="go" type="button">다음</button><button class="fin" type="button" hidden>닫기</button>' : `
     <ol class="how" id="bc-how" aria-label="누르면 이렇게 됩니다"><li data-s="1"><b>1</b>글 복사</li><i></i><li data-s="2"><b>2</b><span class="n2"></span></li><i></i><li data-s="3"><b>3</b><span class="l">붙여 넣고 보내기</span><span class="s">붙여 넣기</span></li></ol>
     <a class="rt cta" role="button" aria-describedby="bc-how"></a>`}
     <p class="say" role="status" aria-live="polite"></p>
   </div>
 </aside>
-<div class="toast" role="status" aria-live="polite"></div>`;
+<div class="toast" role="status" aria-live="polite"></div>${IN && !DRAFT ? `
+<button class="fab off gone" type="button" aria-haspopup="dialog" aria-label="문의하기">${svg('chat', 22)}<span class="fl" aria-hidden="true">문의하기</span></button>` : ''}`;
   const $ = (s) => root.querySelector(s);
-  const sheet = $('.sheet'), ta = $('textarea'), toastEl = $('.toast'), bd = $('.bd'), ft = $('.ft'), say = $('.say');
+  const sheet = $('.sheet'), ta = $('#bc-m'), toastEl = $('.toast'), bd = $('.bd'), ft = $('.ft'), say = $('.say');
   if (PAGE === 'bot' || PAGE === 'mes') $('.alt').hidden = true;  // WO-247 (318): a factory visitor gets no way out to the other trades
 
   // text box: as tall as its text (no inner scroll, no drag corner)
@@ -207,7 +279,7 @@ details .routes{margin-top:4px}
     });
   };
   chipBox('trade', TRADES); chipBox('want', WANTS);
-  const syncChips = () => root.querySelectorAll('.chips').forEach((box) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === st[box.dataset.k] ? 'true' : 'false')));
+  const syncChips = () => root.querySelectorAll('.chips[data-k]').forEach((box) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === st[box.dataset.k] ? 'true' : 'false')));
 
   const compose = () => [
     '안녕하십니까. bigC company 쇼룸을 보고 문의드립니다.',
@@ -316,42 +388,107 @@ details .routes{margin-top:4px}
   });
 
   // ---------- (WO-001) 「바로 보내기」 -> intake Worker -> owner's Telegram. Any failure falls back to the copy routes below.
+  // (WO-499) the same intake, asked as three questions one at a time. A failed send shows the copy routes (.cp) with the same text.
   let resetIn = () => {};
   if (IN) {
-    const box = $('.in'), rIn = $('#bc-r'), hp = $('.hp'), go = $('.go'), fin = $('.fin'), msg = $('.in .msg');
-    const say = (m, err) => { msg.textContent = m; msg.classList.toggle('err', !!err); };
-    resetIn = () => { box.classList.remove('done'); go.disabled = false; go.hidden = false; fin.hidden = true; go.textContent = '바로 보내기'; say(''); rIn.removeAttribute('aria-invalid'); };
-    fin.addEventListener('click', () => close());
+    const go = $('.go'), fin = $('.fin'), bk = $('.bk'), no = $('.hd .no'), barI = $('.bar i'), rIn = $('#bc-r'), hp = $('.hp'), w = $('#bc-w'), cp = $('.cp');
+    const Q = [...root.querySelectorAll('.q')];
+    const F = { n: 1, trade: '', want: '', note: '', via: '', reply: '' };
+    const sayIn = (m, err) => { say.textContent = m; say.classList.toggle('err', !!err); };
+    const pressed = (box, v) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === v ? 'true' : 'false'));
+    const chipsQ = (k, list, after) => {
+      const box = $(`.chips[data-q="${k}"]`);
+      box.innerHTML = list.map((t) => `<button type="button" aria-pressed="false">${t}</button>`).join('');
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        F[k] = b.textContent; pressed(box, F[k]); sayIn(''); after && after();
+      });
+      return box;
+    };
+    const viaOf = () => VIA.find((v) => v.k === F.via);
+    const field = () => {  // question 3: the field follows the chosen route (label, keyboard, example)
+      const v = viaOf(); $('.fld').hidden = !v; if (!v) return;
+      $('.fld .lb').textContent = v.lab; rIn.type = v.type; rIn.inputMode = v.im; rIn.placeholder = v.ph;
+      rIn.autocomplete = v.type === 'email' ? 'email' : v.type === 'tel' ? 'tel' : 'off';
+    };
+    const tB = chipsQ('trade', TRADES, () => setTimeout(() => F.n === 1 && step(2), 220));
+    const wB = chipsQ('want', WANTS3);
+    const vB = chipsQ('via', VIA.map((v) => v.k), () => { field(); rIn.removeAttribute('aria-invalid'); setTimeout(() => rIn.focus(), 30); });
+    const josaIn = (x) => { const c = x.charCodeAt(x.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };
+    const text = () => [  // what the owner reads under the card's first line (the Worker puts trade · want on top)
+      '안녕하세요. bigC company 쇼룸을 보고 문의해요.',
+      F.trade && '업종: ' + F.trade,
+      F.want && '하고 싶은 것: ' + F.want,
+      F.note.trim() && '더 적은 말: ' + F.note.trim(),
+      st.text && '쇼룸에서 고른 내용:\n' + st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(),
+    ].filter(Boolean).join('\n');
+    const step = (n) => {
+      F.n = n; sayIn('');
+      Q.forEach((q) => { q.hidden = +q.dataset.n !== n; });
+      bk.hidden = n < 2 || n > 3; no.textContent = n <= 3 ? `${n} / 3` : '';
+      barI.style.width = (Math.min(n, 3) / 3 * 100) + '%';
+      go.hidden = n > 3; fin.hidden = n <= 3; go.disabled = false;
+      go.textContent = n === 3 ? '보내기' : '다음';
+      bd.scrollTop = 0; edges();
+      const h = root.querySelector(`.q[data-n="${n}"] .ask`);
+      if (host.hasAttribute('open')) setTimeout(() => h.focus({ preventScroll: true }), 40);
+    };
+    const need = (m, el) => { sayIn(m, true); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); } };
+    const check = () => {
+      const r = rIn.value.trim(), d = digits(r);
+      if (!F.via) return need('답을 받으실 방법을 골라 주세요.', vB.querySelector('button')), false;
+      if (!r) return need(`${viaOf().lab}를 적어 주세요.`, rIn), false;
+      if (F.via === '메일' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r)) return need('메일 주소를 다시 봐 주세요. 예: name@example.com', rIn), false;
+      if ((F.via === '바이버' || F.via === '전화') && (d.length < 7 || d.length > 15)) return need('전화번호를 다시 봐 주세요. 예: 0917 123 4567', rIn), false;
+      if (r.length < 3) return need(`${viaOf().lab}를 다시 봐 주세요.`, rIn), false;
+      rIn.setAttribute('aria-invalid', 'false'); F.reply = r; return true;
+    };
     const send = async () => {
       if (go.disabled) return;
-      const reply = rIn.value.trim(), text = ta.value.trim();
-      rIn.setAttribute('aria-invalid', reply ? 'false' : 'true');
-      const show = (el) => { bd.scrollTop = 0; el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center' }); };  // the button sits in the footer: bring the field into view
-      if (!reply) { say('답을 받으실 연락처를 적어 주십시오.', true); show(rIn); return; }
-      if (text.length > 2000) { say(`문의 글이 깁니다. 2000자 안으로 줄여 주십시오. 지금 ${text.length}자입니다.`, true); show(ta); return; }
-      go.disabled = true; go.textContent = '보내는 중입니다'; say('');
+      const t = text();
+      go.disabled = true; go.textContent = '보내는 중이에요'; sayIn('');
       let ok = false;
       try {
         const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
         const r = await fetch(IN, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
-          body: JSON.stringify({ text, reply, from: st.from, trade: st.trade, stage: st.stage, price: st.price, want: st.want, page: location.pathname, website: hp.value }) });
+          body: JSON.stringify({ text: t, reply: `${F.via}: ${F.reply}`, from: st.from, trade: F.trade, stage: st.stage, price: st.price,
+            want: F.want || (F.note.trim() ? '' : st.from), page: location.pathname, go: GO, website: hp.value }) });
         clearTimeout(tm);
         ok = r.ok && (await r.json().catch(() => ({}))).ok === true;
       } catch (_) {}
       go.disabled = false;
       if (ok) {
-        box.classList.add('done'); msg.classList.remove('err');
-        msg.innerHTML = '<i>✓</i>보냈습니다. 확인 후 연락드리겠습니다.';
-        go.hidden = true; fin.hidden = false; bd.scrollTop = 0; toastEl.classList.remove('on');
+        $('.nx').textContent = `담당자가 읽고, 적어 주신 ${F.via}${josaIn(F.via)} 먼저 연락드려요.`;
+        const row = (k, v) => (v ? `<div><dt>${k}</dt><dd></dd></div>` : '');
+        const sum = $('.sum'); const rows = [['업종', F.trade], ['하고 싶은 것', F.want || F.note.trim() || st.from], ['연락처', `${F.via} · ${F.reply}`]].filter((x) => x[1]);
+        sum.innerHTML = rows.map((x) => row(x[0], x[1])).join('');
+        sum.querySelectorAll('dd').forEach((dd, i) => { dd.textContent = rows[i][1]; });
+        cp.hidden = true; step(4); toastEl.classList.remove('on');
       } else {
         go.textContent = '다시 보내기';
-        say('보내지 못했습니다. 아래에서 메신저를 고르시면 글이 복사됩니다.', true);
-        toast('보내지 못했습니다. 아래에서 메신저를 고르시면 글이 복사됩니다.');
-        if (!$('.others').hidden) $('.others').scrollIntoView({ block: 'center', behavior: 'smooth' });
+        sayIn('보내지 못했어요. 아래 메신저로 보내 주셔도 돼요.', true);
+        ta.value = t + '\n연락처: ' + F.via + ' ' + F.reply; dirty = true; fit();
+        $('.pick').hidden = true; $('.got').hidden = true; $('.alt').hidden = true; cp.hidden = false;
+        requestAnimationFrame(() => { fit(); edges(); cp.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
       }
     };
-    go.addEventListener('click', send);
-    rIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    go.addEventListener('click', () => {
+      if (F.n === 1) { if (!F.trade) return need('업종을 하나 골라 주세요.', tB.querySelector('button')); step(2); }
+      else if (F.n === 2) { F.note = w.value; if (!F.want && !F.note.trim() && !st.text) return need('하고 싶은 것을 고르시거나 한 줄 적어 주세요.', wB.querySelector('button')); step(3); if (F.via) field(); }
+      else if (F.n === 3) { if (check()) send(); }
+    });
+    bk.addEventListener('click', () => { if (F.n === 2) F.note = w.value; if (F.n > 1 && F.n <= 3) { cp.hidden = true; step(F.n - 1); } });
+    w.addEventListener('input', () => { F.note = w.value; sayIn(''); });
+    rIn.addEventListener('input', () => { rIn.removeAttribute('aria-invalid'); sayIn(''); });
+    rIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+    fin.addEventListener('click', () => close());
+    resetIn = () => {  // every open starts at question 1; what the page knows (trade, the copied text) is already filled in
+      F.trade = TRADES.includes(st.trade) ? st.trade : ''; F.want = ''; F.note = ''; w.value = '';
+      pressed(tB, F.trade); pressed(wB, ''); pressed(vB, F.via); field();
+      const g = $('.got2'); g.hidden = !st.text;
+      if (st.text) { g.innerHTML = '<b></b><span></span>'; g.firstChild.textContent = (st.from || '쇼룸에서 고르신 내용') + ' — 함께 보내요'; g.lastChild.textContent = st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(); }
+      cp.hidden = true; step(1);
+    };
   }
 
   // (WO-085) phone in 「PC 화면」 (devview: html.dv-pc + viewport width=1280): open the sheet at the phone's own width,
@@ -377,7 +514,7 @@ details .routes{margin-top:4px}
   // open / close
   let last = null;
   const open = (o = {}) => {
-    Object.assign(st, { stage: '', price: '', text: '' }, o);
+    Object.assign(st, { stage: '', price: '', text: '', from: '' }, o);
     if (o.trade) st.trade = o.trade;
     resetIn();
     const got = $('.got'), pick = $('.pick');
@@ -486,6 +623,112 @@ details .routes{margin-top:4px}
     b.addEventListener('click', go);
     b.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   });
+
+  // ---------- (WO-499) the floating button: pill at the top, round once scrolled, out of the way of anything it would cover
+  const fab = $('.fab');
+  if (IN) {
+    // the header 「문의하기」 (and the phone menu's) open this same sheet — some pages sent it to the first page's #ask section,
+    // so a visitor met two different ways to ask. Links the page wires itself (data-ask · data-k) are left to the page.
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href$="#ask"]');
+      if (!a || a.hasAttribute('data-ask') || a.hasAttribute('data-k') || !a.closest('header, nav') || e.defaultPrevented) return;
+      if (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;  // open in a new tab as asked
+      e.preventDefault(); open({ trade: TRADE });
+    });
+  }
+  if (fab) {
+    fab.addEventListener('click', () => open({ trade: TRADE }));
+    // the page's own accent (the header 「문의하기」 button), so the page keeps one accent colour; ours when it reads poorly
+    const lum = (c) => { const m = String(c).match(/[\d.]+/g); if (!m || m.length < 3 || (m[3] !== undefined && +m[3] < 0.9)) return -1;
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(+m[0]) + 0.7152 * f(+m[1]) + 0.0722 * f(+m[2]); };
+    const paint = () => {
+      for (const k of ['--fb', '--fbf', '--ac', '--acf']) host.style.removeProperty(k);
+      for (const sel of ['header .hbtn', 'header a.cta', 'a.btn.fill', 'header a[href$="#ask"]']) {  // the first filled one wins
+        const b = document.querySelector(sel); if (!b) continue;
+        const cs = getComputedStyle(b), bg = lum(cs.backgroundColor), fg = lum(cs.color);
+        if (bg < 0 || fg < 0) continue;
+        if ((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) < 4.5) continue;
+        // the sheet takes the same accent, so the page, the button and the sheet show one accent colour
+        host.style.setProperty('--fb', cs.backgroundColor); host.style.setProperty('--fbf', cs.color);
+        host.style.setProperty('--ac', cs.backgroundColor); host.style.setProperty('--acf', cs.color);
+        return;
+      }
+    };
+    // what it must never sit on: links, buttons, fields, table cells, media, and the glyphs of any line of text
+    const HIT = 'a,button,input,select,textarea,label,summary,[role=button],[role=link],td,th,video,iframe,canvas';
+    const caret = (x, y) => {
+      if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r && { n: r.startContainer, o: r.startOffset }; }
+      if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p && { n: p.offsetNode, o: p.offset }; }
+      return null;
+    };
+    const onText = (x, y) => {
+      const c = caret(x, y); if (!c || !c.n || c.n.nodeType !== 3) return false;
+      const s = c.n.data, rg = document.createRange();
+      for (const o of [c.o - 1, c.o]) {
+        if (o < 0 || o >= s.length || /\s/.test(s[o])) continue;
+        rg.setStart(c.n, o); rg.setEnd(c.n, o + 1);
+        for (const q of rg.getClientRects()) if (x >= q.left - 3 && x <= q.right + 3 && y >= q.top - 2 && y <= q.bottom + 2) return true;
+      }
+      return false;
+    };
+    const covers = (L, T, W, H) => {
+      for (const fx of [0.08, 0.5, 0.92]) for (const fy of [0.12, 0.5, 0.88]) {
+        const x = L + W * fx, y = T + H * fy;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        const e = document.elementFromPoint(x, y);
+        if (!e || e === host || e === document.documentElement || e === document.body) continue;
+        if (e.closest(HIT)) return true;
+        if (onText(x, y)) return true;
+      }
+      return false;
+    };
+    // bottom bars the page fixes to the screen (a phone action bar): sit above them instead of on them
+    let bars = [];
+    const findBars = () => { bars = [...document.querySelectorAll('body *')].filter((e) => { if (e === host) return false; const p = getComputedStyle(e).position; return p === 'fixed' || p === 'sticky'; }); };
+    const lift = () => {
+      let h = 0;
+      for (const e of bars) {
+        const cs = getComputedStyle(e);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.05) continue;
+        const r = e.getBoundingClientRect();
+        if (r.height > 4 && r.height < innerHeight * 0.4 && r.bottom >= innerHeight - 2 && r.top < innerHeight && r.width >= innerWidth * 0.5) h = Math.max(h, innerHeight - r.top);
+      }
+      host.style.setProperty('--lift', h ? Math.round(h + 4) + 'px' : '0px');
+    };
+    let lastY = scrollY, idle = 0, moving = false, shown = false;
+    const place = () => {
+      if (host.hasAttribute('open')) return;
+      lift();
+      const cs = getComputedStyle(fab), tall = parseFloat(cs.height) || 52, right = parseFloat(cs.right) || 16;
+      const bottom = innerHeight - (parseFloat(cs.bottom) || 16);  // where its lower edge sits, transform aside
+      const pillW = 22 + 8 + fab.querySelector('.fl').scrollWidth + (innerWidth <= 640 ? 32 : 36), miniW = tall;
+      fab.style.pointerEvents = 'none';
+      const top = scrollY < innerHeight * 0.6;
+      let mode = 'off';
+      if (!moving) {
+        if (top && !covers(innerWidth - right - pillW, bottom - tall, pillW, tall)) mode = 'pill';
+        else if (!covers(innerWidth - right - miniW, bottom - tall, miniW, tall)) mode = 'mini';
+      }
+      fab.style.pointerEvents = '';
+      fab.classList.toggle('mini', mode === 'mini');
+      fab.classList.toggle('off', mode === 'off');
+      if (mode !== 'off') { fab.classList.remove('gone'); shown = true; }
+      fab.dataset.mode = mode;  // read by the WO-499 checks
+    };
+    const settle = () => { moving = false; place(); };
+    addEventListener('scroll', () => {
+      const y = scrollY, down = y > lastY + 2; lastY = y;
+      if (down && shown) { moving = true; fab.classList.add('off'); fab.dataset.mode = 'off'; }
+      clearTimeout(idle); idle = setTimeout(settle, 180);
+    }, { passive: true });
+    addEventListener('resize', () => { clearTimeout(idle); idle = setTimeout(() => { findBars(); settle(); }, 200); });
+    fab.addEventListener('transitionend', () => { if (fab.classList.contains('off')) fab.classList.add('gone'); else fab.classList.remove('gone'); });
+    const start = () => { paint(); findBars(); settle(); };
+    // the page's own light / dark switch changes the accent: follow it
+    try { new MutationObserver(() => setTimeout(paint, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] }); } catch (_) {}
+    if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300));
+    window.bigcFab = { place: settle, bars: findBars };
+  }
 
   window.bigcAsk = { open, close };
   const mount = () => document.body.appendChild(host);

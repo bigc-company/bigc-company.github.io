@@ -259,3 +259,9 @@
 .pc-rt .rt-s,.pc-rt .rt-c{white-space:nowrap}
 .pc-rt.two .rt-d{display:none}
 .pc-h .pc-rt.two>.rt-c{display:block;white-space:normal}
+
+/* WO-507: 카드 아래 「지금」 한 줄(전·후 칸 대신) */
+.card .kn{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--ink2);font-variant-numeric:tabular-nums}
+.card .kn span{display:inline-block;margin-right:6px;vertical-align:1px;font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;background:var(--bg);color:var(--sub)}
+.kn-src{margin-top:12px;font-size:13px;line-height:1.45;color:var(--sub)}
+@media (min-width:1024px){.card .kn{font-size:13px}}
