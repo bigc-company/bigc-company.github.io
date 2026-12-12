@@ -155,21 +155,21 @@ details .routes{margin-top:4px}
 .sum{margin:0;padding:12px 14px;border-radius:12px;background:var(--cd);border:1px solid var(--ln);text-align:left;font-size:14px}
 .sum div{display:flex;gap:12px;padding:4px 0}.sum dt{flex:none;width:6.5em;color:var(--mu)}.sum dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .cp[hidden]{display:none!important}.cp .lead{margin-top:16px;color:var(--fg);font-weight:600}
-.go{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--ac);color:var(--acf);font-weight:700;font-size:17px;cursor:pointer;transition:filter .15s,transform .12s}
+.go.sec{background:var(--cd);color:var(--fg);border:1px solid var(--ln)}.go{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--ac);color:var(--acf);font-weight:700;font-size:17px;cursor:pointer;transition:filter .15s,transform .12s}
 .go:hover{filter:brightness(1.08)}.go:active{transform:scale(.98)}.go:disabled{opacity:.7;cursor:progress}.go:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
 .fin{display:block;width:100%;min-height:56px;border:1px solid var(--ln);border-radius:14px;background:var(--cd);font-weight:700;font-size:17px;cursor:pointer}
 .say.err{color:var(--er);text-align:left;font-size:14px}
 .hp{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
-.fab{position:fixed;z-index:2147483000;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--lift,0px));
-  display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 16px;border:0;border-radius:28px;background:var(--fb,var(--ac));color:var(--fbf,var(--acf));
+.fab{position:fixed;z-index:2147483000;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));
+  display:flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 20px 0 16px;border:0;border-radius:28px;background:var(--fb,var(--ac));color:var(--fbf,var(--acf));
   font-size:16px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 10px 28px rgba(15,20,22,.22),0 2px 6px rgba(15,20,22,.12);
   transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),padding .25s,gap .25s,bottom .2s;-webkit-tap-highlight-color:transparent}
 .fab svg{flex:none}.fab .fl{display:inline-block;max-width:8em;overflow:hidden;transition:max-width .25s,opacity .2s}
-.fab.mini{padding:0 16px;gap:0}.fab.mini .fl{max-width:0;opacity:0}
+.fab.mini{width:56px;padding:0;gap:0}.fab.mini .fl{max-width:0;opacity:0}
 .fab:hover{filter:brightness(1.07)}.fab:active{transform:scale(.96)}.fab:focus-visible{outline:3px solid var(--fbf,var(--acf));outline-offset:-6px;box-shadow:0 0 0 3px var(--fb,var(--ac))}
 .fab.off{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
 .fab.gone{visibility:hidden}
-@media (max-width:640px){.fab{height:52px;border-radius:26px;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--lift,0px));padding:0 18px 0 14px;font-size:15px}.fab.mini{padding:0 14px}}
+@media (max-width:640px){.fab{height:52px;border-radius:26px;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));padding:0 18px 0 14px;font-size:15px}.fab.mini{width:52px;padding:0}}
 :host([open]) .fab{opacity:0;pointer-events:none}
 @media print{:host{display:none!important}}
 @media (prefers-reduced-motion:reduce){.fab,.fab .fl,.bar i{transition:none}}
@@ -352,10 +352,10 @@ details .routes{margin-top:4px}
     else if (p === 'opening') {
       ct.textContent = `복사됨 ✓ ${r.n} 여는 중…`; steps('ok', 'on'); say.textContent = '';
       phaseT = setTimeout(() => setPhase('back'), 2400);
-    } else if (p === 'back') { ct.textContent = `${r.n} 다시 열기`; steps('ok', 'ok', 'on'); say.textContent = `${r.n} 대화창에 붙여 넣고 보내 주십시오.`; }
+    } else if (p === 'back') { ct.textContent = `${r.n} 다시 열기`; steps('ok', 'ok', 'on'); say.textContent = IN ? `${r.n} 대화창에 붙여 넣고 보내 주세요.` : `${r.n} 대화창에 붙여 넣고 보내 주십시오.`; }
     else if (p === 'manual') {
       ct.textContent = `${r.n} 열기`; steps('on'); say.classList.add('warn'); ta.classList.add('copyme');
-      say.textContent = '자동 복사가 막혀 있습니다. 위 글을 길게 눌러 「복사」한 뒤 아래 단추를 눌러 주십시오.';
+      say.textContent = IN ? '자동 복사가 막혀 있어요. 위 글을 길게 눌러 「복사」한 뒤 아래 단추를 눌러 주세요.' : '자동 복사가 막혀 있습니다. 위 글을 길게 눌러 「복사」한 뒤 아래 단추를 눌러 주십시오.';
     }
   };
   addEventListener('visibilitychange', () => { if (!document.hidden && phase === 'opening') setPhase('back'); });
@@ -365,7 +365,7 @@ details .routes{margin-top:4px}
     const a = e.target.closest('.rt'); if (!a) return;
     e.preventDefault();
     const k = a.dataset.k, r = R[k], x = C.contacts[k];
-    if (a.getAttribute('aria-disabled') === 'true') { toast(`${r.n} 주소는 아직 준비 중입니다. 다른 방법을 골라 주십시오.`); return; }
+    if (a.getAttribute('aria-disabled') === 'true') { toast(IN ? `${r.n} 주소는 아직 준비 중이에요. 다른 방법을 골라 주세요.` : `${r.n} 주소는 아직 준비 중입니다. 다른 방법을 골라 주십시오.`); return; }
     const t = ta.value.trim();
     if (r.call && !touch) { await copy(x.phone); toast('전화번호를 복사했습니다: ' + x.phone); return; }
     const url = r.href(x, t);
@@ -383,7 +383,7 @@ details .routes{margin-top:4px}
     }
     const done = await copy(t);
     if (r.fill) toast('문의 글이 채워진 채로 열립니다.');
-    else if (!r.call) toast(done ? `문의 글을 복사했습니다. ${r.n} 대화창에 붙여 넣어 보내 주십시오.` : `${r.n} 대화창에 아래 글을 붙여 넣어 주십시오.`);
+    else if (!r.call) toast(IN ? (done ? `문의 글을 복사했어요. ${r.n} 대화창에 붙여 넣어 보내 주세요.` : `${r.n} 대화창에 아래 글을 붙여 넣어 주세요.`) : (done ? `문의 글을 복사했습니다. ${r.n} 대화창에 붙여 넣어 보내 주십시오.` : `${r.n} 대화창에 아래 글을 붙여 넣어 주십시오.`));
     go(url);
   });
 
@@ -401,7 +401,7 @@ details .routes{margin-top:4px}
       box.innerHTML = list.map((t) => `<button type="button" aria-pressed="false">${t}</button>`).join('');
       box.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
-        F[k] = b.textContent; pressed(box, F[k]); sayIn(''); after && after();
+        F[k] = b.textContent; pressed(box, F[k]); sayIn(''); box.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid')); after && after();
       });
       return box;
     };
@@ -422,7 +422,9 @@ details .routes{margin-top:4px}
       F.note.trim() && '더 적은 말: ' + F.note.trim(),
       st.text && '쇼룸에서 고른 내용:\n' + st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(),
     ].filter(Boolean).join('\n');
+    let tallest = 0;
     const step = (n) => {
+      go.classList.remove('sec');
       F.n = n; sayIn('');
       Q.forEach((q) => { q.hidden = +q.dataset.n !== n; });
       bk.hidden = n < 2 || n > 3; no.textContent = n <= 3 ? `${n} / 3` : '';
@@ -430,6 +432,8 @@ details .routes{margin-top:4px}
       go.hidden = n > 3; fin.hidden = n <= 3; go.disabled = false;
       go.textContent = n === 3 ? '보내기' : '다음';
       bd.scrollTop = 0; edges();
+      // the sheet keeps the height of its tallest question so far: its top edge does not jump between questions
+      requestAnimationFrame(() => { const h = bd.scrollHeight; if (h > tallest) tallest = h; bd.style.minHeight = tallest ? Math.min(tallest, innerHeight * 0.62) + 'px' : ''; });
       const h = root.querySelector(`.q[data-n="${n}"] .ask`);
       if (host.hasAttribute('open')) setTimeout(() => h.focus({ preventScroll: true }), 40);
     };
@@ -465,11 +469,11 @@ details .routes{margin-top:4px}
         sum.querySelectorAll('dd').forEach((dd, i) => { dd.textContent = rows[i][1]; });
         cp.hidden = true; step(4); toastEl.classList.remove('on');
       } else {
-        go.textContent = '다시 보내기';
-        sayIn('보내지 못했어요. 아래 메신저로 보내 주셔도 돼요.', true);
+        go.textContent = '다시 보내기'; go.classList.add('sec');
+        Q.forEach((q) => { q.hidden = true; }); sayIn('');
         ta.value = t + '\n연락처: ' + F.via + ' ' + F.reply; dirty = true; fit();
         $('.pick').hidden = true; $('.got').hidden = true; $('.alt').hidden = true; cp.hidden = false;
-        requestAnimationFrame(() => { fit(); edges(); cp.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+        requestAnimationFrame(() => { fit(); bd.scrollTop = 0; edges(); });
       }
     };
     go.addEventListener('click', () => {
@@ -487,7 +491,7 @@ details .routes{margin-top:4px}
       pressed(tB, F.trade); pressed(wB, ''); pressed(vB, F.via); field();
       const g = $('.got2'); g.hidden = !st.text;
       if (st.text) { g.innerHTML = '<b></b><span></span>'; g.firstChild.textContent = (st.from || '쇼룸에서 고르신 내용') + ' — 함께 보내요'; g.lastChild.textContent = st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(); }
-      cp.hidden = true; step(1);
+      cp.hidden = true; tallest = 0; bd.style.minHeight = ''; step(1);
     };
   }
 
@@ -674,16 +678,35 @@ details .routes{margin-top:4px}
       }
       return false;
     };
-    // a dense grid (every 7px across, five rows) with a 4px margin: a short link or a few glyphs between sparse points still count
+    // a dense grid (every 7px across, every 6px down, 4px margin) finds what is under the button; containers it lands on
+    // (a row of chips, a card) are then searched for any link, button or line of text whose box reaches into ours
     const covers = (L, T, W, H) => {
-      const xs = []; for (let x = L - 4; x <= L + W + 4; x += 7) xs.push(x); xs.push(L + W + 4);
-      for (const x of xs) for (const fy of [-0.06, 0.2, 0.5, 0.8, 1.06]) {
-        const y = T + H * fy;
+      const bx = { l: L - 4, t: T - 4, r: L + W + 4, b: T + H + 4 };
+      const into = (q) => q.width > 0 && q.height > 0 && q.right > bx.l && q.left < bx.r && q.bottom > bx.t && q.top < bx.b;
+      const seen = (el) => { const c = getComputedStyle(el); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > 0.05; };
+      const boxes = new Set();
+      for (let x = bx.l; x <= bx.r; x += 7) for (let y = bx.t; y <= bx.b; y += 6) {
         if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
-        const e = document.elementFromPoint(x, y);
-        if (!e || e === host || e === document.documentElement || e === document.body) continue;
-        if (e.closest(HIT)) return true;
+        const el = document.elementFromPoint(x, y);
+        if (!el || el === host || el === document.documentElement || el === document.body) continue;
+        if (el.closest(HIT)) return true;
         if (onText(x, y)) return true;
+        boxes.add(el);
+      }
+      const rg = document.createRange();
+      for (const c of boxes) {
+        if (c.getElementsByTagName('*').length > 300) continue;  // a whole section: the grid already looked at it point by point
+        for (const d of c.querySelectorAll(HIT)) if (into(d.getBoundingClientRect()) && seen(d)) return true;
+        const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.data.trim() ? 1 : 2) });
+        for (let n; (n = w.nextNode());) {
+          if (!n.parentElement || !seen(n.parentElement)) continue;
+          rg.selectNodeContents(n);
+          for (const q of rg.getClientRects()) if (into(q)) {
+            // a line box can be wider than its glyphs: look at the glyphs themselves
+            for (let i = 0; i < n.data.length; i++) { if (/\s/.test(n.data[i])) continue; rg.setStart(n, i); rg.setEnd(n, i + 1); if (into(rg.getBoundingClientRect())) return true; }
+            break;
+          }
+        }
       }
       return false;
     };
@@ -705,15 +728,18 @@ details .routes{margin-top:4px}
       if (host.hasAttribute('open')) return;
       lift();
       const cs = getComputedStyle(fab), tall = parseFloat(cs.height) || 52, right = parseFloat(cs.right) || 16;
-      const bottom = innerHeight - (parseFloat(cs.bottom) || 16);  // where its lower edge sits, transform aside
+      const bottom = innerHeight - (parseFloat(cs.bottom) || 16) + (parseFloat(host.style.getPropertyValue('--up')) || 0);  // its lower edge at no raise, transform aside
       const pillW = 22 + 8 + fab.querySelector('.fl').scrollWidth + (innerWidth <= 640 ? 32 : 36), miniW = tall;
       fab.style.pointerEvents = 'none';
       const top = scrollY < innerHeight * 0.6;
-      let mode = 'off';
+      // phones: when its corner is taken, try 56px higher, up to 224px, before hiding (PC keeps its corner)
+      const ups = innerWidth <= 640 ? [0, 56, 112, 168, 224] : [0];
+      let mode = 'off', up = 0;
       if (!moving) {
-        if (top && !covers(innerWidth - right - pillW, bottom - tall, pillW, tall)) mode = 'pill';
-        else if (!covers(innerWidth - right - miniW, bottom - tall, miniW, tall)) mode = 'mini';
+        for (const u of top ? ups.slice(0, 2) : []) if (!covers(innerWidth - right - pillW, bottom - tall - u, pillW, tall)) { mode = 'pill'; up = u; break; }
+        if (mode === 'off') for (const u of ups) if (!covers(innerWidth - right - miniW, bottom - tall - u, miniW, tall)) { mode = 'mini'; up = u; break; }
       }
+      host.style.setProperty('--up', up + 'px');
       fab.style.pointerEvents = '';
       fab.classList.toggle('mini', mode === 'mini');
       fab.classList.toggle('off', mode === 'off');
@@ -722,17 +748,29 @@ details .routes{margin-top:4px}
     };
     // text that fades or slides in when it comes into view is not hit-testable yet at the first look: look again shortly after
     let again = [];
-    const settle = () => { moving = false; place(); again.forEach(clearTimeout); again = [400, 900].map((ms) => setTimeout(() => { if (!moving) place(); }, ms)); };
+    const later = () => { again.forEach(clearTimeout); again = []; };
+    // after a scroll stops: first look at 450ms (it stays hidden until the page's own reveal animations are done), again at 900ms
+    const settle = (now) => {
+      later();
+      const look = () => { moving = false; place(); };
+      if (now === true) look();
+      again = [now === true ? null : 450, 900].filter((ms) => ms !== null).map((ms) => setTimeout(look, ms));
+    };
     addEventListener('scroll', () => {
       const y = scrollY, down = y > lastY + 2; lastY = y;
       if (down && shown) { moving = true; fab.classList.add('off'); fab.dataset.mode = 'off'; }
-      clearTimeout(idle); idle = setTimeout(settle, 180);
+      later(); clearTimeout(idle); idle = setTimeout(settle, 180);
     }, { passive: true });
     addEventListener('resize', () => { clearTimeout(idle); idle = setTimeout(() => { findBars(); settle(); }, 200); });
     fab.addEventListener('transitionend', () => { if (fab.classList.contains('off')) fab.classList.add('gone'); else fab.classList.remove('gone'); });
     // content that animates or loads in after the button settled (cards sliding in, lazy pictures) is caught by a light re-check
-    setInterval(() => { if (!document.hidden && !moving && shown && !host.hasAttribute('open')) place(); }, 1500);
-    const start = () => { paint(); findBars(); settle(); };
+    const recheck = () => { if (!document.hidden && !moving && shown && !host.hasAttribute('open')) place(); };
+    setInterval(recheck, 1500);
+    // demos on the page that change by themselves (auto-playing cards, tabs) move things under the button: look again on change
+    let mo = 0;
+    try { new MutationObserver((list) => { if (mo || list.every((m) => m.target === host)) return; mo = setTimeout(() => { mo = 0; recheck(); }, 250); })
+      .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] }); } catch (_) {}
+    const start = () => { paint(); findBars(); settle(true); };
     // the page's own light / dark switch changes the accent: follow it
     try { new MutationObserver(() => setTimeout(paint, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] }); } catch (_) {}
     if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300));
@@ -740,6 +778,7 @@ details .routes{margin-top:4px}
   }
 
   window.bigcAsk = { open, close };
-  const mount = () => document.body.appendChild(host);
+  // the sheet speaks in the page's own typeface (the page's @font-face reaches inside; ours stays as the fallback)
+  const mount = () => { document.body.appendChild(host); try { const ff = getComputedStyle(document.body).fontFamily; if (ff) host.style.fontFamily = ff; } catch (_) {} };
   document.body ? mount() : addEventListener('DOMContentLoaded', mount);
 })();
