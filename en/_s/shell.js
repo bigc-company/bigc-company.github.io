@@ -592,11 +592,14 @@ details .routes{margin-top:4px}
       for (const sel of ['header .hbtn', 'header a.cta', 'a.btn.fill', 'header a[href$="#ask"]']) {  // the first filled one wins
         const b = document.querySelector(sel); if (!b) continue;
         const cs = getComputedStyle(b), bg = lum(cs.backgroundColor), fg = lum(cs.color);
-        if (bg < 0 || fg < 0) continue;
-        if ((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) < 4.5) continue;
+        if (bg < 0) continue;
+        const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        // keep the page's accent; when its own label colour reads poorly on it (a light blue with white), use near-black or white instead
+        let ink = cs.color;
+        if (fg < 0 || ratio(bg, fg) < 4.5) { const dk = ratio(bg, lum('rgb(16,18,22)')), lt = ratio(bg, 1); if (Math.max(dk, lt) < 4.5) continue; ink = dk >= lt ? 'rgb(16,18,22)' : '#fff'; }
         // the sheet takes the same accent, so the page, the button and the sheet show one accent colour
-        host.style.setProperty('--fb', cs.backgroundColor); host.style.setProperty('--fbf', cs.color);
-        host.style.setProperty('--ac', cs.backgroundColor); host.style.setProperty('--acf', cs.color);
+        host.style.setProperty('--fb', cs.backgroundColor); host.style.setProperty('--fbf', ink);
+        host.style.setProperty('--ac', cs.backgroundColor); host.style.setProperty('--acf', ink);
         return;
       }
     };
@@ -617,9 +620,11 @@ details .routes{margin-top:4px}
       }
       return false;
     };
+    // a dense grid (every 7px across, five rows) with a 4px margin: a short link or a few glyphs between sparse points still count
     const covers = (L, T, W, H) => {
-      for (const fx of [0.08, 0.5, 0.92]) for (const fy of [0.12, 0.5, 0.88]) {
-        const x = L + W * fx, y = T + H * fy;
+      const xs = []; for (let x = L - 4; x <= L + W + 4; x += 7) xs.push(x); xs.push(L + W + 4);
+      for (const x of xs) for (const fy of [-0.06, 0.2, 0.5, 0.8, 1.06]) {
+        const y = T + H * fy;
         if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
         const e = document.elementFromPoint(x, y);
         if (!e || e === host || e === document.documentElement || e === document.body) continue;
@@ -661,7 +666,9 @@ details .routes{margin-top:4px}
       if (mode !== 'off') { fab.classList.remove('gone'); shown = true; }
       fab.dataset.mode = mode;  // read by the WO-499 checks
     };
-    const settle = () => { moving = false; place(); };
+    // text that fades or slides in when it comes into view is not hit-testable yet at the first look: look again shortly after
+    let again = [];
+    const settle = () => { moving = false; place(); again.forEach(clearTimeout); again = [400, 900].map((ms) => setTimeout(() => { if (!moving) place(); }, ms)); };
     addEventListener('scroll', () => {
       const y = scrollY, down = y > lastY + 2; lastY = y;
       if (down && shown) { moving = true; fab.classList.add('off'); fab.dataset.mode = 'off'; }
@@ -669,6 +676,8 @@ details .routes{margin-top:4px}
     }, { passive: true });
     addEventListener('resize', () => { clearTimeout(idle); idle = setTimeout(() => { findBars(); settle(); }, 200); });
     fab.addEventListener('transitionend', () => { if (fab.classList.contains('off')) fab.classList.add('gone'); else fab.classList.remove('gone'); });
+    // content that animates or loads in after the button settled (cards sliding in, lazy pictures) is caught by a light re-check
+    setInterval(() => { if (!document.hidden && !moving && shown && !host.hasAttribute('open')) place(); }, 1500);
     const start = () => { paint(); findBars(); settle(); };
     // the page's own light / dark switch changes the accent: follow it
     try { new MutationObserver(() => setTimeout(paint, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] }); } catch (_) {}
