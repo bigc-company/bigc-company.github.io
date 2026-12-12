@@ -34,6 +34,8 @@
    "files": [],
    "src": "나라장터",
    "fetchedAt": "2026-04-22T06:31:26.000Z",
+   "aValue": 5337050,
+   "priceRange": "-3~3",
    "result": {
     "status": "개찰완료",
     "n": 28
@@ -124,6 +126,8 @@
    "files": [],
    "src": "나라장터",
    "fetchedAt": "2026-11-09T09:43:06.000Z",
+   "aValue": 655573,
+   "priceRange": "-2~2",
    "result": {
     "status": "개찰완료",
     "n": 16
@@ -189,6 +193,8 @@
    "files": [],
    "src": "나라장터",
    "fetchedAt": "2026-11-25T00:30:09.000Z",
+   "aValue": 11332255,
+   "priceRange": "-3~3",
    "result": {
     "status": "개찰완료",
     "n": 72
@@ -255,6 +261,8 @@
    "files": [],
    "src": "나라장터",
    "fetchedAt": "2026-10-23T07:55:26.000Z",
+   "aValue": 909256,
+   "priceRange": "-3~3",
    "result": {
     "status": "개찰완료",
     "n": 156
@@ -314,6 +322,8 @@
    "files": [],
    "src": "나라장터",
    "fetchedAt": "2026-10-29T01:54:56.000Z",
+   "aValue": 578917,
+   "priceRange": "-2~2",
    "result": {
     "status": "개찰완료",
     "n": 11
@@ -377,6 +387,8 @@
    "files": [],
    "src": "나라장터",
    "fetchedAt": "2026-11-11T08:37:37.000Z",
+   "aValue": 1577625,
+   "priceRange": "-2~2",
    "result": {
     "status": "개찰완료",
     "n": 3470
@@ -510,6 +522,8 @@
    "files": [],
    "src": "나라장터",
    "fetchedAt": "2026-11-16T00:02:33.000Z",
+   "aValue": 1306200,
+   "priceRange": "-2~2",
    "result": {
     "status": "개찰완료",
     "n": 1652
