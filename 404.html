@@ -693,7 +693,7 @@ html.dv-pc .dv-backsp{display:block}
 
       <div class="shelf" id="shelf">
         <div class="shelf-h">
-          <h3>업종과 상관없이 바로 맡기기</h3>
+          <h3>업종과 상관없는 기타&nbsp;개발문의</h3>
           <p>엑셀 정리에서 시작해, 필요할 때 프로그램까지 한 단계씩 올라가실 수 있습니다.</p>
           <p class="fine">처음 세 곳은 견적에서 10%를 빼 드립니다. 대신 사용 후기와 사례 공개를 부탁드리며, 상호는 가릴 수 있습니다.</p>
         </div>
@@ -852,7 +852,7 @@ html.dv-pc .dv-backsp{display:block}
     var m=r.m, el=document.getElementById(m[0]);
     if(m[1]>-1) show(m[1]);
     el.classList.add('hit'); last=el;
-    out.innerHTML='「'+esc(q.trim())+'」 → <b>'+esc(m[2])+'</b>'+(m[1]===-1?' · 아래 「바로 맡기기」':'');
+    out.innerHTML='「'+esc(q.trim())+'」 → <b>'+esc(m[2])+'</b>'+(m[1]===-1?' · 아래 「기타 개발문의」':'');
     if(scroll) el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
   }
   var t;
@@ -861,7 +861,7 @@ html.dv-pc .dv-backsp{display:block}
   document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){input.value=c.dataset.q;run(c.dataset.q,true);});});
 })();
 </script>
-<script>document.addEventListener("click",function(e){var a=e.target.closest("[data-ask]");if(!a||!window.bigcAsk)return;e.preventDefault();var k=a.getAttribute("data-ask");if(k==="diag")bigcAsk.open({text:"안녕하십니까. bigC company 쇼룸을 보고 문의드립니다.\n사진 한 장으로 무료 진단을 받고 싶습니다.\n상호: \n연락 가능한 시간: ",from:"사진 한 장 무료 진단"});else if(k==="shelf"){var h=document.querySelector(".items li.hit b"),w=h?h.textContent:"업종과 상관없이 바로 맡기기";bigcAsk.open({text:"안녕하십니까. bigC company 쇼룸을 보고 문의드립니다.\n맡기고 싶은 일: "+w+"\n상호: \n연락 가능한 시간: ",from:w});}else bigcAsk.open({});});</script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest("[data-ask]");if(!a||!window.bigcAsk)return;e.preventDefault();var k=a.getAttribute("data-ask");if(k==="diag")bigcAsk.open({text:"안녕하십니까. bigC company 쇼룸을 보고 문의드립니다.\n사진 한 장으로 무료 진단을 받고 싶습니다.\n상호: \n연락 가능한 시간: ",from:"사진 한 장 무료 진단"});else if(k==="shelf"){var h=document.querySelector(".items li.hit b"),w=h?h.textContent:"기타 개발문의";bigcAsk.open({text:"안녕하십니까. bigC company 쇼룸을 보고 문의드립니다.\n문의할 일: "+w+"\n상호: \n연락 가능한 시간: ",from:w});}else bigcAsk.open({});});</script>
 <script>/*<dv-js>*/
 /* (WO-084) bigC showroom — header 「PC 화면 · 휴대폰 화면」 + trade screens as a real PC window, a phone and (factory) a wall TV.
    From draft 「쇼룸 PC판」 2판: kick 1 설계도 (first page hero) · 2 나란히 신호 · 3 대조 스캔 (mart, restaurant) · 4 LED + 벽 TV (factory).
