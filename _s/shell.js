@@ -163,13 +163,13 @@ details .routes{margin-top:4px}
 .fab{position:fixed;z-index:2147483000;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));
   display:flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 20px 0 16px;border:0;border-radius:28px;background:var(--fb,var(--ac));color:var(--fbf,var(--acf));
   font-size:16px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 10px 28px rgba(15,20,22,.22),0 2px 6px rgba(15,20,22,.12);
-  transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),padding .25s,gap .25s,bottom .2s;-webkit-tap-highlight-color:transparent}
+  transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),padding .25s,gap .25s;-webkit-tap-highlight-color:transparent}
 .fab svg{flex:none}.fab .fl{display:inline-block;max-width:8em;overflow:hidden;transition:max-width .25s,opacity .2s}
 .fab.mini{width:56px;padding:0;gap:0}.fab.mini .fl{max-width:0;opacity:0}
 .fab:hover{filter:brightness(1.07)}.fab:active{transform:scale(.96)}.fab:focus-visible{outline:3px solid var(--fbf,var(--acf));outline-offset:-6px;box-shadow:0 0 0 3px var(--fb,var(--ac))}
 .fab.off{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
 .fab.gone{visibility:hidden}
-@media (max-width:640px){.fab{height:52px;border-radius:26px;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));padding:0 18px 0 14px;font-size:15px}.fab.mini{width:52px;padding:0}}
+@media (max-width:640px){.fab{height:52px;border-radius:26px;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));padding:0 18px 0 14px;font-size:15px}.fab.mini{width:52px;padding:0}}
 :host([open]) .fab{opacity:0;pointer-events:none}
 @media print{:host{display:none!important}}
 @media (prefers-reduced-motion:reduce){.fab,.fab .fl,.bar i{transition:none}}
@@ -228,7 +228,7 @@ details .routes{margin-top:4px}
       <p class="lb">업종</p><div class="chips" data-k="trade"></div>
       <p class="lb">먼저 원하시는 것</p><div class="chips" data-k="want"></div>
     </div>
-    <label class="lb" for="bc-m">문의 글 <small>고치셔도 됩니다</small></label>
+    <label class="lb" for="bc-m">문의 글 <small>${IN ? '고치셔도 돼요' : '고치셔도 됩니다'}</small></label>
     <textarea id="bc-m" spellcheck="false" rows="5"></textarea>
     <div class="others" hidden><p class="lb"></p><div class="routes big"></div>
       <details class="more" hidden><summary></summary><div class="routes sm"></div></details></div>
@@ -323,7 +323,7 @@ details .routes{margin-top:4px}
   }
   if (others.length) {
     $('.others').hidden = false;
-    $('.others .lb').textContent = IN ? '메신저로 보내셔도 됩니다' : MAIN ? '다른 방법으로 보내기' : '보낼 곳';
+    $('.others .lb').textContent = IN ? '메신저로 보내셔도 돼요' : MAIN ? '다른 방법으로 보내기' : '보낼 곳';
     const TOP = others.length > 3 ? 2 : 3;
     $('.big').innerHTML = others.slice(0, TOP).map(btn).join('');
     const rest = others.slice(TOP);
@@ -367,7 +367,7 @@ details .routes{margin-top:4px}
     const k = a.dataset.k, r = R[k], x = C.contacts[k];
     if (a.getAttribute('aria-disabled') === 'true') { toast(IN ? `${r.n} 주소는 아직 준비 중이에요. 다른 방법을 골라 주세요.` : `${r.n} 주소는 아직 준비 중입니다. 다른 방법을 골라 주십시오.`); return; }
     const t = ta.value.trim();
-    if (r.call && !touch) { await copy(x.phone); toast('전화번호를 복사했습니다: ' + x.phone); return; }
+    if (r.call && !touch) { await copy(x.phone); toast((IN ? '전화번호를 복사했어요: ' : '전화번호를 복사했습니다: ') + x.phone); return; }
     const url = r.href(x, t);
     if (a === cta && r.copy) {
       if (phase === 'manual') { copy(t); setPhase('back'); go(url); return; }  // the customer copied by hand
@@ -382,14 +382,14 @@ details .routes{margin-top:4px}
       setPhase('opening'); go(url); return;
     }
     const done = await copy(t);
-    if (r.fill) toast('문의 글이 채워진 채로 열립니다.');
+    if (r.fill) toast(IN ? '문의 글이 채워진 채로 열려요.' : '문의 글이 채워진 채로 열립니다.');
     else if (!r.call) toast(IN ? (done ? `문의 글을 복사했어요. ${r.n} 대화창에 붙여 넣어 보내 주세요.` : `${r.n} 대화창에 아래 글을 붙여 넣어 주세요.`) : (done ? `문의 글을 복사했습니다. ${r.n} 대화창에 붙여 넣어 보내 주십시오.` : `${r.n} 대화창에 아래 글을 붙여 넣어 주십시오.`));
     go(url);
   });
 
   // ---------- (WO-001) 「바로 보내기」 -> intake Worker -> owner's Telegram. Any failure falls back to the copy routes below.
   // (WO-499) the same intake, asked as three questions one at a time. A failed send shows the copy routes (.cp) with the same text.
-  let resetIn = () => {};
+  let resetIn = () => {}, hold = () => {};
   if (IN) {
     const go = $('.go'), fin = $('.fin'), bk = $('.bk'), no = $('.hd .no'), barI = $('.bar i'), rIn = $('#bc-r'), hp = $('.hp'), w = $('#bc-w'), cp = $('.cp');
     const Q = [...root.querySelectorAll('.q')];
@@ -423,6 +423,11 @@ details .routes{margin-top:4px}
       st.text && '쇼룸에서 고른 내용:\n' + st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(),
     ].filter(Boolean).join('\n');
     let tallest = 0;
+    hold = () => {  // phones: the sheet never gets shorter between questions — up to its own cap (92dvh, or above the keyboard)
+      if (!tallest || !matchMedia('(max-width:640px)').matches) { sheet.style.minHeight = ''; return; }
+      const cap = parseFloat(getComputedStyle(sheet).maxHeight) || innerHeight;
+      sheet.style.minHeight = Math.round(Math.min(tallest, cap)) + 'px';
+    };
     const step = (n) => {
       go.classList.remove('sec');
       F.n = n; sayIn('');
@@ -433,7 +438,7 @@ details .routes{margin-top:4px}
       go.textContent = n === 3 ? '보내기' : '다음';
       bd.scrollTop = 0; edges();
       // the sheet keeps the height of its tallest question so far: its top edge does not jump between questions
-      requestAnimationFrame(() => { const h = bd.scrollHeight; if (h > tallest) tallest = h; bd.style.minHeight = tallest ? Math.min(tallest, innerHeight * 0.62) + 'px' : ''; });
+      requestAnimationFrame(() => { const h = sheet.offsetHeight; if (h > tallest) tallest = h; hold(); });
       const h = root.querySelector(`.q[data-n="${n}"] .ask`);
       if (host.hasAttribute('open')) setTimeout(() => h.focus({ preventScroll: true }), 40);
     };
@@ -473,7 +478,7 @@ details .routes{margin-top:4px}
         Q.forEach((q) => { q.hidden = true; }); sayIn('');
         ta.value = t + '\n연락처: ' + F.via + ' ' + F.reply; dirty = true; fit();
         $('.pick').hidden = true; $('.got').hidden = true; $('.alt').hidden = true; cp.hidden = false;
-        requestAnimationFrame(() => { fit(); bd.scrollTop = 0; edges(); });
+        requestAnimationFrame(() => { fit(); bd.scrollTop = 0; edges(); const h = sheet.offsetHeight; if (h > tallest) tallest = h; hold(); });  // the failure screen counts as a question: going back from it does not shrink the sheet
       }
     };
     go.addEventListener('click', () => {
@@ -491,7 +496,7 @@ details .routes{margin-top:4px}
       pressed(tB, F.trade); pressed(wB, ''); pressed(vB, F.via); field();
       const g = $('.got2'); g.hidden = !st.text;
       if (st.text) { g.innerHTML = '<b></b><span></span>'; g.firstChild.textContent = (st.from || '쇼룸에서 고르신 내용') + ' — 함께 보내요'; g.lastChild.textContent = st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(); }
-      cp.hidden = true; tallest = 0; bd.style.minHeight = ''; step(1);
+      cp.hidden = true; tallest = 0; sheet.style.minHeight = ''; step(1);
     };
   }
 
@@ -524,10 +529,10 @@ details .routes{margin-top:4px}
     const got = $('.got'), pick = $('.pick');
     if (st.text) {
       ta.value = st.text; pick.hidden = true; got.hidden = false;
-      got.innerHTML = `<i>✓</i><span><b>${st.from || '고르신 내용'}</b>이 문의 글에 담겼습니다.</span>`;
+      got.innerHTML = IN ? `<i>✓</i><span><b>${st.from || '고르신 내용'}</b>이 문의 글에 담겼어요.</span>` : `<i>✓</i><span><b>${st.from || '고르신 내용'}</b>이 문의 글에 담겼습니다.</span>`;
     } else { pick.hidden = false; got.hidden = true; syncChips(); ta.value = compose(); }
     dirty = false; ta.readOnly = false; setPhase('idle'); bd.scrollTop = 0;
-    last = document.activeElement;
+    last = document.activeElement === host ? root.activeElement : document.activeElement;  // our own button lives in the shadow: keep it, not the host
     sheet.removeAttribute('inert');
     pcOff();
     host.setAttribute('open', ''); sheet.setAttribute('aria-hidden', 'false');
@@ -540,6 +545,7 @@ details .routes{margin-top:4px}
     sheet.style.transform = ''; sheet.style.transition = ''; $('.scrim').style.opacity = '';
     document.documentElement.style.overflow = '';
     const wasPc = !!pcWas; pcOn();
+    if (last && last.classList && last.classList.contains('fab')) last.classList.remove('off', 'gone');  // back to the button that opened it, seen and focusable
     if (last && last.focus) { if (wasPc) last.focus({ preventScroll: true }); else last.focus(); }
   };
   $('.x').addEventListener('click', close);
@@ -557,11 +563,12 @@ details .routes{margin-top:4px}
   const phone = matchMedia('(max-width:640px)');
   const vv = window.visualViewport;
   const kb = () => {
-    if (!vv || !phone.matches || !host.hasAttribute('open')) { sheet.style.bottom = ''; sheet.style.maxHeight = ''; return; }
+    if (!vv || !phone.matches || !host.hasAttribute('open')) { sheet.style.bottom = ''; sheet.style.maxHeight = ''; hold(); return; }
     const k = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
     sheet.style.bottom = k > 40 ? k + 'px' : '';
     sheet.style.maxHeight = k > 40 ? Math.round(vv.height - 8) + 'px' : '';
     $('.how') && ($('.how').style.display = k > 40 ? 'none' : '');  // room for the text while typing
+    hold();
     const f = root.activeElement;  // keep the field being typed in on screen
     if (k > 40 && f && f.matches('textarea,input') && bd.contains(f)) requestAnimationFrame(() => f.scrollIntoView({ block: 'nearest' }));
     edges();
@@ -726,14 +733,15 @@ details .routes{margin-top:4px}
     let lastY = scrollY, idle = 0, moving = false, shown = false;
     const place = () => {
       if (host.hasAttribute('open')) return;
+      if (root.activeElement === fab && !moving && !fab.classList.contains('off')) return;  // a keyboard user is on it (e.g. back from the sheet): it stays put
       lift();
       const cs = getComputedStyle(fab), tall = parseFloat(cs.height) || 52, right = parseFloat(cs.right) || 16;
       const bottom = innerHeight - (parseFloat(cs.bottom) || 16) + (parseFloat(host.style.getPropertyValue('--up')) || 0);  // its lower edge at no raise, transform aside
       const pillW = 22 + 8 + fab.querySelector('.fl').scrollWidth + (innerWidth <= 640 ? 32 : 36), miniW = tall;
       fab.style.pointerEvents = 'none';
       const top = scrollY < innerHeight * 0.6;
-      // phones: when its corner is taken, try 56px higher, up to 224px, before hiding (PC keeps its corner)
-      const ups = innerWidth <= 640 ? [0, 56, 112, 168, 224] : [0];
+      // phones: when its corner is taken, try 56px higher, up to 336px, before hiding (PC keeps its corner)
+      const ups = innerWidth <= 640 ? [0, 56, 112, 168, 224, 280, 336] : [0];
       let mode = 'off', up = 0;
       if (!moving) {
         for (const u of top ? ups.slice(0, 2) : []) if (!covers(innerWidth - right - pillW, bottom - tall - u, pillW, tall)) { mode = 'pill'; up = u; break; }
@@ -750,9 +758,18 @@ details .routes{margin-top:4px}
     let again = [];
     const later = () => { again.forEach(clearTimeout); again = []; };
     // after a scroll stops: first look at 450ms (it stays hidden until the page's own reveal animations are done), again at 900ms
+    // while the page's own reveal animations run (text sliding or fading in), the spot is not known yet: a hidden button
+    // waits for them (up to ~2s) and then appears once, already in its final spot — it never shows over text and then moves
+    const busy = () => { try { return document.getAnimations().some((a) => { const t = a.effect && a.effect.target; if (!t || t === host || (t.getRootNode && t.getRootNode() === root)) return false;
+      const c = a.effect.getComputedTiming(); return a.playState === 'running' && isFinite(c.endTime) && c.endTime < 4000 && (c.progress === null || c.progress < 1); }); } catch (_) { return false; } };
     const settle = (now) => {
       later();
-      const look = () => { moving = false; place(); };
+      let waited = 0;
+      const look = () => {
+        moving = false;
+        if (fab.classList.contains('off') && busy() && waited < 2000) { waited += 250; again.push(setTimeout(look, 250)); return; }
+        place();
+      };
       if (now === true) look();
       again = [now === true ? null : 450, 900].filter((ms) => ms !== null).map((ms) => setTimeout(look, ms));
     };
@@ -764,7 +781,7 @@ details .routes{margin-top:4px}
     addEventListener('resize', () => { clearTimeout(idle); idle = setTimeout(() => { findBars(); settle(); }, 200); });
     fab.addEventListener('transitionend', () => { if (fab.classList.contains('off')) fab.classList.add('gone'); else fab.classList.remove('gone'); });
     // content that animates or loads in after the button settled (cards sliding in, lazy pictures) is caught by a light re-check
-    const recheck = () => { if (!document.hidden && !moving && shown && !host.hasAttribute('open')) place(); };
+    const recheck = () => { if (!document.hidden && !moving && shown && !host.hasAttribute('open') && !(fab.classList.contains('off') && busy())) place(); };
     setInterval(recheck, 1500);
     // demos on the page that change by themselves (auto-playing cards, tabs) move things under the button: look again on change
     let mo = 0;

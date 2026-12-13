@@ -163,13 +163,13 @@ details .routes{margin-top:4px}
 .fab{position:fixed;z-index:2147483000;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));
   display:flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 20px 0 16px;border:0;border-radius:28px;background:var(--fb,var(--ac));color:var(--fbf,var(--acf));
   font-size:16px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 10px 28px rgba(15,20,22,.22),0 2px 6px rgba(15,20,22,.12);
-  transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),padding .25s,gap .25s,bottom .2s;-webkit-tap-highlight-color:transparent}
+  transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1),padding .25s,gap .25s;-webkit-tap-highlight-color:transparent}
 .fab svg{flex:none}.fab .fl{display:inline-block;max-width:8em;overflow:hidden;transition:max-width .25s,opacity .2s}
 .fab.mini{width:56px;padding:0;gap:0}.fab.mini .fl{max-width:0;opacity:0}
 .fab:hover{filter:brightness(1.07)}.fab:active{transform:scale(.96)}.fab:focus-visible{outline:3px solid var(--fbf,var(--acf));outline-offset:-6px;box-shadow:0 0 0 3px var(--fb,var(--ac))}
 .fab.off{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
 .fab.gone{visibility:hidden}
-@media (max-width:640px){.fab{height:52px;border-radius:26px;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));padding:0 18px 0 14px;font-size:15px}.fab.mini{width:52px;padding:0}}
+@media (max-width:640px){.fab{height:52px;border-radius:26px;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--lift,0px) + var(--up,0px));padding:0 18px 0 14px;font-size:15px}.fab.mini{width:52px;padding:0}}
 :host([open]) .fab{opacity:0;pointer-events:none}
 @media print{:host{display:none!important}}
 @media (prefers-reduced-motion:reduce){.fab,.fab .fl,.bar i{transition:none}}
@@ -188,7 +188,7 @@ details .routes{margin-top:4px}
 
   const host = document.createElement('bigc-ask');
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${CSS}${IN ? CSS_IN : ''}</style> <div class="scrim" part="scrim"></div> <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="bc-t" aria-hidden="true" inert> <div class="grab"><div class="hdl" aria-hidden="true"></div> <div class="hd">${IN ? '<button class="bk" type="button" aria-label="Previous question" hidden>‹</button><span class="tt"><h2 id="bc-t" tabindex="-1">Contact us</h2><span class="no" aria-hidden="true"></span></span>' : '<h2 id="bc-t" tabindex="-1">Contact us</h2>'}<button class="x" type="button" aria-label="Close">×</button></div>${IN ? '<div class="bar" aria-hidden="true"><i></i></div>' : ''}</div> <div class="bd">${IN ? IN_HTML + '<div class="cp" hidden>' : ''} <p class="lead">${IN ? 'It didn’t go through. Tap a messenger below and the same message is copied.' : 'Tap the app you use. The message below is copied too. Paste it and send.'}</p> <div class="got" hidden></div> <div class="pick"> <p class="lb">Business type</p><div class="chips" data-k="trade"></div> <p class="lb">What you want first</p><div class="chips" data-k="want"></div> </div> <label class="lb" for="bc-m">Message <small>you can edit it</small></label> <textarea id="bc-m" spellcheck="false" rows="5"></textarea> <div class="others" hidden><p class="lb"></p><div class="routes big"></div> <details class="more" hidden><summary></summary><div class="routes sm"></div></details></div> <a class="alt" href="${C.hub === './' ? '' : C.hub}bot/">Not sure where to start · <b>See the price first with 1-minute questions →</b></a> ${IN ? '</div><p class="fine">Only our team reads your message.</p>' : '<p class="fine">Only our team reads your message. Screens and amounts are examples. We set the price with you in the consultation.</p>'} </div> <div class="ft">${IN ? '<button class="go" type="button">Next</button><button class="fin" type="button" hidden>Close</button>' : ` <ol class="how" id="bc-how" aria-label="What happens when you tap"><li data-s="1"><b>1</b>Copy text</li><i></i><li data-s="2"><b>2</b><span class="n2"></span></li><i></i><li data-s="3"><b>3</b><span class="l">Paste and send</span><span class="s">Paste</span></li></ol> <a class="rt cta" role="button" aria-describedby="bc-how"></a>`} <p class="say" role="status" aria-live="polite"></p> </div> </aside> <div class="toast" role="status" aria-live="polite"></div>${IN && !DRAFT ? ` <button class="fab off gone" type="button" aria-haspopup="dialog" aria-label="Contact us">${svg('chat', 22)}<span class="fl" aria-hidden="true">Contact us</span></button>` : ''}`;
+  root.innerHTML = `<style>${CSS}${IN ? CSS_IN : ''}</style> <div class="scrim" part="scrim"></div> <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="bc-t" aria-hidden="true" inert> <div class="grab"><div class="hdl" aria-hidden="true"></div> <div class="hd">${IN ? '<button class="bk" type="button" aria-label="Previous question" hidden>‹</button><span class="tt"><h2 id="bc-t" tabindex="-1">Contact us</h2><span class="no" aria-hidden="true"></span></span>' : '<h2 id="bc-t" tabindex="-1">Contact us</h2>'}<button class="x" type="button" aria-label="Close">×</button></div>${IN ? '<div class="bar" aria-hidden="true"><i></i></div>' : ''}</div> <div class="bd">${IN ? IN_HTML + '<div class="cp" hidden>' : ''} <p class="lead">${IN ? 'It didn’t go through. Tap a messenger below and the same message is copied.' : 'Tap the app you use. The message below is copied too. Paste it and send.'}</p> <div class="got" hidden></div> <div class="pick"> <p class="lb">Business type</p><div class="chips" data-k="trade"></div> <p class="lb">What you want first</p><div class="chips" data-k="want"></div> </div> <label class="lb" for="bc-m">Message <small>${IN ? 'you can edit it' : 'you can edit it'}</small></label> <textarea id="bc-m" spellcheck="false" rows="5"></textarea> <div class="others" hidden><p class="lb"></p><div class="routes big"></div> <details class="more" hidden><summary></summary><div class="routes sm"></div></details></div> <a class="alt" href="${C.hub === './' ? '' : C.hub}bot/">Not sure where to start · <b>See the price first with 1-minute questions →</b></a> ${IN ? '</div><p class="fine">Only our team reads your message.</p>' : '<p class="fine">Only our team reads your message. Screens and amounts are examples. We set the price with you in the consultation.</p>'} </div> <div class="ft">${IN ? '<button class="go" type="button">Next</button><button class="fin" type="button" hidden>Close</button>' : ` <ol class="how" id="bc-how" aria-label="What happens when you tap"><li data-s="1"><b>1</b>Copy text</li><i></i><li data-s="2"><b>2</b><span class="n2"></span></li><i></i><li data-s="3"><b>3</b><span class="l">Paste and send</span><span class="s">Paste</span></li></ol> <a class="rt cta" role="button" aria-describedby="bc-how"></a>`} <p class="say" role="status" aria-live="polite"></p> </div> </aside> <div class="toast" role="status" aria-live="polite"></div>${IN && !DRAFT ? ` <button class="fab off gone" type="button" aria-haspopup="dialog" aria-label="Contact us">${svg('chat', 22)}<span class="fl" aria-hidden="true">Contact us</span></button>` : ''}`;
   const $ = (s) => root.querySelector(s);
   const sheet = $('.sheet'), ta = $('#bc-m'), toastEl = $('.toast'), bd = $('.bd'), ft = $('.ft'), say = $('.say');
   if (PAGE === 'bot' || PAGE === 'mes') $('.alt').hidden = true;  // WO-247 (318): a factory visitor gets no way out to the other trades
@@ -313,7 +313,7 @@ details .routes{margin-top:4px}
     const k = a.dataset.k, r = R[k], x = C.contacts[k];
     if (a.getAttribute('aria-disabled') === 'true') { toast(IN ? `${r.n} isn’t set up yet. Please pick another app.` : `The ${r.n} link is not ready yet. Please pick another way.`); return; }
     const t = ta.value.trim();
-    if (r.call && !touch) { await copy(x.phone); toast('Phone number copied: ' + x.phone); return; }
+    if (r.call && !touch) { await copy(x.phone); toast((IN ? 'Phone number copied: ' : 'Phone number copied: ') + x.phone); return; }
     const url = r.href(x, t);
     if (a === cta && r.copy) {
       if (phase === 'manual') { copy(t); setPhase('back'); go(url); return; }  // the customer copied by hand
@@ -328,14 +328,14 @@ details .routes{margin-top:4px}
       setPhase('opening'); go(url); return;
     }
     const done = await copy(t);
-    if (r.fill) toast('The app opens with your message filled in.');
+    if (r.fill) toast(IN ? 'The app opens with your message filled in.' : 'The app opens with your message filled in.');
     else if (!r.call) toast(IN ? (done ? `Message copied. Paste it into ${r.n} and send.` : `Paste the message below into ${r.n}.`) : (done ? `Message copied. Paste it in the ${r.n} chat and send.` : `Paste the text below in the ${r.n} chat.`));
     go(url);
   });
 
   // ---------- (WO-001) 「바로 보내기」 -> intake Worker -> owner's Telegram. Any failure falls back to the copy routes below.
   // (WO-499) the same intake, asked as three questions one at a time. A failed send shows the copy routes (.cp) with the same text.
-  let resetIn = () => {};
+  let resetIn = () => {}, hold = () => {};
   if (IN) {
     const go = $('.go'), fin = $('.fin'), bk = $('.bk'), no = $('.hd .no'), barI = $('.bar i'), rIn = $('#bc-r'), hp = $('.hp'), w = $('#bc-w'), cp = $('.cp');
     const Q = [...root.querySelectorAll('.q')];
@@ -369,6 +369,11 @@ details .routes{margin-top:4px}
       st.text && 'Picked in the showroom:\n' + st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(),
     ].filter(Boolean).join('\n');
     let tallest = 0;
+    hold = () => {  // phones: the sheet never gets shorter between questions — up to its own cap (92dvh, or above the keyboard)
+      if (!tallest || !matchMedia('(max-width:640px)').matches) { sheet.style.minHeight = ''; return; }
+      const cap = parseFloat(getComputedStyle(sheet).maxHeight) || innerHeight;
+      sheet.style.minHeight = Math.round(Math.min(tallest, cap)) + 'px';
+    };
     const step = (n) => {
       go.classList.remove('sec');
       F.n = n; sayIn('');
@@ -379,7 +384,7 @@ details .routes{margin-top:4px}
       go.textContent = n === 3 ? 'Send' : 'Next';
       bd.scrollTop = 0; edges();
       // the sheet keeps the height of its tallest question so far: its top edge does not jump between questions
-      requestAnimationFrame(() => { const h = bd.scrollHeight; if (h > tallest) tallest = h; bd.style.minHeight = tallest ? Math.min(tallest, innerHeight * 0.62) + 'px' : ''; });
+      requestAnimationFrame(() => { const h = sheet.offsetHeight; if (h > tallest) tallest = h; hold(); });
       const h = root.querySelector(`.q[data-n="${n}"] .ask`);
       if (host.hasAttribute('open')) setTimeout(() => h.focus({ preventScroll: true }), 40);
     };
@@ -419,7 +424,7 @@ details .routes{margin-top:4px}
         Q.forEach((q) => { q.hidden = true; }); sayIn('');
         ta.value = t + '\nContact: ' + F.via + ' ' + F.reply; dirty = true; fit();
         $('.pick').hidden = true; $('.got').hidden = true; $('.alt').hidden = true; cp.hidden = false;
-        requestAnimationFrame(() => { fit(); bd.scrollTop = 0; edges(); });
+        requestAnimationFrame(() => { fit(); bd.scrollTop = 0; edges(); const h = sheet.offsetHeight; if (h > tallest) tallest = h; hold(); });  // the failure screen counts as a question: going back from it does not shrink the sheet
       }
     };
     go.addEventListener('click', () => {
@@ -437,7 +442,7 @@ details .routes{margin-top:4px}
       pressed(tB, F.trade); pressed(wB, ''); pressed(vB, F.via); field();
       const g = $('.got2'); g.hidden = !st.text;
       if (st.text) { g.innerHTML = '<b></b><span></span>'; g.firstChild.textContent = (st.from || 'What you picked in the showroom') + ' — goes with your message'; g.lastChild.textContent = st.text.replace(/^(?:안녕하십니까|Hello)\.[^\n]*\n?/, '').trim(); }
-      cp.hidden = true; tallest = 0; bd.style.minHeight = ''; step(1);
+      cp.hidden = true; tallest = 0; sheet.style.minHeight = ''; step(1);
     };
   }
 
@@ -470,10 +475,10 @@ details .routes{margin-top:4px}
     const got = $('.got'), pick = $('.pick');
     if (st.text) {
       ta.value = st.text; pick.hidden = true; got.hidden = false;
-      got.innerHTML = `<i>✓</i><span><b>${st.from || 'Your choices'}</b> added to the message.</span>`;
+      got.innerHTML = IN ? `<i>✓</i><span><b>${st.from || 'Your choices'}</b> added to the message.</span>` : `<i>✓</i><span><b>${st.from || 'Your choices'}</b> added to the message.</span>`;
     } else { pick.hidden = false; got.hidden = true; syncChips(); ta.value = compose(); }
     dirty = false; ta.readOnly = false; setPhase('idle'); bd.scrollTop = 0;
-    last = document.activeElement;
+    last = document.activeElement === host ? root.activeElement : document.activeElement;  // our own button lives in the shadow: keep it, not the host
     sheet.removeAttribute('inert');
     pcOff();
     host.setAttribute('open', ''); sheet.setAttribute('aria-hidden', 'false');
@@ -486,6 +491,7 @@ details .routes{margin-top:4px}
     sheet.style.transform = ''; sheet.style.transition = ''; $('.scrim').style.opacity = '';
     document.documentElement.style.overflow = '';
     const wasPc = !!pcWas; pcOn();
+    if (last && last.classList && last.classList.contains('fab')) last.classList.remove('off', 'gone');  // back to the button that opened it, seen and focusable
     if (last && last.focus) { if (wasPc) last.focus({ preventScroll: true }); else last.focus(); }
   };
   $('.x').addEventListener('click', close);
@@ -503,11 +509,12 @@ details .routes{margin-top:4px}
   const phone = matchMedia('(max-width:640px)');
   const vv = window.visualViewport;
   const kb = () => {
-    if (!vv || !phone.matches || !host.hasAttribute('open')) { sheet.style.bottom = ''; sheet.style.maxHeight = ''; return; }
+    if (!vv || !phone.matches || !host.hasAttribute('open')) { sheet.style.bottom = ''; sheet.style.maxHeight = ''; hold(); return; }
     const k = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
     sheet.style.bottom = k > 40 ? k + 'px' : '';
     sheet.style.maxHeight = k > 40 ? Math.round(vv.height - 8) + 'px' : '';
     $('.how') && ($('.how').style.display = k > 40 ? 'none' : '');  // room for the text while typing
+    hold();
     const f = root.activeElement;  // keep the field being typed in on screen
     if (k > 40 && f && f.matches('textarea,input') && bd.contains(f)) requestAnimationFrame(() => f.scrollIntoView({ block: 'nearest' }));
     edges();
@@ -672,14 +679,15 @@ details .routes{margin-top:4px}
     let lastY = scrollY, idle = 0, moving = false, shown = false;
     const place = () => {
       if (host.hasAttribute('open')) return;
+      if (root.activeElement === fab && !moving && !fab.classList.contains('off')) return;  // a keyboard user is on it (e.g. back from the sheet): it stays put
       lift();
       const cs = getComputedStyle(fab), tall = parseFloat(cs.height) || 52, right = parseFloat(cs.right) || 16;
       const bottom = innerHeight - (parseFloat(cs.bottom) || 16) + (parseFloat(host.style.getPropertyValue('--up')) || 0);  // its lower edge at no raise, transform aside
       const pillW = 22 + 8 + fab.querySelector('.fl').scrollWidth + (innerWidth <= 640 ? 32 : 36), miniW = tall;
       fab.style.pointerEvents = 'none';
       const top = scrollY < innerHeight * 0.6;
-      // phones: when its corner is taken, try 56px higher, up to 224px, before hiding (PC keeps its corner)
-      const ups = innerWidth <= 640 ? [0, 56, 112, 168, 224] : [0];
+      // phones: when its corner is taken, try 56px higher, up to 336px, before hiding (PC keeps its corner)
+      const ups = innerWidth <= 640 ? [0, 56, 112, 168, 224, 280, 336] : [0];
       let mode = 'off', up = 0;
       if (!moving) {
         for (const u of top ? ups.slice(0, 2) : []) if (!covers(innerWidth - right - pillW, bottom - tall - u, pillW, tall)) { mode = 'pill'; up = u; break; }
@@ -696,9 +704,18 @@ details .routes{margin-top:4px}
     let again = [];
     const later = () => { again.forEach(clearTimeout); again = []; };
     // after a scroll stops: first look at 450ms (it stays hidden until the page's own reveal animations are done), again at 900ms
+    // while the page's own reveal animations run (text sliding or fading in), the spot is not known yet: a hidden button
+    // waits for them (up to ~2s) and then appears once, already in its final spot — it never shows over text and then moves
+    const busy = () => { try { return document.getAnimations().some((a) => { const t = a.effect && a.effect.target; if (!t || t === host || (t.getRootNode && t.getRootNode() === root)) return false;
+      const c = a.effect.getComputedTiming(); return a.playState === 'running' && isFinite(c.endTime) && c.endTime < 4000 && (c.progress === null || c.progress < 1); }); } catch (_) { return false; } };
     const settle = (now) => {
       later();
-      const look = () => { moving = false; place(); };
+      let waited = 0;
+      const look = () => {
+        moving = false;
+        if (fab.classList.contains('off') && busy() && waited < 2000) { waited += 250; again.push(setTimeout(look, 250)); return; }
+        place();
+      };
       if (now === true) look();
       again = [now === true ? null : 450, 900].filter((ms) => ms !== null).map((ms) => setTimeout(look, ms));
     };
@@ -710,7 +727,7 @@ details .routes{margin-top:4px}
     addEventListener('resize', () => { clearTimeout(idle); idle = setTimeout(() => { findBars(); settle(); }, 200); });
     fab.addEventListener('transitionend', () => { if (fab.classList.contains('off')) fab.classList.add('gone'); else fab.classList.remove('gone'); });
     // content that animates or loads in after the button settled (cards sliding in, lazy pictures) is caught by a light re-check
-    const recheck = () => { if (!document.hidden && !moving && shown && !host.hasAttribute('open')) place(); };
+    const recheck = () => { if (!document.hidden && !moving && shown && !host.hasAttribute('open') && !(fab.classList.contains('off') && busy())) place(); };
     setInterval(recheck, 1500);
     // demos on the page that change by themselves (auto-playing cards, tabs) move things under the button: look again on change
     let mo = 0;
