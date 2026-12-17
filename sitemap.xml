@@ -12,11 +12,6 @@
   <url><loc>https://bigclab.com/bot/</loc></url>
   <url><loc>https://bigclab.com/ph/</loc></url>
   <url><loc>https://bigclab.com/ph/partner.html</loc></url>
-  <url><loc>https://bigclab.com/ph/restaurant.html</loc></url>
-  <url><loc>https://bigclab.com/ph/grocery.html</loc></url>
-  <url><loc>https://bigclab.com/ph/travel.html</loc></url>
-  <url><loc>https://bigclab.com/ph/office.html</loc></url>
-  <url><loc>https://bigclab.com/ph/factory.html</loc></url>
   <url><loc>https://bigclab.com/interior/3d.html</loc></url>
   <url><loc>https://bigclab.com/interior/ai.html</loc></url>
   <url><loc>https://bigclab.com/interior/cad.html</loc></url>
@@ -24,13 +19,6 @@
   <url><loc>https://bigclab.com/interior/manage.html</loc></url>
   <url><loc>https://bigclab.com/interior/measure.html</loc></url>
   <url><loc>https://bigclab.com/interior/site.html</loc></url>
-  <url><loc>https://bigclab.com/interior/forms/</loc></url>
-  <url><loc>https://bigclab.com/interior/forms/contract-checklist/</loc></url>
-  <url><loc>https://bigclab.com/interior/forms/start-notice/</loc></url>
-  <url><loc>https://bigclab.com/interior/forms/change-order/</loc></url>
-  <url><loc>https://bigclab.com/interior/forms/warranty-pledge/</loc></url>
-  <url><loc>https://bigclab.com/interior/forms/payment-claim/</loc></url>
-  <url><loc>https://bigclab.com/interior/forms/cost-rates/</loc></url>
   <url><loc>https://bigclab.com/interior/style.html</loc></url>
   <url><loc>https://bigclab.com/mart/app.html</loc></url>
   <url><loc>https://bigclab.com/mart/items.html</loc></url>
@@ -72,6 +60,17 @@
   <url><loc>https://bigclab.com/en/mes/</loc></url>
   <url><loc>https://bigclab.com/en/community/</loc></url>
   <url><loc>https://bigclab.com/en/interior/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/estimate/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/contract-checklist/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/construction-contract/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/start-notice/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/change-order/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/completion-notice/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/warranty-pledge/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/payment-claim/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/cost-rates/</loc></url>
+  <url><loc>https://bigclab.com/interior/forms/unit-prices/</loc></url>
   <url><loc>https://bigclab.com/news/</loc></url>
   <url><loc>https://bigclab.com/en/news/</loc></url>
 </urlset>
