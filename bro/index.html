@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FORM &amp; CRAFT · Interior</title>
+<link rel="preload" as="image" href="f/d/000.webp" fetchpriority="high" media="(min-width:601px)">
+<link rel="preload" as="image" href="f/m/000.webp" fetchpriority="high" media="(max-width:600px)">
+<link rel="preload" as="font" type="font/woff2" href="fonts/serif-nk.woff2" crossorigin>
+<style>
+
+
+@font-face{font-family:"SerifThin";src:url(fonts/serif-nk.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"PreScroll";src:url(fonts/pres-400.woff2) format("woff2");font-weight:400;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#12100E;color:#F2E9DA}
+body{font-family:"PreScroll","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{--bg:#12100E;--in:20px;--glow:0;position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
+
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--glow);
+  background:radial-gradient(120% 70% at 50% 100%,rgba(227,170,100,.42),rgba(227,170,100,0) 60%),radial-gradient(60% 50% at 50% 0%,rgba(227,200,155,.14),rgba(227,200,155,0) 70%)}
+.pic{position:absolute;inset:0;overflow:hidden;clip-path:inset(var(--in));background:#0E0C0A}
+.rim{position:absolute;inset:var(--in);border:1px solid rgba(227,200,155,.55);pointer-events:none;z-index:1}
+.poster,canvas{position:absolute;inset:0;width:100%;height:100%}
+.poster{background:#0E0C0A center/cover no-repeat url(f/d/000.webp)}
+canvas{display:block;opacity:0}
+canvas.on{opacity:1}
+.grain{position:absolute;inset:-60px;pointer-events:none;opacity:0;mix-blend-mode:overlay}
+canvas.on~.grain{opacity:.12;background:url(grain.webp);animation:grain .5s steps(1) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-37px,21px)}50%{transform:translate(23px,-41px)}75%{transform:translate(-13px,-17px)}}
+.scrim{position:absolute;inset:0;pointer-events:none;transition:opacity .4s;background:linear-gradient(0deg,rgba(14,12,10,.7) 0%,rgba(14,12,10,0) 32%),linear-gradient(180deg,rgba(14,12,10,.55) 0%,rgba(14,12,10,0) 18%)}
+.brandl{position:absolute;left:clamp(32px,6vw,96px);top:clamp(30px,4.2vh,44px);z-index:4;transition:opacity .5s}
+.brand{display:block;width:256px;height:auto}
+.brandl::before{content:"";position:absolute;inset:-34px -72px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(14,12,10,.9),rgba(14,12,10,.7) 60%,rgba(14,12,10,0))}      
+.steps{position:absolute;right:clamp(32px,6vw,96px);top:clamp(36px,4.8vh,50px);z-index:4;width:min(420px,calc(100vw - 440px));font-size:11px;letter-spacing:.14em;font-variant-numeric:tabular-nums;transition:opacity .5s}
+.steps ol{list-style:none;display:flex;justify-content:space-between}
+.steps li{opacity:.38;transition:opacity .3s}
+.steps li.on{opacity:1}
+.bar{margin-top:8px;height:1px;background:rgba(242,233,218,.2)}
+.bar i{display:block;height:1px;width:0;background:#E3C89B}
+.cap{position:absolute;left:clamp(32px,6vw,96px);right:clamp(32px,6vw,96px);bottom:clamp(36px,6vh,64px);z-index:3}
+.blk{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(12px);visibility:hidden;transition:opacity .5s cubic-bezier(.22,.8,.24,1),transform .55s cubic-bezier(.22,.8,.24,1),visibility .55s}
+.blk.on{opacity:1;transform:none;visibility:visible}
+.no{font-size:11px;letter-spacing:.2em;color:#E3C89B;margin-bottom:14px}
+.no::after{content:"";display:inline-block;width:40px;height:1px;background:rgba(227,200,155,.7);vertical-align:middle;margin-left:12px}
+h1,h2{font-family:"SerifThin",Georgia,serif;font-weight:250;text-transform:uppercase;letter-spacing:.06em;line-height:1.08}
+h2{font-size:clamp(30px,3.6vw,56px);white-space:nowrap}
+
+.endu,.endl{position:absolute;left:0;right:0;z-index:3;text-align:center;opacity:0;visibility:hidden;transition:opacity .7s cubic-bezier(.22,.8,.24,1),visibility .7s;padding:0 24px}
+.endu.on,.endl.on{opacity:1;visibility:visible}
+.endu{transform:translateY(-50%)}
+.endu img{display:block;width:336px;height:auto;margin:0 auto 26px}   
+.endu h1{font-size:clamp(26px,3.3vw,54px);text-align:center;max-width:none;margin:0 auto;letter-spacing:.09em;white-space:nowrap}
+.endu .rule{width:min(980px,86vw);height:1px;margin:18px auto 0;background:rgba(227,200,155,.6)}
+.endl{transform:translateY(-50%)}
+.endl p span{display:block}
+.endl p{font-family:"SerifThin",Georgia,serif;font-weight:300;font-size:clamp(15px,1.35vw,20px);letter-spacing:.04em;line-height:1.55;color:rgba(242,233,218,.86);max-width:660px;margin:0 auto;text-wrap:balance}
+.btn{display:inline-block;margin-top:22px;padding:13px 30px;color:#F2E9DA;border:1px solid #E3C89B;font-size:12px;letter-spacing:.2em;text-decoration:none;border-radius:0;background:rgba(14,12,10,.3);transition:background .15s,color .15s;box-shadow:0 0 calc(var(--glow) * 40px) rgba(227,180,110,calc(var(--glow) * .5))}
+.btn:hover{background:#E3C89B;color:#17140F}
+.brandl:focus-visible,.btn:focus-visible{outline:2px solid #E3C89B;outline-offset:3px}
+.tag{position:absolute;z-index:2;transform:translate(-50%,0);opacity:0;transition:opacity .45s cubic-bezier(.22,.8,.24,1);pointer-events:none;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag.on{opacity:1}
+.tag span{display:inline-block;padding:4px 9px;font-size:11px;letter-spacing:.14em;color:#F2E9DA;background:rgba(14,12,10,.55);border:1px solid rgba(227,200,155,.6)}
+.tag b{font-weight:400;margin-left:8px;letter-spacing:.02em}
+.tag i{display:block;width:1px;height:14px;margin:0 auto;background:rgba(227,200,155,.7)}
+
+.sw{display:inline-block;width:30px;height:16px;vertical-align:-3px;margin-left:14px;overflow:visible}
+.sw rect{fill:none;stroke:rgba(227,200,155,.75);stroke-width:1}
+.sw circle{fill:rgba(227,200,155,calc(.1 + var(--glow) * .9));stroke:#E3C89B;stroke-width:1;transform:translateX(calc(var(--glow) * 14px));filter:drop-shadow(0 0 calc(var(--glow) * 6px) rgba(227,180,110,.9))}
+.still{display:none}
+@media (max-width:600px){
+  .poster{background-image:url(f/m/000.webp)}
+  .brandl{left:30px;top:28px}.brand{width:200px}   
+  .steps{left:30px;right:30px;top:auto;bottom:calc(100% - 96px);width:auto;font-size:9px;letter-spacing:.08em}
+  .steps li span{display:none}
+  .steps li.on span{display:inline}   
+  .cap{left:30px;right:30px;bottom:40px}
+  .stage{--in:10px}
+  h2{font-size:28px;white-space:normal}
+  .endu img{width:220px;margin-bottom:16px}
+  .endu h1{font-size:24px;white-space:normal;text-wrap:balance}
+  .endl p{font-size:15px}
+  .tag span{font-size:10px;padding:3px 7px}
+}
+
+html.rm .scrolly{display:none}
+html.rm .still{display:block}
+.still figure{position:relative}
+.still figcaption{padding:20px 6vw 40px}
+.still .ph{aspect-ratio:16/9;background:#0E0C0A center/cover no-repeat}
+.still figure:first-child .ph{box-shadow:inset 0 130px 90px -50px rgba(14,12,10,.9)}   
+.still h1{font-size:clamp(26px,3.3vw,54px)}
+@media (max-width:600px){.still figure:first-child{padding-top:76px;background:#0E0C0A}}   
+@media (prefers-reduced-motion:reduce){.scrolly{display:none}.still{display:block}}
+</style>
+</head>
+<body>
+<div class="scrolly" id="scrolly">
+<section class="stage" id="stage" aria-label="Opening">
+  <div class="pic"><div class="poster" aria-hidden="true"></div>
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scrim" id="scrim" aria-hidden="true"></div></div><div class="rim" aria-hidden="true"></div>
+  <a href="#" class="brandl" id="brandl" aria-label="FORM &amp; CRAFT home"><img class="brand" src="fc-head-dark.svg" alt="FORM &amp; CRAFT" width="256" height="22"></a>
+  <div class="steps" id="steps" aria-hidden="true"><ol><li class="on">01<span> PLAN</span></li><li>02<span> LAYOUT</span></li><li>03<span> BUILD</span></li><li>04<span> ROOMS</span></li><li>05<span> LIVING</span></li><li>06<span> SECTION</span></li></ol><div class="bar"><i id="bar"></i></div></div>
+  <p class="tag"></p><p class="tag"></p><p class="tag"></p>
+  <div class="cap">
+    <div class="blk on"><p class="no">01</p><h2>The plan</h2></div>
+    <div class="blk"><p class="no">02</p><h2>The layout</h2></div>
+    <div class="blk"><p class="no">03</p><h2>The build</h2></div>
+    <div class="blk"><p class="no">04</p><h2>Room by room</h2></div>
+    <div class="blk"><p class="no">05<svg class="sw" viewBox="0 0 30 16" aria-hidden="true"><rect x=".5" y=".5" width="29" height="15" rx="7.5"/><circle cx="8" cy="8" r="4.5"/></svg></p><h2>Dusk to night</h2></div>
+  </div>
+  <div class="endu" id="endu"><img src="fc-end-dark.svg" alt="FORM &amp; CRAFT" width="336" height="29"><h1>Morning light, evening calm</h1><div class="rule"></div></div>
+  <div class="endl" id="endl"><p><span>We design, build and light your home.</span> <span>One team stays with you from the first meeting to move-in day.</span></p><a class="btn" href="#" data-consult>TALK TO A DESIGNER</a></div>
+</section>
+</div>
+<div class="still" role="region" aria-label="Opening">
+  <figure><div class="ph" style="background-image:url(f/d/039.webp)" role="img" aria-label="Floor plan drawn in thin gold lines"></div><a href="#" class="brandl" aria-label="FORM &amp; CRAFT home" style="position:absolute"><img class="brand" src="fc-head-dark.svg" alt="FORM &amp; CRAFT" width="256" height="22"></a><figcaption><h2>The plan</h2></figcaption></figure>
+  <figure><div class="ph" style="background-image:url(f/d/061.webp)" role="img" aria-label="The same plan as a lit blueprint"></div><figcaption><h2>The layout</h2></figcaption></figure>
+  <figure><div class="ph" style="background-image:url(f/d/090.webp)" role="img" aria-label="White model walls rising from the plan"></div><figcaption><h2>The build</h2></figcaption></figure>
+  <figure><div class="ph" style="background-image:url(f/d/140.webp)" role="img" aria-label="Main bedroom"></div><figcaption><h2>Room by room</h2></figcaption></figure>
+  <figure><div class="ph" style="background-image:url(f/d/234.webp)" role="img" aria-label="Living room at night with the line lights on"></div><figcaption><h2>Dusk to night</h2></figcaption></figure>
+  <figure><div class="ph" style="background-image:url(f/d/300.webp)" role="img" aria-label="Section through three rooms: main bedroom, living and kitchen, room 2"></div>
+    <figcaption><img src="fc-end-dark.svg" alt="FORM &amp; CRAFT" width="336" height="29" style="display:block;max-width:100%;height:auto;margin-bottom:18px"><h1>Morning light, evening calm</h1><p style="margin-top:12px;line-height:1.6;color:rgba(242,233,218,.8)">We design, build and light your home. One team stays with you from the first meeting to move-in day.</p><a class="btn" href="#" data-consult>TALK TO A DESIGNER</a></figcaption></figure>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script>
+addEventListener('DOMContentLoaded', async () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.gsap || !window.ScrollTrigger) { document.documentElement.classList.add('rm'); return; }
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.clearScrollMemory('manual'); if (!location.hash) scrollTo(0, 0);
+  const mob = matchMedia('(max-width:600px)').matches, kind = mob ? 'm' : 'd', dir = 'f/' + kind + '/';
+  const META = await (await fetch('f/meta.json')).json(), M = META[kind], N = M.n, SEG = M.seg.concat([N]), RIM = M.rim;
+  
+  const BAYS = [[0.0887, 0.3563, 0.3559, 0.6417], [0.3699, 0.3563, 0.6863, 0.6417], [0.7004, 0.3563, 0.9113, 0.6417]];
+  const NAME = ['MASTER', 'LIVING', 'ROOM 2'], AREA = ['15.2㎡', '24.3㎡', '11.4㎡'];
+  const tags = [...document.querySelectorAll('.tag')];
+  tags.forEach((t, i) => t.innerHTML = '<span>' + NAME[i] + '<b>' + AREA[i] + '</b></span><i></i>');
+  const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+  const img = new Array(N), ok = new Uint8Array(N);
+  function load(i) { if (img[i]) return; const im = new Image(); im.decoding = 'async'; im.src = dir + String(i).padStart(3, '0') + '.webp'; img[i] = im; im.onload = () => { ok[i] = 1; if (Math.abs(i - st.i) < 3) draw(); }; }
+  function queue() { const order = [], seen = new Set(); for (const g of [16, 8, 4, 2, 1]) for (let i = 0; i < N; i += g) if (!seen.has(i)) { seen.add(i); order.push(i); } order.push(N - 1);
+    let k = 0; (function next() { for (let c = 0; c < 6 && k < order.length; c++) load(order[k++]); if (k < order.length) setTimeout(next, 60); })(); }
+  let end = null; if (mob) { end = new Image(); end.src = 'f/end_1440.webp'; end.onload = draw; }
+  function near(i) { for (let d = 0; d < N; d++) { if (i - d >= 0 && ok[i - d]) return i - d; if (i + d < N && ok[i + d]) return i + d; } return -1; }
+  const st = {i: 0, pan: 0, tag: [0, 0, 0], end: 0};
+  const R = () => Math.min(devicePixelRatio || 1, 2);
+  function size() { cv.width = Math.round(cv.clientWidth * R()); cv.height = Math.round(cv.clientHeight * R()); draw(); }
+  function cover(iw, ih) { const W = cv.width, H = cv.height, s = Math.max(W / iw, H / ih); return {s, x: (W - iw * s) / 2, y: (H - ih * s) / 2}; }
+  const endu = document.getElementById('endu'), endl = document.getElementById('endl');
+  function draw() {
+    const W = cv.width, H = cv.height; if (!W) return; const r = R();
+    let map = null;
+    if (mob && st.pan > 0 && end && end.complete) {
+      const iw = end.naturalWidth, ih = end.naturalHeight, s = H / ih, vw = W / s, p = st.pan, e = gsap.parseEase('power2.inOut');
+      const c = p < 0.5 ? 0.5 + (0.222 - 0.5) * e(p / 0.5) : 0.222 + (0.806 - 0.222) * e((p - 0.5) / 0.5);
+      const sx = Math.min(Math.max(c * iw - vw / 2, 0), iw - vw);
+      cx.drawImage(end, sx, 0, vw, ih, 0, 0, W, H);
+      map = (fx, fy) => [((fx * iw - sx) * s) / r, (fy * ih * s) / r];
+    } else {
+      const want = Math.min(N - 1, Math.max(0, Math.round(st.i))), k = near(want); if (k < 0) return; const im = img[k];
+      const c = cover(im.naturalWidth, im.naturalHeight);
+      if (!mob && st.end > 0) {
+        const fw = W / (im.naturalWidth * c.s), fh = H / (im.naturalHeight * c.s), z = 1 + (Math.max(0.35, Math.min(1.12, 0.96 * fw / 0.822, fh / 0.95)) - 1) * gsap.parseEase('power2.inOut')(st.end);
+        c.s *= z; c.x = (W - im.naturalWidth * c.s) / 2; c.y = (H - im.naturalHeight * c.s) / 2;
+      }
+      cx.drawImage(im, c.x, c.y, im.naturalWidth * c.s, im.naturalHeight * c.s);
+      if (!cv.classList.contains('on')) cv.classList.add('on');
+      
+      const f2i = mob ? (fx, fy) => [(fx * 1920 - 656) / 608 * im.naturalWidth, fy * im.naturalHeight] : (fx, fy) => [fx * im.naturalWidth, fy * im.naturalHeight];
+      map = (fx, fy) => { const [ix, iy] = f2i(fx, fy); return [(c.x + ix * c.s) / r, (c.y + iy * c.s) / r]; };
+      
+      const q = RIM[k];
+      if (q && q[4] > 0.01) {
+        const [ax, ay] = f2i(q[0], q[1]), [bx, by] = f2i(q[2], q[3]);
+        const X0 = Math.round(c.x + ax * c.s) + .5, Y0 = Math.round(c.y + ay * c.s) + .5, X1 = Math.round(c.x + bx * c.s) - .5, Y1 = Math.round(c.y + by * c.s) - .5;
+        cx.save(); cx.strokeStyle = 'rgba(227,200,155,' + q[4] + ')'; cx.lineWidth = r; cx.strokeRect(X0, Y0, X1 - X0, Y1 - Y0); cx.restore();
+      }
+    }
+    const last = st.i >= N - 1.5 || st.pan > 0;
+    tags.forEach((t, i) => {
+      const b = BAYS[i]; let show = false;
+      if (map && last) { const [x, y] = map((b[0] + b[2]) / 2, b[1]); t.style.left = x + 'px'; t.style.top = (y + 10) + 'px';
+        show = mob ? (x > cv.clientWidth * 0.22 && x < cv.clientWidth * 0.78) : st.tag[i] > 0.5; }
+      t.classList.toggle('on', !!show);
+    });
+    if (map && last) { endu.style.top = map(0.5, 0.185)[1] + 'px'; endl.style.top = map(0.5, 0.80)[1] + 'px'; }
+  }
+  
+  const LEN = [1.4, 0.6, 1.5, 1.6, 1.4, 1.6];
+  const tl = gsap.timeline({defaults: {ease: 'none'}}), B = [];
+  LEN.forEach((L, k) => { B.push(tl.duration()); tl.to(st, {i: SEG[k + 1] - 1, duration: L}); });
+  const T6 = tl.duration(); B.push(T6);
+  tl.to(st, {end: 1, duration: 0.8}, T6);
+  if (mob) tl.to(st, {pan: 1, duration: 1.8}, T6 + 0.2);
+  else tl.to(st.tag, {0: 1, duration: 0.3}, T6 + 0.3).to(st.tag, {1: 1, duration: 0.3}, T6 + 0.55).to(st.tag, {2: 1, duration: 0.3}, T6 + 0.8).to({}, {duration: 0.3});
+  const TT = tl.duration();
+  window.__wo = {B, TT, T6, n: N};
+  
+  const CREAM = [230, 221, 205], NIGHT = [18, 16, 14];
+  const stage = document.getElementById('stage'), li = [...document.querySelectorAll('.steps li')], blk = [...document.querySelectorAll('.blk')], bar = document.getElementById('bar');
+  const steps = document.getElementById('steps'), brandl = document.getElementById('brandl'), scrim = document.getElementById('scrim');
+  let seg = -9;
+  function ui() {
+    const t = tl.time(); let s = 0; for (let k = 0; k < 6; k++) if (t >= B[k]) s = k;
+    const isEnd = t >= T6 + 0.05;
+    const show = isEnd || s === 5 ? -1 : s;
+    if (show !== seg) { seg = show; blk.forEach((b, k) => b.classList.toggle('on', k === show)); }
+    li.forEach((l, k) => l.classList.toggle('on', k === s));
+    bar.style.width = (t / TT * 100).toFixed(2) + '%';
+    endu.classList.toggle('on', isEnd); endl.classList.toggle('on', isEnd);
+    steps.style.opacity = isEnd ? 0 : 1; brandl.style.opacity = isEnd ? 0 : 1; brandl.style.visibility = isEnd ? 'hidden' : 'visible'; scrim.style.opacity = isEnd ? 0 : 1;
+    const u4 = Math.min(1, Math.max(0, (t - B[3] + 0.2) / 0.5)), p5 = Math.min(1, Math.max(0, (t - B[4]) / LEN[4]));
+    const k = s < 3 ? 0 : u4 * (1 - Math.min(1, Math.max(0, (p5 - 0.3) / 0.45)));
+    const col = NIGHT.map((n, j) => Math.round(n + (CREAM[j] - n) * k));
+    stage.style.setProperty('--bg', 'rgb(' + col + ')');
+    const g = s < 4 ? 0 : s === 4 ? Math.min(1, Math.max(0, (p5 - 0.6) / 0.25)) : 0.8;
+    stage.style.setProperty('--glow', g.toFixed(3));
+    draw();
+  }
+  ScrollTrigger.create({trigger: '#stage', start: 'top top', end: () => '+=' + Math.round(innerHeight * TT), pin: true, scrub: 0.4, animation: tl});
+  tl.eventCallback('onUpdate', ui);
+  addEventListener('resize', size); size(); ui();
+  matchMedia('(max-width:600px)').addEventListener('change', () => location.reload());
+  const go = () => { ScrollTrigger.refresh(); queue(); };
+  if (document.readyState === 'complete') go(); else addEventListener('load', go);
+});
+</script>
+</body>
+</html>
