@@ -68,6 +68,19 @@ h2{font-size:clamp(30px,3.6vw,56px);white-space:nowrap}
 .sw rect{fill:none;stroke:rgba(227,200,155,.75);stroke-width:1}
 .sw circle{fill:rgba(227,200,155,calc(.1 + var(--glow) * .9));stroke:#E3C89B;stroke-width:1;transform:translateX(calc(var(--glow) * 14px));filter:drop-shadow(0 0 calc(var(--glow) * 6px) rgba(227,180,110,.9))}
 .still{display:none}
+
+.intro{position:absolute;inset:0;z-index:6;background:#12100E;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px}
+.intro .gr{position:absolute;inset:-60px;pointer-events:none;opacity:.12;mix-blend-mode:overlay;background:url(grain.webp);animation:grain .5s steps(1) infinite}
+.intro .in{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:-4vh}
+.intro .lk{display:block;width:clamp(280px,26vw,440px);height:auto}   
+.intro .btn{margin-top:clamp(40px,6.5vh,64px);padding:11px 26px;font-size:11px;letter-spacing:.24em;box-shadow:none}
+.intro .btn:focus-visible{outline:2px solid #E3C89B;outline-offset:3px}
+.cue{position:absolute;left:50%;bottom:clamp(28px,6vh,56px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;font-size:10px;letter-spacing:.32em;text-indent:.32em;color:#B9AD9A}
+.cue svg{display:block;width:12px;height:40px;overflow:visible;animation:cue 2.4s cubic-bezier(.45,0,.55,1) infinite}
+.cue path{fill:none;stroke:#E3C89B;stroke-width:1;vector-effect:non-scaling-stroke}
+@keyframes cue{0%,100%{transform:translateY(-4px);opacity:.55}50%{transform:translateY(5px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.cue svg,.intro .gr{animation:none}}
+.still .intro{position:relative;height:100vh;height:100svh}
 @media (max-width:600px){
   .poster{background-image:url(f/m/000.webp)}
   .brandl{left:30px;top:28px}.brand{width:200px}   
@@ -97,6 +110,7 @@ html.rm .still{display:block}
 <body>
 <div class="scrolly" id="scrolly">
 <section class="stage" id="stage" aria-label="Opening">
+  <div class="intro" id="intro"><div class="gr" aria-hidden="true"></div><div class="in"><img class="lk" src="fc-lockup-dark.svg" alt="FORM &amp; CRAFT" width="440" height="77"><a class="btn" href="#contact" data-consult>JOIN US</a></div><div class="cue" aria-hidden="true">SCROLL<svg viewBox="0 0 12 40"><path d="M6 0V39M1 33.5 6 39 11 33.5"/></svg></div></div>
   <div class="pic"><div class="poster" aria-hidden="true"></div>
   <canvas id="cv" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
@@ -116,6 +130,7 @@ html.rm .still{display:block}
 </section>
 </div>
 <div class="still" role="region" aria-label="Opening">
+  <div class="intro"><div class="in"><img class="lk" src="fc-lockup-dark.svg" alt="FORM &amp; CRAFT" width="440" height="77"><a class="btn" href="#contact" data-consult>JOIN US</a></div><div class="cue" aria-hidden="true">SCROLL<svg viewBox="0 0 12 40" style="animation:none"><path d="M6 0V39M1 33.5 6 39 11 33.5"/></svg></div></div>
   <figure><div class="ph" style="background-image:url(f/d/039.webp)" role="img" aria-label="Floor plan drawn in thin gold lines"></div><a href="#" class="brandl" aria-label="FORM &amp; CRAFT home" style="position:absolute"><img class="brand" src="fc-head-dark.svg" alt="FORM &amp; CRAFT" width="256" height="22"></a><figcaption><h2>The plan</h2></figcaption></figure>
   <figure><div class="ph" style="background-image:url(f/d/061.webp)" role="img" aria-label="The same plan as a lit blueprint"></div><figcaption><h2>The layout</h2></figcaption></figure>
   <figure><div class="ph" style="background-image:url(f/d/090.webp)" role="img" aria-label="White model walls rising from the plan"></div><figcaption><h2>The build</h2></figcaption></figure>
@@ -134,7 +149,7 @@ addEventListener('DOMContentLoaded', async () => {
   ScrollTrigger.clearScrollMemory('manual'); if (!location.hash) scrollTo(0, 0);
   const mob = matchMedia('(max-width:600px)').matches, kind = mob ? 'm' : 'd', dir = 'f/' + kind + '/';
   const META = await (await fetch('f/meta.json')).json(), M = META[kind], N = M.n, SEG = M.seg.concat([N]), RIM = M.rim;
-  
+
   const BAYS = [[0.0887, 0.3563, 0.3559, 0.6417], [0.3699, 0.3563, 0.6863, 0.6417], [0.7004, 0.3563, 0.9113, 0.6417]];
   const NAME = ['MASTER', 'LIVING', 'ROOM 2'], AREA = ['15.2㎡', '24.3㎡', '11.4㎡'];
   const tags = [...document.querySelectorAll('.tag')];
@@ -146,7 +161,7 @@ addEventListener('DOMContentLoaded', async () => {
     let k = 0; (function next() { for (let c = 0; c < 6 && k < order.length; c++) load(order[k++]); if (k < order.length) setTimeout(next, 60); })(); }
   let end = null; if (mob) { end = new Image(); end.src = 'f/end_1440.webp'; end.onload = draw; }
   function near(i) { for (let d = 0; d < N; d++) { if (i - d >= 0 && ok[i - d]) return i - d; if (i + d < N && ok[i + d]) return i + d; } return -1; }
-  const st = {i: 0, pan: 0, tag: [0, 0, 0], end: 0};
+  const st = {i: 0, pan: 0, tag: [0, 0, 0], end: 0, intro: 0};
   const R = () => Math.min(devicePixelRatio || 1, 2);
   function size() { cv.width = Math.round(cv.clientWidth * R()); cv.height = Math.round(cv.clientHeight * R()); draw(); }
   function cover(iw, ih) { const W = cv.width, H = cv.height, s = Math.max(W / iw, H / ih); return {s, x: (W - iw * s) / 2, y: (H - ih * s) / 2}; }
@@ -169,10 +184,10 @@ addEventListener('DOMContentLoaded', async () => {
       }
       cx.drawImage(im, c.x, c.y, im.naturalWidth * c.s, im.naturalHeight * c.s);
       if (!cv.classList.contains('on')) cv.classList.add('on');
-      
+
       const f2i = mob ? (fx, fy) => [(fx * 1920 - 656) / 608 * im.naturalWidth, fy * im.naturalHeight] : (fx, fy) => [fx * im.naturalWidth, fy * im.naturalHeight];
       map = (fx, fy) => { const [ix, iy] = f2i(fx, fy); return [(c.x + ix * c.s) / r, (c.y + iy * c.s) / r]; };
-      
+
       const q = RIM[k];
       if (q && q[4] > 0.01) {
         const [ax, ay] = f2i(q[0], q[1]), [bx, by] = f2i(q[2], q[3]);
@@ -189,22 +204,31 @@ addEventListener('DOMContentLoaded', async () => {
     });
     if (map && last) { endu.style.top = map(0.5, 0.185)[1] + 'px'; endl.style.top = map(0.5, 0.80)[1] + 'px'; }
   }
-  
+
   const LEN = [1.4, 0.6, 1.5, 1.6, 1.4, 1.6];
+
+  const INTRO = 0.8, D0 = 0.4;
   const tl = gsap.timeline({defaults: {ease: 'none'}}), B = [];
-  LEN.forEach((L, k) => { B.push(tl.duration()); tl.to(st, {i: SEG[k + 1] - 1, duration: L}); });
+  tl.to(st, {intro: 1, duration: INTRO}, 0);
+  LEN.forEach((L, k) => { const at = k ? tl.duration() : D0; B.push(at); tl.to(st, {i: SEG[k + 1] - 1, duration: L}, at); });
   const T6 = tl.duration(); B.push(T6);
   tl.to(st, {end: 1, duration: 0.8}, T6);
   if (mob) tl.to(st, {pan: 1, duration: 1.8}, T6 + 0.2);
   else tl.to(st.tag, {0: 1, duration: 0.3}, T6 + 0.3).to(st.tag, {1: 1, duration: 0.3}, T6 + 0.55).to(st.tag, {2: 1, duration: 0.3}, T6 + 0.8).to({}, {duration: 0.3});
   const TT = tl.duration();
-  window.__wo = {B, TT, T6, n: N};
-  
+  window.__wo = {B, TT, T6, n: N, INTRO};
+
   const CREAM = [230, 221, 205], NIGHT = [18, 16, 14];
   const stage = document.getElementById('stage'), li = [...document.querySelectorAll('.steps li')], blk = [...document.querySelectorAll('.blk')], bar = document.getElementById('bar');
   const steps = document.getElementById('steps'), brandl = document.getElementById('brandl'), scrim = document.getElementById('scrim');
   let seg = -9;
+  const intro = document.getElementById('intro'), lk = intro.querySelector('.in'), cue = intro.querySelector('.cue');
   function ui() {
+    const ip = st.intro, io = 1 - gsap.parseEase('power1.inOut')(ip);
+    intro.style.opacity = io.toFixed(3); intro.style.visibility = ip >= 0.999 ? 'hidden' : 'visible';
+    const gone = ip >= 0.5; intro.style.pointerEvents = gone ? 'none' : ''; intro.inert = gone;
+    lk.style.transform = 'translateY(' + (-ip * 6).toFixed(2) + 'vh)'; lk.style.opacity = Math.max(0, 1 - ip / 0.4).toFixed(3); cue.style.opacity = Math.max(0, 1 - ip / 0.35).toFixed(3);
+    const head = ip >= 0.9;
     const t = tl.time(); let s = 0; for (let k = 0; k < 6; k++) if (t >= B[k]) s = k;
     const isEnd = t >= T6 + 0.05;
     const show = isEnd || s === 5 ? -1 : s;
@@ -212,7 +236,7 @@ addEventListener('DOMContentLoaded', async () => {
     li.forEach((l, k) => l.classList.toggle('on', k === s));
     bar.style.width = (t / TT * 100).toFixed(2) + '%';
     endu.classList.toggle('on', isEnd); endl.classList.toggle('on', isEnd);
-    steps.style.opacity = isEnd ? 0 : 1; brandl.style.opacity = isEnd ? 0 : 1; brandl.style.visibility = isEnd ? 'hidden' : 'visible'; scrim.style.opacity = isEnd ? 0 : 1;
+    steps.style.opacity = isEnd || !head ? 0 : 1; brandl.style.opacity = isEnd || !head ? 0 : 1; brandl.style.visibility = isEnd || !head ? 'hidden' : 'visible'; scrim.style.opacity = isEnd ? 0 : 1;
     const u4 = Math.min(1, Math.max(0, (t - B[3] + 0.2) / 0.5)), p5 = Math.min(1, Math.max(0, (t - B[4]) / LEN[4]));
     const k = s < 3 ? 0 : u4 * (1 - Math.min(1, Math.max(0, (p5 - 0.3) / 0.45)));
     const col = NIGHT.map((n, j) => Math.round(n + (CREAM[j] - n) * k));
