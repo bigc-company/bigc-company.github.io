@@ -156,14 +156,27 @@ addEventListener('DOMContentLoaded', async () => {
   tags.forEach((t, i) => t.innerHTML = '<span>' + NAME[i] + '<b>' + AREA[i] + '</b></span><i></i>');
   const cv = document.getElementById('cv'), cx = cv.getContext('2d');
   const img = new Array(N), ok = new Uint8Array(N);
-  function load(i) { if (img[i]) return; const im = new Image(); im.decoding = 'async'; im.src = dir + String(i).padStart(3, '0') + '.webp'; img[i] = im; im.onload = () => { ok[i] = 1; if (Math.abs(i - st.i) < 3) draw(); }; }
-  function queue() { const order = [], seen = new Set(); for (const g of [16, 8, 4, 2, 1]) for (let i = 0; i < N; i += g) if (!seen.has(i)) { seen.add(i); order.push(i); } order.push(N - 1);
-    let k = 0; (function next() { for (let c = 0; c < 6 && k < order.length; c++) load(order[k++]); if (k < order.length) setTimeout(next, 60); })(); }
-  let end = null; if (mob) { end = new Image(); end.src = 'f/end_1440.webp'; end.onload = draw; }
-  function near(i) { for (let d = 0; d < N; d++) { if (i - d >= 0 && ok[i - d]) return i - d; if (i + d < N && ok[i + d]) return i + d; } return -1; }
+  /* 큰 세트(WO-647): 작은 세트를 다 받은 뒤 큰 세트를 뒤에서 받고, 큰 세트가 다 받아지면 한꺼번에 바꿔 끼움(선명 · 흐림이 섞여 깜빡이지 않게) · 바꾼 뒤 작은 세트는 놓아 메모리는 한 벌만.
+     PC는 캔버스 폭 1600 이상, 폰은 높이 1100 이상 · 데이터 절약 · 3G 이하면 받지 않음 · 창 크기가 바뀌면 다시 판단 */
+  const imgB = new Array(N), okB = new Uint8Array(N), dirB = 'f/' + (mob ? 'm720' : 'd1920') + '/';
+  const nc = navigator.connection, slow = !!nc && (nc.saveData || /(^|-)[23]g$/.test(nc.effectiveType || '') || (mob && nc.type === 'cellular'));
+  const big = () => !slow && (mob ? cv.height >= 1100 : cv.width >= 1600);
+  let nS = 0, nB = 0, nBok = 0, startedB = false, useB = false;
+  function load(i, b) { const A = b ? imgB : img; if (A[i]) return; const im = new Image(); im.decoding = 'async'; im.src = (b ? dirB : dir) + String(i).padStart(3, '0') + '.webp'; A[i] = im;
+    im.onload = () => { if (b) { okB[i] = 1; nBok++; } else { ok[i] = 1; if (Math.abs(i - st.i) < 3) draw(); } settle(b); }; im.onerror = () => settle(b); }
+  function settle(b) {
+    if (!b) { if (++nS === N) queueB(); return; }
+    if (++nB === N && nBok === N) { useB = true; img.fill(null); ok.fill(0); draw(); }
+  }
+  function order() { const o = [], seen = new Set(); for (const g of [16, 8, 4, 2, 1]) for (let i = 0; i < N; i += g) if (!seen.has(i)) { seen.add(i); o.push(i); } if (!seen.has(N - 1)) o.push(N - 1); return o; }
+  function feed(L, b) { let k = 0; (function next() { for (let c = 0; c < 6 && k < L.length; c++) load(L[k++], b); if (k < L.length) setTimeout(next, 60); })(); }
+  function queue() { if (mob) { end = new Image(); end.src = big() ? 'f/end_1920.webp' : 'f/end_1440.webp'; end.onload = draw; } feed(order(), 0); }
+  function queueB() { if (startedB || nS < N || !big()) return; startedB = true; feed(order(), 1); }
+  let end = null;
+  function near(i) { const o = useB ? okB : ok; for (let d = 0; d < N; d++) { if (i - d >= 0 && o[i - d]) return i - d; if (i + d < N && o[i + d]) return i + d; } return -1; }
   const st = {i: 0, pan: 0, tag: [0, 0, 0], end: 0, intro: 0};
   const R = () => Math.min(devicePixelRatio || 1, 2);
-  function size() { cv.width = Math.round(cv.clientWidth * R()); cv.height = Math.round(cv.clientHeight * R()); draw(); }
+  function size() { cv.width = Math.round(cv.clientWidth * R()); cv.height = Math.round(cv.clientHeight * R()); queueB(); draw(); }
   function cover(iw, ih) { const W = cv.width, H = cv.height, s = Math.max(W / iw, H / ih); return {s, x: (W - iw * s) / 2, y: (H - ih * s) / 2}; }
   const endu = document.getElementById('endu'), endl = document.getElementById('endl');
   function draw() {
@@ -176,7 +189,7 @@ addEventListener('DOMContentLoaded', async () => {
       cx.drawImage(end, sx, 0, vw, ih, 0, 0, W, H);
       map = (fx, fy) => [((fx * iw - sx) * s) / r, (fy * ih * s) / r];
     } else {
-      const want = Math.min(N - 1, Math.max(0, Math.round(st.i))), k = near(want); if (k < 0) return; const im = img[k];
+      const want = Math.min(N - 1, Math.max(0, Math.round(st.i))), k = near(want); if (k < 0) return; const im = useB ? imgB[k] : img[k];
       const c = cover(im.naturalWidth, im.naturalHeight);
       if (!mob && st.end > 0) {
         const fw = W / (im.naturalWidth * c.s), fh = H / (im.naturalHeight * c.s), z = 1 + (Math.max(0.35, Math.min(1.12, 0.96 * fw / 0.822, fh / 0.95)) - 1) * gsap.parseEase('power2.inOut')(st.end);
