@@ -1,7 +1,7 @@
 {
  "meta": {
-  "note": "견본 공고 10건 — 지난 1년 실제 공고. 업체명 · 담당자 · 전화 · 대표자명 · 사업자번호 없음",
-  "count": 10
+  "note": "견본 공고 11건 — 실제 공고(나라장터 8 · K-apt 2 · 누리장터 1). 업체명 · 담당자 · 전화 · 대표자명 · 사업자번호 없음",
+  "count": 11
  },
  "notices": [
   {
@@ -680,6 +680,36 @@
      }
     ]
    },
+   "sample": true
+  },
+  {
+   "id": "R26BK01909321-000",
+   "no": "R26BK01909321",
+   "title": "광안3 수영중 도서관 리모델링 및 호암초 운동장 환경개선공사 업체선정_입찰 공고",
+   "org": "광안3 재개발정비사업조합",
+   "orgKind": "민간 발주처",
+   "kind": "적격",
+   "method": "적격심사제",
+   "contract": "일반경쟁",
+   "vat": "미포함",
+   "regions": [],
+   "site": "부산광역시 수영구",
+   "postedAt": "2026-12-16T06:53:48.000Z",
+   "closeAt": "2026-12-24T06:00:00.000Z",
+   "openAt": "2026-12-24T08:00:00.000Z",
+   "url": "https://nuri.g2b.go.kr/",
+   "src": "누리장터",
+   "fetchedAt": "2026-12-20T22:00:00.000Z",
+   "files": [
+    {
+     "name": "1. 광안3 수영중 도서관 리모델링 및 호암초 운동장 환경개선공사 입찰 공고문(최종).pdf",
+     "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01909321&bidPbancOrd=000&fileType=&fileSeq=1&prcmBsneSeCd=24"
+    },
+    {
+     "name": "2. 광안3 수영중 도서관 리모델링 및 호암초 운동장 환경개선공사 입찰 지침서(최종).hwpx",
+     "url": "https://www.g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=R26BK01909321&bidPbancOrd=000&fileType=&fileSeq=2&prcmBsneSeCd=24"
+    }
+   ],
    "sample": true
   }
  ]
