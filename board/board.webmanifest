@@ -1,0 +1,10 @@
+{
+  "id": "/board/",
+  "name": "인테리어 소개판",
+  "short_name": "소개판",
+  "lang": "ko",
+  "display": "standalone",
+  "background_color": "#f3f3f5",
+  "theme_color": "#f3f3f5",
+  "icons": [{ "src": "../_s/apple-touch-icon-180.png", "sizes": "180x180", "type": "image/png" }]
+}

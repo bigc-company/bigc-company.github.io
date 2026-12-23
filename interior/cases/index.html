@@ -79,7 +79,9 @@ section{padding-block:88px}.band{background:var(--tint)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .price{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--tint)}
 .price span{color:var(--mu);font-size:14px}.price b{font-weight:700}.price small{color:var(--mu);font-size:14px;flex-basis:100%}
-.hp input{width:0;height:0;padding:0;border:0}.hp{position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none}
+.hp input{width:0;height:0;padding:0;border:0}.agree{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.agree input{width:20px;height:20px;flex:none;margin:0}.agree small{color:var(--mu);font-size:14px}
+.pv-note{margin:0;color:var(--mu);font-size:14px}
+.hp{position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none}
 .msg{padding:12px 14px;border-radius:10px;font-size:15px;font-weight:600;background:var(--err-soft);color:var(--err);display:grid;gap:10px}
 .msg .btn{min-height:44px;font-size:15px;color:var(--ink)}
 .msg[hidden]{display:none}
@@ -176,7 +178,9 @@ section{padding-block:56px}.sh{display:block}.sh p{margin-top:10px}
 <label class="fld"><span>연락처</span><input name="reply" maxlength="120" autocomplete="off" placeholder="카카오톡 ID&nbsp;· 전화&nbsp;· 메일 가운데 하나" required></label>
 <label class="fld"><span>요청 내용 <small>선택</small></span><textarea name="text" rows="3" maxlength="1800" placeholder="예: 거실&nbsp;· 주방 마감 물량만, 견적서에 붙일 엑셀로"></textarea></label>
 <div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-<div class="price"><span>값</span><b>상담 견적</b><small>도면을 보고 범위에 맞춰 알려 드립니다.</small></div>
+<label class="agree"><input type="checkbox" id="ad"><span>새 소식과 광고를 받겠습니다 <small>선택</small></span></label>
+<p class="pv-note">적어 주신 연락처와 파일은 의뢰에 회신하고 작업하는 데 씁니다. 광고는 위에서 동의하신 분께만 보냅니다.</p>
+<div class="price"><span>값</span><b id="pval">상담 견적</b><small id="pnote">도면을 보고 범위에 맞춰 알려 드립니다.</small></div>
 <div class="msg" id="err" role="alert" tabindex="-1" hidden><span id="errt"></span><a class="btn" id="errc" href="https://open.kakao.com/o/sb4IQUYi" target="_blank" rel="noopener" hidden>오픈채팅으로 보내기</a></div>
 <button class="btn pri wide" id="send" type="submit">의뢰 보내기</button>
 </form>
@@ -292,7 +296,7 @@ document.addEventListener('keydown',function(e){
 var sx=null;vw.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 vw.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70){fill(cur+(dx<0?1:-1));history.replaceState({vw:1},'')}},{passive:true});
 $('#vask').addEventListener('click',function(){var g=list[cur],k=g.dataset.kind;closeV();setTimeout(function(){
- $$('input[name=kind]').forEach(function(c){if(c.value===k)c.checked=true});$('#form').scrollIntoView({block:'start'})},60)});
+ $$('input[name=kind]').forEach(function(c){if(c.value===k)c.checked=true});$('#form fieldset').hidden=false;$('#form').scrollIntoView({block:'start'})},60)});
 $('#vall').addEventListener('click',function(){closeV();setTimeout(function(){$('#dlc').scrollIntoView({block:'start'})},60)});
 
 /* 의뢰 보내기 */
@@ -304,6 +308,22 @@ fi.addEventListener('change',function(){clearErr();var f=fi.files[0];
  if(!f){nm.textContent='PDF · DWG · 사진 · 손 스케치 모두 받습니다';return}
  if(f.size>MAX){showErr('파일이 '+mb(f.size)+' MB입니다. 20 MB 이하만 보낼 수 있습니다. 더 큰 파일은 아래 오픈채팅으로 보내 주세요.',true);fi.value='';nm.textContent='PDF · DWG · 사진 · 손 스케치 모두 받습니다';return}
  nm.textContent=f.name+' · '+mb(f.size)+' MB'});
+/* 소개판 「내역서 맡기기」에서 온 경우 (WO-674): 고른 상품 · 공고 이름을 미리 채움 */
+var ORDER={private:['민간용 내역서','10만 원부터'],quantity:['물량표','상담'],public:['관공서용 내역서','준비 중']};
+(function(){
+ var q=new URLSearchParams(location.search),k=q.get('order');if(!Object.prototype.hasOwnProperty.call(ORDER,k))return;
+ var o=ORDER[k],notice=(q.get('notice')||'').slice(0,200),pub=k==='public';
+ $('fieldset',form).hidden=true;
+ form.elements.text.value=(pub?o[0]+'가 준비되면 알려 주세요':'맡기는 것: '+o[0])+(notice?'\n공고: '+notice:'')+'\n';
+ form.elements.text.rows=notice?6:4;
+ $('#pval').textContent=o[1];
+ if(pub){$('#pnote').textContent='준비되면 남겨 주신 연락처로 알립니다.';sendBtn.textContent='알림 신청 보내기';
+  [fi,form.elements.space,form.elements.area].forEach(function(x){x.disabled=true;x.closest('.fld').style.display='none'});$('.two',form).style.display='none'}
+ else $('#pnote').textContent='도면과 사진을 보고 값과 날짜를 알립니다.';
+ if(pub)form.nextElementSibling.style.display='none';
+ form.dataset.order=o[0];
+})();
+var SEND=sendBtn.textContent;
 form.addEventListener('submit',function(e){
  e.preventDefault();clearErr();
  var kinds=$$('input[name=kind]:checked',form);
@@ -312,20 +332,22 @@ form.addEventListener('submit',function(e){
  var f=fi.files[0];if(f&&f.size>MAX){showErr('파일이 20 MB를 넘습니다. 아래 오픈채팅으로 보내 주세요.',true);return}
  var base=(window.BIGC&&window.BIGC.intake)||'https://bigc-intake.bigc-intake.workers.dev';
  var fd=new FormData(form);fd.set('page',location.pathname);
+ if(form.dataset.order)fd.append('kind',form.dataset.order);
+ if($('#ad').checked)fd.set('text',(fd.get('text')||'').trim()+'\n광고 받기: 동의');
  try{var go=new URLSearchParams(location.search).get('from');if(go)fd.set('go',go)}catch(x){}
  sendBtn.disabled=true;sendBtn.textContent='보내는 중';
  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},90000);
  fetch(base+'/request',{method:'POST',body:fd,signal:ctl.signal}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok&&j.ok,j:j,s:r.status}})})
  .then(function(o){clearTimeout(to);
   if(o.ok){done(o.j.file==='failed')}
-  else{sendBtn.disabled=false;sendBtn.textContent='의뢰 보내기';
+  else{sendBtn.disabled=false;sendBtn.textContent=SEND;
    var c=o.j.error;
    if(c==='too_big')showErr('파일이 20 MB를 넘어 보내지 못했습니다. 아래 오픈채팅으로 보내 주세요.',true);
    else if(c==='bad_type')showErr('이 형식의 파일은 받지 못합니다. PDF, DWG, 사진, 압축 파일로 보내 주세요.',true);
    else if(c==='too_many')showErr('짧은 시간에 여러 번 보내셨습니다. 잠시 뒤에 다시 보내 주세요.',false);
    else if(c==='missing'||c==='missing_kind')showErr('연락처와 필요한 것을 확인해 주세요.',false);
    else showErr('지금은 보내지 못했습니다. 아래 오픈채팅으로 보내 주시면 바로 받습니다.',true)}})
- .catch(function(){clearTimeout(to);sendBtn.disabled=false;sendBtn.textContent='의뢰 보내기';showErr('지금은 보내지 못했습니다. 아래 오픈채팅으로 보내 주시면 바로 받습니다.',true)});
+ .catch(function(){clearTimeout(to);sendBtn.disabled=false;sendBtn.textContent=SEND;showErr('지금은 보내지 못했습니다. 아래 오픈채팅으로 보내 주시면 바로 받습니다.',true)});
 });
 function done(fileFailed){
  var box=$('.ask');box.setAttribute('aria-live','polite');
