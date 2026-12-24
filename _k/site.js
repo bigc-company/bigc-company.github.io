@@ -91,7 +91,9 @@
   const v = $('dialog.v');
   if (v) {
     let list = [], cur = 0;
-    const show = (i) => { cur = (i + list.length) % list.length; const [src, name] = list[cur]; const im = $('.im img', v); im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; };
+    const show = (i) => { cur = (i + list.length) % list.length; const [src, name, own] = list[cur]; const im = $('.im img', v), co = $('.im .co', v); co.textContent = own || ''; im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; };
+    const fit = () => { const im = $('.im img', v), co = $('.im .co', v); if (co.textContent) co.style.fontSize = im.clientWidth * Math.min(3.4, 27 / co.textContent.length) / 100 + 'px'; };
+    $('.im img', v).addEventListener('load', fit); addEventListener('resize', fit);
     window.kView = (l, i, pdf) => { list = l; const a = $('.pdf', v); a.hidden = !pdf; if (pdf) a.href = pdf; show(i); v.showModal(); };
     $('.pv', v).addEventListener('click', () => show(cur - 1)); $('.nx', v).addEventListener('click', () => show(cur + 1));
     $('.x', v).addEventListener('click', () => v.close()); v.addEventListener('click', (e) => { if (e.target === v) v.close(); });
@@ -114,10 +116,12 @@
     co.addEventListener('input', () => { cn.textContent = co.value.trim(); cn.style.fontSize = Math.min(3.4, 27 / Math.max(1, cn.textContent.length)) + 'cqw'; if (p !== 1) p = 1; draw(); });
     $$('[data-s]').forEach((b) => b.addEventListener('click', () => { s = b.dataset.s; p = 1; draw(); }));
     $$('.fs button').forEach((b, i) => b.addEventListener('click', () => { p = i + 1; draw(); }));
-    big.addEventListener('click', () => window.kView([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`/_k/img/${s}_p${n}.webp`, name(n)]), p - 1, pdf()));
+    big.addEventListener('click', () => window.kView([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => { const own = n === 1 ? co.value.trim() : ''; return [`/_k/img/${s}_p${n}${own ? 'n' : ''}.webp`, name(n), own]; }), p - 1, pdf()));
     draw();
     const tt = $('.tt');
-    $$('.tabs button').forEach((b, i) => b.addEventListener('click', () => { tt.dataset.t = i + 1; $$('.tabs button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+    const tier = (i) => { tt.dataset.t = i + 1; $$('.tabs button').forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); };
+    $$('.tabs button').forEach((b, i) => b.addEventListener('click', () => tier(i)));
+    if (/^[123]$/.test(q.get('t') || '')) tier(q.get('t') - 1);
   }
 
   /* public bids closing soon: the file the app reads, refreshed daily by the cloud job */
