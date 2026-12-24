@@ -15,14 +15,14 @@
     const add = () => bids.querySelectorAll('.rows li').forEach((li) => {
       if (li.querySelector('.ob')) return;
       const name = (li.querySelector('.r b')?.textContent || '').slice(0, MAX);
-      li.append(make(`${BASE}order/?notice=${encodeURIComponent(name)}#public`, 'ob', '내역서 맡기기'));
+      li.append(make(`/interior/samples/?from=board&notice=${encodeURIComponent(name)}#public`, 'ob', '내역서 맡기기'));
     });
     new MutationObserver(add).observe(bids, { childList: true, subtree: true });
     add();
   }
 
   const daum = document.querySelector('#daum');
-  if (daum) daum.before(make(`${BASE}order/#private`, 'ob ob-top', '내역서 맡기기'));
+  if (daum) daum.before(make('/interior/samples/?from=board#private', 'ob ob-top', '내역서 맡기기'));
 
   const cards = document.querySelectorAll('a[data-order]');
   if (cards.length) {
