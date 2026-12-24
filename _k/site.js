@@ -144,7 +144,7 @@
   /* request form -> the intake Worker (same fields as the old /interior/cases/ form) */
   const f = $('form.ask');
   if (f) {
-    const MAX = 20 * 1048576, err = $('.err', f), send = $('[type=submit]', f), fi = f.elements.file, nm = $('.file span', f), nm0 = nm.innerHTML, SEND = send.textContent;
+    const MAX = 20 * 1048576, API = 'https://bigc-intake.bigc-intake.workers.dev/request', err = $('.err', f), send = $('[type=submit]', f), fi = f.elements.file, nm = $('.file span', f), nm0 = nm.innerHTML, pk = $('.file b', f), pk0 = pk.textContent, clr = $('.clr', f), SEND = send.textContent;
     const KIND = { bundle: ['제안서 묶음', ['도면', '3D 렌더']], private: ['내역서', ['물량산출']], quantity: ['물량표', ['물량산출']], ask: ['상담 뒤 정함', ['도면']] };
     const fail = (m, chat, fld) => { err.hidden = false; $('p', err).textContent = m; $('a', err).hidden = !chat; if (fld) { fld.setAttribute('aria-invalid', 'true'); fld.focus(); } else err.focus(); };
     const ok = () => { err.hidden = true; $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid')); };
@@ -153,11 +153,23 @@
     if (o === 'public') f.elements.text.value = '관공서용 내역서가 준비되면 알려 주십시오.' + (notice ? '\n공고: ' + notice : '') + '\n'; else if (notice) f.elements.text.value = '공고: ' + notice + '\n';
     if (notice) $$('.pub a').forEach((a) => { a.href = `?order=public&notice=${encodeURIComponent(notice)}#접수`; });
     $$('[data-want]').forEach((a) => a.addEventListener('click', () => $$('[name=want]', f).forEach((c) => { c.checked = c.value === a.dataset.want; })));
+    /* files (WO-741): one file, or several once the Worker says it takes them (its answer to OPTIONS carries x-request-files; the older Worker
+       reads the first file only). The list lives here, not in the input: a phone camera hands over one picture at a time. */
+    let many = 0, picked = [];
+    const mb = (n) => (n / 1048576).toFixed(1) + 'MB', size = (l) => l.reduce((a, x) => a + x.size, 0);
+    const list = () => {
+      if (!picked.length) nm.innerHTML = nm0; else nm.textContent = picked.length === 1 ? `${picked[0].name} (${mb(picked[0].size)})` : `파일 ${picked.length}개 (합계 ${mb(size(picked))})`;
+      pk.textContent = many && picked.length ? '더 고르기' : pk0; clr.hidden = !picked.length;
+    };
+    fetch(API, { method: 'OPTIONS' }).then((r) => { const n = +r.headers.get('x-request-files'); if (n > 1) { many = n; fi.multiple = true; $('small', fi.closest('.fl')).textContent = '여러 개, 합쳐서 20MB\u00a0이하'; list(); } }).catch(() => {});
     fi.addEventListener('change', () => {
-      ok(); const x = fi.files[0]; if (!x) { nm.innerHTML = nm0; return; }
-      if (x.size > MAX) { fi.value = ''; nm.innerHTML = nm0; fail('20MB 이하 파일만 보낼 수 있습니다. 더 큰 파일은 오픈채팅으로 보내 주십시오.', true); return; }
-      nm.textContent = `${x.name} (${(x.size / 1048576).toFixed(1)}MB)`;
+      ok(); const add = [...fi.files]; fi.value = ''; if (!add.length) return;
+      const next = many ? picked.concat(add.filter((x) => !picked.some((y) => y.name === x.name && y.size === x.size && y.lastModified === x.lastModified))) : add.slice(0, 1);
+      if (many && next.length > many) return fail(`한 번에 ${many}개까지 보낼 수 있습니다. 더 많으면 오픈채팅으로 보내 주십시오.`, true);
+      if (size(next) > MAX) return fail(many ? '합쳐서 20MB까지 보낼 수 있습니다. 더 큰 파일은 오픈채팅으로 보내 주십시오.' : '20MB 이하 파일만 보낼 수 있습니다. 더 큰 파일은 오픈채팅으로 보내 주십시오.', true);
+      picked = next; list();
     });
+    clr.addEventListener('click', () => { picked = []; list(); ok(); });
     f.addEventListener('submit', (e) => {
       e.preventDefault(); ok();
       const w = $$('[name=want]:checked', f).map((c) => KIND[c.value]);
@@ -165,14 +177,14 @@
       if (!f.elements.reply.value.trim()) return fail('연락처를 적어 주십시오. 카카오톡 ID, 전화, 메일 가운데 하나면 됩니다.', false, f.elements.reply);
       const fd = new FormData();
       new Set(w.flatMap((x) => x[1])).forEach((k) => fd.append('kind', k));
-      ['space', 'area', 'reply', 'website'].forEach((k) => fd.set(k, f.elements[k].value)); if (fi.files[0]) fd.set('file', fi.files[0]);
+      ['space', 'area', 'reply', 'website'].forEach((k) => fd.set(k, f.elements[k].value)); picked.forEach((x) => fd.append('file', x));
       fd.set('text', `맡기실 것: ${w.map((x) => x[0]).join(', ')}\n${f.elements.text.value.trim()}${f.elements.ad.checked ? '\n광고 받기: 동의' : ''}`.trim());
       fd.set('page', location.pathname); if (q.get('from')) fd.set('go', q.get('from'));
       send.disabled = true; send.textContent = '보내는 중';
       const c = new AbortController(), to = setTimeout(() => c.abort(), 90000), again = (m, chat) => { send.disabled = false; send.textContent = SEND; fail(m, chat); };
-      fetch('https://bigc-intake.bigc-intake.workers.dev/request', { method: 'POST', body: fd, signal: c.signal }).then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && j.ok, j }))).then(({ ok: y, j }) => {
+      fetch(API, { method: 'POST', body: fd, signal: c.signal }).then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && j.ok, j }))).then(({ ok: y, j }) => {
         clearTimeout(to);
-        if (!y) return again({ too_big: '파일이 20MB를 넘습니다. 오픈채팅으로 보내 주십시오.', bad_type: 'PDF, DWG, 사진, 엑셀, 압축 파일로 보내 주십시오.', too_many: '잠시 뒤에 다시 보내 주십시오.' }[j.error] || '전송이 되지 않았습니다. 오픈채팅으로 보내 주시면 바로 확인합니다.', j.error !== 'too_many');
+        if (!y) return again({ too_big: '파일이 20MB를 넘습니다. 오픈채팅으로 보내 주십시오.', bad_type: 'PDF, DWG, 사진, 엑셀, 압축 파일로 보내 주십시오.', too_many_files: '파일을 나누어 보내시거나 오픈채팅으로 보내 주십시오.', too_many: '잠시 뒤에 다시 보내 주십시오.' }[j.error] || '전송이 되지 않았습니다. 오픈채팅으로 보내 주시면 바로 확인합니다.', j.error !== 'too_many');
         f.innerHTML = `<div class="done" tabindex="-1" role="status"><h3>받았습니다</h3><p class="mut">담당자가 남겨 주신 연락처로 회신드립니다.</p>${j.file === 'failed' ? `<p>글은 받았고 파일은 오픈채팅으로 한 번 더 보내 주십시오.</p><a class="btn l" href="${KAKAO}" target="_blank" rel="noopener">오픈채팅 열기</a>` : ''}</div>`; $('.done', f).focus();
       }).catch(() => { clearTimeout(to); again('전송이 되지 않았습니다. 오픈채팅으로 보내 주시면 바로 확인합니다.', true); });
     });

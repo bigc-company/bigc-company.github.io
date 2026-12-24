@@ -66,10 +66,11 @@ body.k-lock{overflow:hidden}
 .k-sh.k-sh.k-sh .pan .w>*{min-width:0}
 .k-sh.k-sh.k-sh footer{padding:32px 0 40px;font-size:14px;color:var(--mut)}
 .k-sh.k-sh.k-sh footer .w{display:flex;justify-content:space-between;gap:16px 40px;align-items:center}
-.k-sh.k-sh.k-sh footer nav{display:flex;flex-wrap:wrap;gap:0 20px}
-.k-sh.k-sh.k-sh footer nav a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+.k-sh.k-sh.k-sh footer nav div{display:flex;flex-wrap:wrap;gap:0 20px}
+.k-sh.k-sh.k-sh footer nav a,.k-sh.k-sh.k-sh footer p a{white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
 .k-sh.k-sh.k-sh footer nav a:hover{color:var(--ink)}
 .k-sh.k-sh.k-sh footer p{text-align:right}
+.k-sh.k-sh.k-sh footer p a{color:var(--ink);font-weight:600}
 @media(max-width:1100px) and (min-width:761px){
 .k-sh.k-sh.k-sh .hd0 nav a{padding:0 9px;font-size:15px}
 .k-sh.k-sh.k-sh h1{font-size:44px}
@@ -104,9 +105,8 @@ body.k-lock{overflow:hidden}
 .k-sh.k-sh.k-sh .pan .end a{min-height:44px;display:flex;align-items:center}
 .k-sh.k-sh.k-sh .dim{display:none}
 .k-sh.k-sh.k-sh footer .w{display:block}
-.k-sh.k-sh.k-sh footer nav{gap:0 12px}
-.k-sh.k-sh.k-sh footer .five{max-width:290px}
-.k-sh.k-sh.k-sh footer p{text-align:left;margin-top:8px}
+.k-sh.k-sh.k-sh footer nav div{gap:0 14px}
+.k-sh.k-sh.k-sh footer p{text-align:left;margin-top:4px}
 }
 @media(max-width:374px){
 .k-sh.k-sh.k-sh h1{font-size:28px}
