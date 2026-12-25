@@ -54,7 +54,7 @@
   pan.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
   hd.addEventListener('focusout', (e) => { if (e.relatedTarget && !hd.contains(e.relatedTarget)) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
-  addEventListener('resize', () => close());
+  let vw = innerWidth; addEventListener('resize', () => { if (innerWidth !== vw) { vw = innerWidth; close(); } });   // a phone's address bar changes the height only: the menu stays open
 
   const quiet = () => { const h = document.querySelector('bigc-ask'), r = h && h.shadowRoot; if (r && !r.getElementById('k735')) { const s = document.createElement('style'); s.id = 'k735'; s.textContent = '.fab{display:none!important}'; r.appendChild(s); } };
   addEventListener('DOMContentLoaded', quiet); addEventListener('load', quiet);
