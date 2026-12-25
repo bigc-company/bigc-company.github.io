@@ -53,7 +53,7 @@
 .pa{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.pa[hidden]{display:none}.pa p{font-size:14px;color:var(--ink2)}.pa .mu{color:var(--mu)}#tg{border:1px solid var(--ln2);border-radius:12px;padding:2px 12px 12px;gap:8px}
 .cr a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .tm .lnk{margin:0 16px 0 0;font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px}
-.fst{margin-top:16px;line-height:1.4}.fst span{font-size:14px;color:var(--mu);display:block}.fst b{font-size:16px;font-weight:600}.hero .big{margin-top:10px}
+.fst{margin-top:16px;line-height:1.4}.fst span{font-size:14px;color:var(--mu);display:block}.fst b{font-size:16px;font-weight:600}.tw{border-top:1px solid var(--ln);padding-top:14px}.tw span{display:inline;margin-right:6px}.tw small{display:block;font-size:13px;color:var(--mu);text-wrap:balance}.hero .big{margin-top:10px}
 .src summary{display:inline-flex;align-items:center;gap:6px;height:44px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;list-style:none}.src summary::-webkit-details-marker{display:none}.src summary::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}.src[open] summary::after{margin-top:4px;transform:rotate(225deg)}.src p+p{margin-top:8px}
 #tg>p:first-child{padding-top:10px}
 /* 고칠 방법 */

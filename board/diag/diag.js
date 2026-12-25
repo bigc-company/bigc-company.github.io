@@ -14,8 +14,9 @@
   const back = (to, t) => `<a class="back" href="#${to}">${BACK}${t}</a>`;
   const url = (s) => (/^https?:\/\//i.test(s || '') ? esc(s) : '');
 
-  let T = null, D = null, C = null, pick = '', tab = 'n', bad = '', busy = null, err = {}, trail = [''], done = new Set();
+  let T = null, D = null, C = null, pick = '', tab = 'n', bad = '', busy = null, err = {}, trail = [''], done = new Set(), N = null;
   // C = 고를 가게(이름 · 업종 · 주소만). 고르면 그 가게로 다시 부른다
+  // N = 시군구마다 지난 1년 아파트 매매 건수(deals.json, 국토교통부 실거래가). 네이버 · 구글에서 받은 것이 아니다 (WO-771)
   const F = { name: '', text: '', region: null, trade: null }; // 넣은 값. 화면을 닫으면 사라진다
   const label = (r) => (r.a === r.n ? r.n : `${r.a} ${r.n}`);
 
@@ -99,6 +100,8 @@
   const old = () => D.blog && (!D.blog.last || (D.blog.sure && ago(D.blog.last.date) > 60)); // 두 달 넘게 글이 없거나 찾지 못함. 더 최근 글이 있을 수 있으면 넣지 않는다
   const aim = () => (missing().length ? 'word' : old() ? 'blog' : 'keep');
   const work = () => (F.trade.n === '집 전체' ? '리모델링' : F.trade.n);
+  // 지역 한 줄: 자료에 있는 건수만 그대로. 없거나 0이면 줄을 두지 않고, 집 공사가 아닌 상가 · 사무실에도 두지 않는다
+  const town = () => { const v = ['상가', '사무실'].includes(F.trade.n) ? 0 : N?.d?.[`${F.region.a} ${F.region.n}`]; return v > 0 ? `<p class="fst tw"><span>지난\u00a01년 ${nb(F.region.q.includes(' ') ? label(F.region) : F.region.n)} 아파트\u00a0매매</span> <b>${v.toLocaleString('ko')}건</b><small>국토교통부 실거래가\u00a0신고\u00a0기준, ${nb(N.from)}\u2060~\u2060${nb(N.to)}, 취소된\u00a0계약\u00a0제외</small></p>` : ''; };
   const who = () => `<div class="who"><b>${esc(D && D.shops.length ? mine().name : F.name)}</b><span>${nb(label(F.region))}</span><span>${nb(F.trade.n)}</span></div>`;
 
   const V = {};
@@ -140,7 +143,7 @@
     // 틀은 Semrush 예시 결과: 큰 제목, 카드 하나(상호 + 우리 순위 + 세 칸), 검은 단추 하나 (오너 1675b · 1682b)
     box.innerHTML = `${back('', '다시 넣기')}<section class="hero"><p class="at">${D.date.split('-').map(Number).join('. ')}. ${esc(D.at)} ${!gt ? '네이버에서 가져옴' : G ? '구글에서 가져옴' : '확인함'}</p><h1 tabindex="-1">${h1}</h1>
 <div class="shop">${PIN}<b title="${esc(m.name)}">${esc(m.name)}</b><p>${[m.category?.split('>').at(-1), m.address].filter(Boolean).map(esc).join('\u00a0· ')}</p><a class="ul" href="#${C ? 'p' : 'z'}">다른 가게예요</a>${board}</div>
-${gt && !G ? '<button type="button" class="b k big" id="re">다시 확인하기</button>' : `<p class="fst"><span>${(gt ? ga : a) === 'keep' ? '이어서 할 일' : `${gt ? '구글' : '네이버'}에서 먼저 챙길 것`}</span> <b>${first}</b></p><a class="b k big" href="#f">할 일 보기</a>`}</section>${sum}${gt && !G ? '' : `<details class="src"><summary>어떻게 확인했나요</summary><p class="mu">${how}</p>${gt && hit ? '<p class="mu">별점과 리뷰는 구글이 사실인지 확인한 내용이 아니고, 가짜로 밝혀진 리뷰는 구글이&nbsp;지워요.</p>' : ''}</details>`}${TERMS}`;
+${gt && !G ? '<button type="button" class="b k big" id="re">다시 확인하기</button>' : `<p class="fst"><span>${(gt ? ga : a) === 'keep' ? '이어서 할 일' : `${gt ? '구글' : '네이버'}에서 먼저 챙길 것`}</span> <b>${first}</b></p><a class="b k big" href="#f">할 일 보기</a>${town()}`}</section>${sum}${gt && !G ? '' : `<details class="src"><summary>어떻게 확인했나요</summary><p class="mu">${how}</p>${gt && hit ? '<p class="mu">별점과 리뷰는 구글이 사실인지 확인한 내용이 아니고, 가짜로 밝혀진 리뷰는 구글이&nbsp;지워요.</p>' : ''}</details>`}${TERMS}`;
   };
   // 상품 단추가 있는 화면 — 네이버에서 받은 순위 · 개수 · 날짜 · 목록을 두지 않는다
   V.f = () => {
@@ -218,6 +221,7 @@ ${gt && !G ? '<button type="button" class="b k big" id="re">다시 확인하기<
   });
 
   view();
+  fetch(BASE + 'deals.json').then((r) => (r.ok ? r.json() : null)).then((j) => { N = j; }).catch(() => { /* 없으면 그 한 줄만 빠진다 */ });
   fetch(BASE + 'areas.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
     T = j;
     // 소개판에서 고른 지역 · 공종이 하나씩이면 채워 둔다 (읽기만)

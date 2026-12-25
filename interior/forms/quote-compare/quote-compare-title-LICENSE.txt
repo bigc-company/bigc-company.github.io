@@ -1,0 +1,19 @@
+마루 부리 (MaruBuri SemiBold, 버전 1.000)
+© NAVER Corp. © NAVER Cultural Foundation Corp.
+
+원본: https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.ttf (2026-12-25 받음)
+글꼴 디자인: AG 타이포그라피연구소 (노은유, 이노을, 구모아)
+
+사용 조건 (네이버 글꼴 안내를 간추린 것)
+- 개인과 기업이 무료로 쓸 수 있고, 상업적으로 써도 됩니다.
+- 글꼴을 고치거나 다시 나누어 줄 수 있습니다.
+- 글꼴 파일만 따로 돈을 받고 팔 수 없습니다.
+
+이 폴더의 파일은 원본에서 화면에 쓰는 글자만 남겨 만든 것입니다. 글자 모양은 고치지 않았습니다.
+- quote-compare-title.woff2 : 제목에 쓰는 글자 (화면에서 부르는 이름 f775 Serif)
+
+---
+MaruBuri SemiBold (version 1.000)
+Copyright (c) NAVER Corp. (c) NAVER Cultural Foundation Corp.
+Free for personal and commercial use. It may be modified and redistributed. The font files may not be sold on their own.
+The files served here are subsets of the original font; no outline was changed.
