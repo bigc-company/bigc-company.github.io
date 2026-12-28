@@ -5,6 +5,8 @@ const { Q, FLOWS, WORDS, GUIDE } = BOT, C = window.PRICE, D = window.DRAW, $ = (
 /** WO-847: false = the demo. No way to the order screen, nothing is sent; everything the order needs stays in this file */
 const OPEN = C.주문받기 === true, DEMO = OPEN ? '' : `<p class="dmo"><b>시연 중</b><span>${C.시연}</span></p>`;
 const S = await Store.open();
+let MT = null, matJob; // WO-851: mat/ is fetched only when a sheet is done, so the first screen stays as light as before
+const mats = () => matJob ||= C.자재고르기 !== true ? Promise.resolve() : Promise.all(['mat/choose.css', 'mat/amounts.js', 'mat/choose.js'].map((f) => new Promise((ok) => { const css = f.endsWith('css'), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.src = f; e.async = false; } e.onload = e.onerror = ok; document.head.append(e); }))).then(() => { MT = window.MAT || null; MT?.init({ S, A, D, flowId, head, head1, st, ask, no, go, draw, changed }); });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const plain = (s) => String(s).replace(/<br>/g, ' ').replace(/&nbsp;/g, ' ');
 const won = (n) => typeof n === 'number' ? n.toLocaleString('ko') + '원' : n;
@@ -83,14 +85,14 @@ function rows() {
       if (!o.pic.length) o.v = null;
     }
     return o;
-  }).filter(Boolean);
+  }).filter(Boolean).flatMap((r) => MT && r.k === '예산' ? [...MT.row(), r] : [r]);
 }
 const extras = () => (FLOWS[flowId()].last || []).filter((x) => !(x.q && Q[x.q].when && !Q[x.q].when(A)) && !(x.photos && !Q[x.photos].when(A))).map((x) => ({ ...x, val: x.photos ? '' : x.q ? (Q[x.q].fields && say(x.q)) || '' : S.x[x.v] || '' })).filter((x) => !(x.q && chosen(x.q).length) && !(x.photos && site().length));
 
 /* ---------------------------------------------------------------- moving */
 const VIEWS = ['out', 'cover', 'plan', 'again', 'paid', 'order', 'sent'];
 const full = () => path().every(answered) && !Q[path().at(-1)].stop;
-const known = (id) => !OPEN && ['order', 'sent'].includes(id) ? false : VIEWS.includes(id) ? (id === 'sent' ? !!S.sent : !['paid', 'order'].includes(id) || full()) : id === 'done' || id.startsWith('send:') || (Q[id]?.extra && !!get(id)) || path().includes(id);
+const known = (id) => !OPEN && ['order', 'sent'].includes(id) ? false : id.startsWith('mat:') ? full() && !!MT?.known(id) : VIEWS.includes(id) ? (id === 'sent' ? !!S.sent : !['paid', 'order'].includes(id) || full()) : id === 'done' || id.startsWith('send:') || (Q[id]?.extra && !!get(id)) || path().includes(id);
 function fix(id) { if (!OPEN && ['order', 'sent'].includes(id) && full()) return 'paid'; if (known(id) && (VIEWS.includes(id) || full() || !(id === 'done' || id.startsWith('send:')))) return id; const p = path(); return p.find((x) => !answered(x)) || 'done'; }
 function go(id, { replace = false, edit = S.edit } = {}) {
   if (id === 'done' && S.ret) { if (known(S.ret)) id = S.ret; delete S.ret; } // back to the order it was changed from
@@ -108,6 +110,7 @@ function next(id) {
 }
 function back() {
   if (history.state?.n > 0) return history.back();
+  if (S.at.startsWith('mat:')) return go('done', { replace: true });
   if (VIEWS.includes(S.at)) return go({ order: 'paid', paid: 'done', sent: 'done', plan: full() ? 'done' : planId() }[S.at] || 'cover', { replace: true });
   const p = path(), i = S.at === 'done' ? p.length : p.indexOf(S.at); if (!i && !(S.edit && full())) return go('cover', { replace: true });
   go(full() && (S.edit || S.at.startsWith('send:') || Q[S.at]?.extra) ? 'done' : p[Math.max(0, i - 1)], { replace: true });
@@ -169,6 +172,7 @@ const count = (n) => ['', '한', '두', '세', '네', '다섯'][n];
 
 function screen(id) {
   if (VIEW[id]) return VIEW[id]();
+  if (id.startsWith('mat:')) return MT.view(id);
   const q = get(id);
   if (q.stop) {
     const drop = q.drop && S.a[q.drop[1]]?.v?.length > 1, set = q.set && q.setWhen(A);
@@ -490,6 +494,7 @@ app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing
 function draw(stay) {
   const id = S.at; if (!(stay && id === 'done') && id !== 'done') fixing = fixing && S.edit;
   if (id.startsWith('send:')) sendView(id.slice(5)); else app.innerHTML = id === 'done' ? result() : screen(id);
+  if (id === 'done') { if (MT) MT.card(); else mats().then(() => { if (MT && S.at === 'done') { if (S.m) { changed(); draw(true); } else MT.card(); } }); }
   if (!stay) $('h1')?.focus({ preventScroll: true });
   if (id === 'done') setTimeout(() => { if (S.at === 'done') Promise.allSettled([make('shop'), make('family')]); }, 60);
 }
@@ -498,6 +503,7 @@ function tagIn() { const t = (new URLSearchParams(location.search).get('from') |
 tagIn();
 const first = stuck && !history.state?.at && !kept() && !S.wait && !S.sent;
 const here = first ? 'out' : location.hash === '#plan' ? 'plan' : history.state?.at || (waiting() && Object.keys(S.a).length + (S.wait || 0) ? 'again' : S.at || 'cover'); // back after some days: the plan is what was missing
+if (S.m || /^(done|mat:|send:)/.test(here)) await mats();
 S.at = fix(here); if (S.at === 'done' || VIEWS.includes(S.at)) S.edit = false;
 history.replaceState({ at: S.at, n: history.state?.n || 0, edit: S.edit }, ''); draw(); if (first) leave();
 addEventListener('hashchange', () => { if (location.hash === '#plan') go('plan', { replace: true }); });
