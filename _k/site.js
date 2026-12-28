@@ -76,7 +76,7 @@ if (!$('#nm') && $('[data-nm]')) { const go = () => window.kNames(coName()); if 
 window.kStrip = (el, skip, tap) => {
 const it = [...el.children], base = (x) => { const c = getComputedStyle(el); return c.scrollPaddingLeft === 'auto' ? (el.clientWidth - x.offsetWidth) / 2 : parseFloat(c.paddingLeft); }, mid = (x) => x.offsetLeft - el.scrollLeft - base(x);   // a row with scroll-padding-left lines its pages up at that edge (its padding has the same width, and only the padding is reported in px), any other in the middle
 const to = (x, now) => el.scrollTo({ left: x.offsetLeft - base(x), behavior: now || RM.matches ? 'instant' : 'smooth' });
-const near = () => it.reduce((a, b) => (Math.abs(mid(b)) < Math.abs(mid(a)) ? b : a));
+const near = () => it.filter((x) => !x.hidden).reduce((a, b) => (Math.abs(mid(b)) < Math.abs(mid(a)) ? b : a));
 it.forEach((x) => x.addEventListener('click', () => { if (el.dataset.drag) return; if (x !== near()) to(x); else if (tap) tap(x); }));
 let d = null;
 el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.button && !(skip && skip(e)) && el.scrollWidth > el.clientWidth) d = { x: e.clientX, l: el.scrollLeft, m: 0 }; });
@@ -115,40 +115,46 @@ t.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, 
 
 const v = $('dialog.v');
 if (v) {
-let list = [], cur = 0, all = ''; const im = $('.im img', v), co = $('.im .co', v), dl = $('.pdf', v);
+let list = [], cur = 0, all = ''; const box = $('.im', v), zm = $('.zm', v), im = $('.im img', v), co = $('.im .co', v), dl = $('.pdf', v);
 const fit = () => { if (v.open && list[cur] && list[cur][2]) window.kName(co, list[cur][2], im.clientWidth); };
-const show = (i) => { cur = (i + list.length) % list.length; const [src, name, , c, own] = list[cur], f = own || all; if (!f && document.activeElement === dl) $('.x', v).focus(); dl.hidden = !f; if (f) dl.href = f; else dl.removeAttribute('href'); co.textContent = ''; co.dataset.c = c || 'home'; im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; if (im.complete && im.naturalWidth) fit(); };
+const zoom = (on) => { box.classList.toggle('z', on); zm.setAttribute('aria-pressed', String(on)); zm.textContent = on ? '작게' : '더 크게'; fit(); };
+zm.addEventListener('click', () => zoom(!box.classList.contains('z'))); im.addEventListener('click', () => zoom(!box.classList.contains('z')));
+const show = (i) => { zoom(false); box.scrollTo(0, 0); cur = (i + list.length) % list.length; const [src, name, , c, own] = list[cur], f = own || all; if (!f && document.activeElement === dl) $('.x', v).focus(); dl.hidden = !f; if (f) dl.href = f; else dl.removeAttribute('href'); co.textContent = ''; co.dataset.c = c || 'home'; im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; if (im.complete && im.naturalWidth) fit(); };
 im.addEventListener('load', fit); addEventListener('resize', fit);
 window.kView = (l, i, pdf) => { list = l; all = pdf || ''; v.showModal(); show(i); };
 $('.pv', v).addEventListener('click', () => show(cur - 1)); $('.nx', v).addEventListener('click', () => show(cur + 1));
 $('.x', v).addEventListener('click', () => v.close()); v.addEventListener('click', (e) => { if (e.target === v) v.close(); });
+let x0 = 0, y0 = 0; box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+box.addEventListener('touchend', (e) => { const x = e.changedTouches[0].clientX - x0, y = e.changedTouches[0].clientY - y0; if (list.length > 1 && !box.classList.contains('z') && !(window.visualViewport && visualViewport.scale > 1.05) && Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) show(cur + (x < 0 ? 1 : -1)); }, { passive: true });
 v.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
 $$('[data-v]').forEach((b) => b.addEventListener('click', () => { const l = $$(`[data-v="${b.dataset.v}"]`); window.kView(l.map((x) => [x.dataset.src, x.dataset.name, '', '', x.dataset.pdf]), l.indexOf(b)); }));
 }
 
 const sv = $('.sv');
 if (sv) {
-const N = { food: '곰탕집 14.9평', shop: '미용실 14평', mill: '섬유 공장 상담 공간 17.6평', home: '34평 아파트 거실, 주방, 안방 15.8평' };
-const T = ['표지', '현장과 요청', '핵심 제안', '평면도', '입면과 단면', 'A안과 B안', '자재', '낮과 저녁', '예산과 다음 순서'];
-const sh = $('.sh'), co = $('#co'), cn = $('.co', sv), at = $('.sna span', sh), pv = $('.sna .pv', sh), nx = $('.sna .nx', sh), key = (h) => (N[h.slice(1)] ? h.slice(1) : ''), clamp = (i) => Math.min(8, Math.max(0, i));
+const N = { food: '곰탕집 14.9평', shop: '미용실 14평', mill: '섬유 공장 상담 공간 17.6평', home: '34평 아파트 거실, 주방, 안방 15.8평', big: '50평 아파트 가운데 29.5평 공사' };
+const T0 = ['표지', '현장과 요청', '핵심 제안', '평면도', '입면과 단면', 'A안과 B안', '자재', '낮과 저녁', '예산과 다음 순서'], TN = JSON.parse(sv.dataset.names), tt = () => TN[s] || T0;   // page names of the two apartment books: plan.py
+const sh = $('.sh'), co = $('#co'), cn = $('.co', sv), at = $('.sna span', sh), pv = $('.sna .pv', sh), nx = $('.sna .nx', sh), key = (h) => (N[h.slice(1)] ? h.slice(1) : ''), clamp = (i) => Math.min(tt().length - 1, Math.max(0, i));
 let s = 'home', p = 0, raf = 0, aim = 0;   // aim: until then the scroll does not set the page number back, so quick clicks on "next" keep counting
-const src = (i, w) => `/_k/img/s_${s}${i + 1}_${w || (i ? 1600 : 1440)}.webp`, pdf = () => `/go/pdf-${s}/`, name = (i) => `${N[s]} 제안서 ${i + 1}쪽 ${T[i]}`;
+const src = (i, w) => `/_k/img/s_${s}${i + 1}_${w || (i ? 1600 : 1440)}.webp`, pdf = () => `/go/pdf-${s}/`, name = (i) => `${N[s]} 제안서 ${i + 1}쪽 ${tt()[i]}`;
 const own = () => window.kName(cn, co.value.trim() || DEF);
-const st = window.kStrip(sv, null, (el) => window.kView(T.map((x, i) => [src(i), name(i), i ? '' : co.value.trim() || DEF, s]), st.it.indexOf(el), pdf()));
+const st = window.kStrip(sv, null, (el) => window.kView(tt().map((x, i) => [src(i), name(i), i || s === 'big' ? '' : window.kCo(), s]), st.it.indexOf(el), s === 'big' ? '' : pdf()));
+window.kCo = () => co.value.trim() || DEF;
 const mark = () => {   // the page in the middle; the ones beside it are fetched ahead
-at.textContent = `${p + 1} / 9 · ${T[p]}`.replace(' ·', '\u00a0·'); pv.disabled = !p; nx.disabled = p === 8;
+at.textContent = `${p + 1} / ${tt().length} · ${tt()[p]}`.replace(' ·', '\u00a0·'); pv.disabled = !p; nx.disabled = p === tt().length - 1;
 st.it.forEach((x, i) => { x.tabIndex = i === p ? 0 : -1; if (Math.abs(i - p) < 3) $('img', x).loading = 'eager'; });
 };
 const go = (i, now) => { p = clamp(i); aim = now ? 0 : performance.now() + 1500; st.to(st.it[p], now); mark(); };
 const draw = () => {
 sh.dataset.s = s; cn.dataset.c = s; own();
-st.it.forEach((x, i) => { const g = $('img', x), u = `${src(i, 900)} 900w, ${src(i)} ${i ? 1600 : 1440}w`; if (g.getAttribute('srcset') !== u) { g.srcset = u; g.src = src(i, 900); } g.alt = name(i); });
+sv.setAttribute('aria-label', `제안서 견본 ${tt().length}쪽. 옆으로 넘겨 보실 수 있습니다`); cn.hidden = $('#pdf').hidden = s === 'big';
+st.it.forEach((x, i) => { x.hidden = i >= tt().length; if (x.hidden) return; const g = $('img', x), u = `${src(i, 900)} 900w, ${src(i)} ${i ? 1600 : 1440}w`; if (g.getAttribute('srcset') !== u) { g.srcset = u; g.src = src(i, 900); } g.alt = name(i); });
 $$('button[data-s]', sh).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s))); $('#capn').textContent = `샘플 현장 · ${N[s]}`.replace(' ·', '\u00a0·'); $('#pdf').href = pdf();
 };
-const site = (k, i) => { s = k; draw(); go(i, true); };
+const site = (k, i) => { s = k; draw(); go(i, true); };   // go() clamps to the pages of that book
 co.value = coName(); if (co.value) window.kFace();
 co.addEventListener('focus', window.kFace, { once: true });
-co.addEventListener('input', () => { typed = co.value.trim(); own(); try { const v = co.value.trim(); if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) {} if (p) go(0); });
+co.addEventListener('input', () => { typed = co.value.trim(); own(); try { const v = co.value.trim(); if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) {} if (s === 'big') site('home', 0); else if (p) go(0); });
 co.addEventListener('keydown', (e) => { if (e.key === 'Enter') co.blur(); });
 $$('button[data-s]', sh).forEach((b) => b.addEventListener('click', () => site(b.dataset.s, 0)));
 pv.addEventListener('click', () => go(p - 1)); nx.addEventListener('click', () => go(p + 1));
@@ -157,11 +163,7 @@ sv.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() =
 ['pointerdown', 'wheel', 'touchstart'].forEach((t) => sv.addEventListener(t, () => { aim = 0; }, { passive: true }));
 addEventListener('hashchange', () => { const k = key(location.hash); if (k) { site(k, 0); scrollTo(0, 0); } });
 addEventListener('resize', () => { own(); st.to(st.it[p], true); });
-site(key(location.hash) || 'home', clamp((+q.get('p') || 1) - 1));
-const tt = $('.tt');
-const tier = (i) => { tt.dataset.t = i + 1; $$('.tabs button').forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); };
-$$('.tabs button').forEach((b, i) => b.addEventListener('click', () => tier(i)));
-if (/^[123]$/.test(q.get('t') || '')) tier(q.get('t') - 1);
+site(key(location.hash) || 'home', (+q.get('p') || 1) - 1);
 }
 
 const bids = $('.bids');
@@ -182,7 +184,7 @@ if ('IntersectionObserver' in window) { const io = new IntersectionObserver((e) 
 const f = $('form.ask');
 if (f) {
 const MAX = 20 * 1048576, API = 'https://bigc-intake.bigc-intake.workers.dev/request', err = $('.err', f), send = $('[type=submit]', f), fi = f.elements.file, nm = $('.file span', f), nm0 = nm.innerHTML, pk = $('.file b', f), pk0 = pk.textContent, clr = $('.clr', f), SEND = send.textContent;
-const KIND = { bundle: ['제안서 묶음', ['도면', '3D 렌더']], private: ['내역서', ['물량산출']], quantity: ['물량 산출서', ['물량산출']], app: ['인테리어 프로그램', ['물량산출']], ask: ['상담 뒤 정함', ['도면']] };   // the Worker takes four kinds of work only
+const KIND = { free: ['견적 요청서(무료)', ['도면']], p19: ['상담용 19만 원 플랜', ['도면', '3D 렌더']], p39: ['수주용 39만 원 플랜', ['도면', '3D 렌더']], p69: ['착공용 69만 원 플랜', ['도면', '3D 렌더', '물량산출']], p99: ['19쪽 제안서 99만 원 플랜', ['도면', '3D 렌더', '물량산출']], private: ['내역서', ['물량산출']], quantity: ['물량 산출서', ['물량산출']], app: ['인테리어 프로그램', ['물량산출']], ask: ['상담 뒤 정함', ['도면']] };   // the Worker takes four kinds of work only
 const er = $('.er', f);   // the line under the contact field
 const fail = (m, chat, fld) => { if (fld) { er.textContent = m; er.hidden = false; fld.setAttribute('aria-invalid', 'true'); fld.focus(); return; } err.hidden = false; $('p', err).textContent = m; $('a', err).hidden = !chat; err.focus(); };
 const ok = () => { err.hidden = er.hidden = true; $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid')); };
@@ -192,7 +194,8 @@ if (o === 'public') f.elements.text.value = '관공서용 내역서가 준비되
 if (notice) $$('.pub a').forEach((a) => { a.href = `?order=public&notice=${encodeURIComponent(notice)}#접수`; });
 $$('[data-want]').forEach((a) => a.addEventListener('click', () => { $$('[name=want]', f).forEach((c) => { c.checked = c.value === a.dataset.want; }); only(); }));
 const box = f.closest('.ct'), only = () => box.classList.toggle('app', $$('[name=want]:checked', f).map((c) => c.value).join() === 'app');
-$$('[name=want]', f).forEach((c) => c.addEventListener('change', only)); only();
+const PLAN = ['free', 'p19', 'p39', 'p69', 'p99'];   // one plan at a time; the other kinds of work can stand beside it
+$$('[name=want]', f).forEach((c) => c.addEventListener('change', () => { if (c.checked && PLAN.includes(c.value)) $$('[name=want]', f).forEach((x) => { if (x !== c && PLAN.includes(x.value)) x.checked = false; }); if (c.checked && c.value !== 'ask') f.querySelector('[value=ask]').checked = false; only(); })); only();
 let many = 0, picked = [];
 const mb = (n) => (n / 1048576).toFixed(1) + 'MB', size = (l) => l.reduce((a, x) => a + x.size, 0);
 const list = () => {
