@@ -2,6 +2,8 @@
    WO-839: floor plan first, then the 3D pictures. Only the order screen sends anything, and only when the guest taps 보내기. */
 (async () => {
 const { Q, FLOWS, WORDS, GUIDE } = BOT, C = window.PRICE, D = window.DRAW, $ = (s, e = document) => e.querySelector(s), app = $('#app'), dlg = $('#dlg');
+/** WO-847: false = the demo. No way to the order screen, nothing is sent; everything the order needs stays in this file */
+const OPEN = C.주문받기 === true, DEMO = OPEN ? '' : `<p class="dmo"><b>시연 중</b><span>${C.시연}</span></p>`;
 const S = await Store.open();
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const plain = (s) => String(s).replace(/<br>/g, ' ').replace(/&nbsp;/g, ' ');
@@ -88,10 +90,11 @@ const extras = () => (FLOWS[flowId()].last || []).filter((x) => !(x.q && Q[x.q].
 /* ---------------------------------------------------------------- moving */
 const VIEWS = ['out', 'cover', 'plan', 'again', 'paid', 'order', 'sent'];
 const full = () => path().every(answered) && !Q[path().at(-1)].stop;
-const known = (id) => VIEWS.includes(id) ? (id === 'sent' ? !!S.sent : !['paid', 'order'].includes(id) || full()) : id === 'done' || id.startsWith('send:') || (Q[id]?.extra && !!get(id)) || path().includes(id);
-function fix(id) { if (known(id) && (VIEWS.includes(id) || full() || !(id === 'done' || id.startsWith('send:')))) return id; const p = path(); return p.find((x) => !answered(x)) || 'done'; }
+const known = (id) => !OPEN && ['order', 'sent'].includes(id) ? false : VIEWS.includes(id) ? (id === 'sent' ? !!S.sent : !['paid', 'order'].includes(id) || full()) : id === 'done' || id.startsWith('send:') || (Q[id]?.extra && !!get(id)) || path().includes(id);
+function fix(id) { if (!OPEN && ['order', 'sent'].includes(id) && full()) return 'paid'; if (known(id) && (VIEWS.includes(id) || full() || !(id === 'done' || id.startsWith('send:')))) return id; const p = path(); return p.find((x) => !answered(x)) || 'done'; }
 function go(id, { replace = false, edit = S.edit } = {}) {
   if (id === 'done' && S.ret) { if (known(S.ret)) id = S.ret; delete S.ret; } // back to the order it was changed from
+  if (!OPEN && ['order', 'sent'].includes(id)) id = fix(id);
   S.at = id; S.edit = !!edit && id !== 'done' && !VIEWS.includes(id); Store.save();
   const n = (history.state?.n || 0) + (replace ? 0 : 1);
   history[replace ? 'replaceState' : 'pushState']({ at: id, n, edit: S.edit }, '', location.pathname + location.search);
@@ -152,7 +155,7 @@ function strip(id) {
 }
 const total = () => path().filter((x) => !Q[x].sub && !Q[x].stop).length;
 const goods = () => `${FLOWS[flowId()].paid?.we || (A.is('q0', 'shop') ? '우리 가게' : '우리 집')} 3D 그림 두&nbsp;장, 자재표, 번호 붙인 도면, 업체에 보낼 한&nbsp;장`;
-const fp = () => `<dl class="fp"><div><dt>무료</dt><dd>견적 요청서, ${A.is('q0', 'shop') ? '비슷한 가게' : '비슷한 집'} 예시 그림</dd></div><div><dt class="n">${won(C.그림)}</dt><dd>${goods()}<em>세움터나 구청에서 받은 도면을 올리시면 ${C.세움터할인}% 할인해서 ${won(half())}이에요</em></dd></div></dl>`;
+const fp = () => `<dl class="fp"><div><dt>무료</dt><dd>견적 요청서, ${A.is('q0', 'shop') ? '비슷한 가게' : '비슷한 집'} 예시 그림</dd></div><div><dt class="n">${won(C.그림)}</dt><dd>${goods()}<em>${OPEN ? `세움터나 구청에서 받은 도면을 올리시면 ${C.세움터할인}% 할인해서 ${won(half())}이에요` : '정식 오픈 때 가격이에요'}</em></dd></div></dl>`;
 function side(id, n) {
   const r = FLOWS[flowId()].rows.filter((x) => !x.text && !x.photos && (x.calc || x.plan || x.none || x.from.some((i) => path().includes(i) && !Q[i].sub))), got = rows();
   const li = r.map((x) => {
@@ -178,7 +181,7 @@ function screen(id) {
 }
 /** the lower edge: a field, and one button that is 「모르겠어요」 until something is picked */
 function foot(q) {
-  if (q.plan) return `${A.n(q.id) ? `<p>${NOTE[planKind()]} ${count(A.n(q.id))} 장 올리셨어요. 3D 그림은 ${won(price())}이에요.</p><div class="f1"><button class="btn" data-do="next">다음</button></div>` : `<p>도면이 없으면 ${q.shop ? '가게' : '방'} 사진이랑 크기만 알려주셔도 돼요.</p><div class="f1"><button class="btn dk" data-do="noplan">도면이 없어요</button></div>`}`;
+  if (q.plan) return `${A.n(q.id) ? `<p>${NOTE[planKind()]} ${count(A.n(q.id))} 장 올리셨어요.${OPEN ? ` 3D 그림은 ${won(price())}이에요.` : ''}</p><div class="f1"><button class="btn" data-do="next">다음</button></div>` : `<p>도면이 없으면 ${q.shop ? '가게' : '방'} 사진이랑 크기만 알려주셔도 돼요.</p><div class="f1"><button class="btn dk" data-do="noplan">도면이 없어요</button></div>`}`;
   if (q.hearts) return `<p>${st(q.note)}</p><div class="f1"><button class="btn" data-do="next">다음</button></div>`;
   if (q.tell) return `<div class="f2 eq">${q.opts.map((o, i) => `<button class="btn${i ? '' : ' dk'}" data-v="${o.v}">${o.t}</button>`).join('')}</div>`;
   const id = q.id, a = S.a[id] || {}, n = chosen(id).length + (q.toggle && A.on(id, q.toggle.v) ? 1 : 0), w = typedOk(id), up = shots(id).length, ask = chosen(id).some((o) => o.ask);
@@ -197,8 +200,9 @@ const kept = () => Object.keys(S.a).length || Object.keys(S.x).length || Object.
 /* ---------------------------------------------------------------- WO-839: the plan, what 29,000 won buys, the order */
 const waiting = () => !A.n(planId()) && (!!S.wait || !!S.a[planId() === 'g1' ? 'gx' : 'px']?.dk), touchy = matchMedia('(pointer:coarse)').matches;
 const mini = () => A.is('q0', 'shop') ? D.d_bare : D.h_bare, cap = () => A.is('q0', 'shop') ? D.d_cap : D.h_cap;
+const seumSay = () => OPEN ? `<small>3D 그림 <s>${won(C.그림)}</s> <strong>${won(half())}</strong></small></b><em>${C.세움터할인}% 할인</em>` : '<small>업체에 요청서랑 같이 보내시면 돼요</small></b>';
 function planBody() {
-  return `<div class="seum"><button class="w2" data-up="seum"><span class="th ph2">${mini()}</span><b>세움터나 구청 도면 올리기<small>3D 그림 <s>${won(C.그림)}</s> <strong>${won(half())}</strong></small></b><em>${C.세움터할인}% 할인</em></button><button class="hw" data-do="guide">세움터에서 무료로 받기${D.back}</button><p>${st(['구청이나 주민센터에서 종이로 받으셨으면 찍어서 올려주세요.', `건축물현황도${A.is('q0', 'shop') ? '' : '나 단위세대평면도'}라고 적혀 있으면 담당자가 확인하고 할인해요.`])}</p></div>
+  return `<div class="seum"><button class="w2" data-up="seum"><span class="th ph2">${mini()}</span><b>세움터나 구청 도면 올리기${seumSay()}</button><button class="hw" data-do="guide">세움터에서 무료로 받기${D.back}</button><p>${st(['구청이나 주민센터에서 종이로 받으셨으면 찍어서 올려주세요.', ...(OPEN ? [`건축물현황도${A.is('q0', 'shop') ? '' : '나 단위세대평면도'}라고 적혀 있으면 담당자가 확인하고 할인해요.`] : [])])}</p></div>
 <button class="w2" data-up="other"><span class="th ph1">${cap()}</span><b>다른 도면 올리기<small>${A.is('q0', 'shop') ? '캡처나 PDF도 돼요' : '캡처, PDF, 분양 책자도 돼요'}</small></b></button>${touchy ? `<button class="w2" data-up="cam"><span class="th ph2 cm">${D.cam}</span><b>카메라로 찍기<small>${A.is('q0', 'shop') ? '전에 쓰던 종이 도면이면' : '분양 책자 같은 종이 도면이면'}</small></b></button>` : ''}`;
 }
 function viewBody(q) {
@@ -212,7 +216,7 @@ function heartBody(q) {
 const tell = (l) => `<ul class="ag">${l.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`;
 const switchRow = (q) => `<button class="swr" role="switch" aria-checked="${A.on(q.id, q.toggle.v)}" data-do="toggle"><b>${q.toggle.t}<small>${q.toggle.s}</small></b><i></i></button>`;
 const num = (n, t) => `<h2><i>${n}</i>${t}</h2>`;
-const steps = (from = 0) => `<section class="pr stp"><h2>${from ? '이제 ' : ''}이렇게 진행돼요</h2><ol>${[['빅씨랩에 보내기', A.n(planId()) ? '도면도 함께 보내요' : '고르신 내용도 함께 보내요'], ['결제하기', C.결제], ['도면 확인하기', '새로 그린 도면이 맞는지 봐주세요'], ['그림 받기', C.고침]].slice(from).map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p class="src">${st(['도면은 현장을 아는 담당자가 직접 확인해요.', C.파일 + '.'])}</p></section>`;
+const steps = (from = 0) => `<section class="pr stp"><h2>${from ? '이제 ' : OPEN ? '' : '주문을 받기 시작하면 '}이렇게 진행돼요</h2><ol>${[['빅씨랩에 보내기', A.n(planId()) ? '도면도 함께 보내요' : '고르신 내용도 함께 보내요'], ['결제하기', C.결제], ['도면 확인하기', '새로 그린 도면이 맞는지 봐주세요'], ['그림 받기', C.고침]].slice(from).map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p class="src">${st(['도면은 현장을 아는 담당자가 직접 확인해요.', C.파일 + '.'])}</p></section>`;
 const VIEW = {
   /** KakaoTalk opened the page and cannot hand pictures to a chat: the same address is opened in the phone's own browser before anything is picked (WO-842) */
   out() {
@@ -220,26 +224,27 @@ const VIEW = {
   },
   cover() {
     const shop = A.is('q0', 'shop'), n = A.n(planId());
-    return `<section class="scr now full cvr" id="s-cover">${head(false).replace('</header>', `<div class="hs">${[['home', '집'], ['shop', '가게']].map(([v, t]) => `<button data-kind="${v}" class="${(v === 'shop') === shop ? 'on' : ''}" aria-pressed="${(v === 'shop') === shop}">${t}</button>`).join('')}</div></header>`)}<div class="main">${head1(`공사 끝나면 어떤 ${shop ? '가게가' : '집이'} 될지 3D&nbsp;그림으로 먼저 보세요`, [shop ? '도면이랑 좋아하는 스타일만 알려주세요.' : '욕실 하나만 고치셔도 돼요.'])}<div class="body cvb"><div class="cv"><img src="${I(shop ? 'p_rest_a' : 'p_opt_b')}" alt=""><em>주방 벽을 없앤 예시예요. AI로 만들었어요.</em><span class="pc">${cap()}</span></div>${fp()}</div><div class="foot"><div class="${n ? 'f1' : 'f2 rv'}">${n ? '<button class="btn" data-do="go">이어서 하기</button>' : `<button class="btn dk" data-do="noplan">도면이 없어요</button><button class="btn" data-do="go">${D.up}도면 올리기</button>`}</div><p class="who">${st(['빅씨랩은 인테리어 도면이랑 3D 이미지를 만드는 곳이에요.', '공사할 업체는 직접 고르시면 돼요.'])}</p>${kept() ? '<button class="wipe" data-do="wipe">모두 지우기</button>' : ''}</div></div></section>`;
+    const [h, p] = OPEN ? [`공사 끝나면 어떤 ${shop ? '가게가' : '집이'} 될지 3D&nbsp;그림으로 먼저 보세요`, shop ? '도면이랑 좋아하는 스타일만 알려주세요.' : '욕실 하나만 고치셔도 돼요.'] : ['업체에 보낼 견적 요청서, 무료로 만들어보세요', shop ? '업종이랑 고칠 곳만 고르시면 요청서가 그림 파일로 나와요.' : '욕실 하나만 고치셔도 돼요.'], say = C.공지 ? [p, C.공지] : [p];
+    return `${DEMO}<section class="scr now full cvr" id="s-cover">${head(false).replace('</header>', `<div class="hs">${[['home', '집'], ['shop', '가게']].map(([v, t]) => `<button data-kind="${v}" class="${(v === 'shop') === shop ? 'on' : ''}" aria-pressed="${(v === 'shop') === shop}">${t}</button>`).join('')}</div></header>`)}<div class="main">${head1(h, say)}<div class="body cvb"><div class="cv"><img src="${I(shop ? 'p_rest_a' : 'p_opt_b')}" alt=""><em>주방 벽을 없앤 예시예요. AI로 만들었어요.</em><span class="pc">${cap()}</span></div>${fp()}</div><div class="foot"><div class="${n ? 'f1' : 'f2 rv'}">${n ? '<button class="btn" data-do="go">이어서 하기</button>' : `<button class="btn dk" data-do="noplan">도면이 없어요</button><button class="btn" data-do="go">${D.up}도면 올리기</button>`}</div><p class="who">${st(['빅씨랩은 인테리어 도면이랑 3D 이미지를 만드는 곳이에요.', '공사할 업체는 직접 고르시면 돼요.'])}${OPEN ? '' : ` <a class="pvy" href="${BOT.privacy}" target="_blank" rel="noopener noreferrer">개인정보 안내</a>`}</p>${kept() ? '<button class="wipe" data-do="wipe">모두 지우기</button>' : ''}</div></div></section>`;
   },
   again() {
     const l = rows().filter((r) => !r.photos && !r.text && r.v != null).slice(0, 4);
-    return `<section class="scr now full" id="s-again">${head(false)}<div class="main">${head1('도면 받으셨어요?', [l.length ? '고르셨던 내용은 그대로 남아 있어요.' : '받으신 도면을 여기에 올려주세요.'])}<div class="body one0">${l.length ? `<ul class="ck3 kp">${l.map((r) => `<li><span>${r.k}</span><b>${r.pic?.length ? r.pic.map((p) => p.t).join(', ') : esc(r.v)}</b></li>`).join('')}</ul>` : ''}<div class="seum"><button class="w2" data-up="seum"><span class="th ph2">${mini()}</span><b>세움터나 구청 도면 올리고 이어서<small>3D 그림 <s>${won(C.그림)}</s> <strong>${won(half())}</strong></small></b><em>${C.세움터할인}% 할인</em></button><button class="hw" data-do="guide">세움터에서 받는 법 다시 보기${D.back}</button></div><button class="w2" data-up="other"><span class="th ph1">${cap()}</span><b>다른 도면 올리고 이어서<small>캡처, PDF, 분양 책자도 돼요</small></b></button></div><div class="foot"><div class="f2 eq"><button class="btn dk" data-do="noplan">도면 없이 하기</button><button class="btn dk" data-do="later">나중에 올릴게요</button></div></div></div></section>`;
+    return `<section class="scr now full" id="s-again">${head(false)}<div class="main">${head1('도면 받으셨어요?', [l.length ? '고르셨던 내용은 그대로 남아 있어요.' : '받으신 도면을 여기에 올려주세요.'])}<div class="body one0">${l.length ? `<ul class="ck3 kp">${l.map((r) => `<li><span>${r.k}</span><b>${r.pic?.length ? r.pic.map((p) => p.t).join(', ') : esc(r.v)}</b></li>`).join('')}</ul>` : ''}<div class="seum"><button class="w2" data-up="seum"><span class="th ph2">${mini()}</span><b>세움터나 구청 도면 올리고 이어서${seumSay()}</button><button class="hw" data-do="guide">세움터에서 받는 법 다시 보기${D.back}</button></div><button class="w2" data-up="other"><span class="th ph1">${cap()}</span><b>다른 도면 올리고 이어서<small>캡처, PDF, 분양 책자도 돼요</small></b></button></div><div class="foot"><div class="f2 eq"><button class="btn dk" data-do="noplan">도면 없이 하기</button><button class="btn dk" data-do="later">나중에 올릴게요</button></div></div></div></section>`;
   },
   plan() {
     const shop = A.is('q0', 'shop'), who = S.who || 'own', [t, p] = GUIDE.need[shop && who === 'rent' ? 'rents' : who];
-    return `<section class="scr rs now gdv" id="s-plan">${head(true)}${head1('세움터에서 도면 무료로 받기', [`이 도면을 올리시면 3D 그림이 ${won(C.그림)}에서 ${won(half())}이 돼요.`])}<div class="res"><div class="c1"><section class="pr wh3"><h2>도면 받으실 ${shop ? '가게는' : '집은'}</h2><div class="seg">${GUIDE.who[shop ? 'shop' : 'home'].map(([v, x]) => `<button data-who="${v}" class="${v === who ? 'on' : ''}" aria-pressed="${v === who}">${x}</button>`).join('')}</div><div class="nd"><b>${t}</b><p>${p}</p></div><dl><dt>드는 돈</dt><dd>0원</dd></dl></section>
-<section class="pr stp how3"><ol>${GUIDE.steps.map(([a, b, c], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${shop && c || b}</span></li>`).join('')}</ol></section></div><div class="c2"><section class="pr oth"><h2>다른 방법도 있어요</h2><p class="note">${st([`구청이나 주민센터에서 받으신 도면도 ${C.세움터할인}%&nbsp;할인돼요.`, '다른 도면이나 사진으로 맡기시면 할인은 없지만 받으시는 건 똑같아요.'])}</p><ul>${GUIDE.other[shop ? 'shop' : 'home'].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul><button class="btn w" data-do="noplan">도면 없이 하기</button></section><div class="bar"><a class="btn w" data-seum href="${BOT.seum}" target="_blank" rel="noopener noreferrer">세움터 열기</a><button class="btn" data-up="seum">받은 도면 올리기</button></div></div></div></section>`;
+    return `<section class="scr rs now gdv" id="s-plan">${head(true)}${head1('세움터에서 도면 무료로 받기', [OPEN ? `이 도면을 올리시면 3D 그림이 ${won(C.그림)}에서 ${won(half())}이 돼요.` : '받은 도면은 견적 요청서랑 같이 업체에 보내시면&nbsp;돼요.'])}<div class="res"><div class="c1"><section class="pr wh3"><h2>도면 받으실 ${shop ? '가게는' : '집은'}</h2><div class="seg">${GUIDE.who[shop ? 'shop' : 'home'].map(([v, x]) => `<button data-who="${v}" class="${v === who ? 'on' : ''}" aria-pressed="${v === who}">${x}</button>`).join('')}</div><div class="nd"><b>${t}</b><p>${p}</p></div><dl><dt>드는 돈</dt><dd>0원</dd></dl></section>
+<section class="pr stp how3"><ol>${GUIDE.steps.map(([a, b, c], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${shop && c || b}</span></li>`).join('')}</ol></section></div><div class="c2"><section class="pr oth"><h2>다른 방법도 있어요</h2><p class="note">${st(OPEN ? [`구청이나 주민센터에서 받으신 도면도 ${C.세움터할인}%&nbsp;할인돼요.`, '다른 도면이나 사진으로 맡기시면 할인은 없지만 받으시는 건 똑같아요.'] : ['다른 도면이나 사진으로도 요청서를 만드실 수&nbsp;있어요.'])}</p><ul>${GUIDE.other[shop ? 'shop' : 'home'].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul><button class="btn w" data-do="noplan">도면 없이 하기</button></section><div class="bar"><a class="btn w" data-seum href="${BOT.seum}" target="_blank" rel="noopener noreferrer">세움터 열기</a><button class="btn" data-up="seum">받은 도면 올리기</button></div></div></div></section>`;
   },
   paid() {
     const c = FLOWS[flowId()].paid, seum = planKind() === 'seum', cut = (im, t, s) => `<figure><img src="${I(im)}" alt=""><figcaption><b>${t}</b><span>${s}</span></figcaption></figure>`;
-    return `<section class="scr rs now pdv" id="s-paid">${head(true)}${head1(`<span class="wn">${won(price())}</span>으로 받으시는 네&nbsp;가지예요`, seum ? [`세움터나 구청 도면이라 ${won(C.그림)}에서 ${C.세움터할인}%&nbsp;할인한 금액이에요.`, `담당자가 확인했을 때 건축물현황도가 아니면 ${won(C.그림)}이에요.`] : ['공사 업체랑 이야기하실 때 보여주세요.', `결제하시기 전에 세움터나 구청 도면으로 바꾸시면 ${won(half())}이에요.`])}<div class="res"><div class="c1">
+    return `${DEMO}<section class="scr rs now pdv" id="s-paid">${head(true)}${!OPEN ? head1(`정식 오픈하면 네&nbsp;가지가 <span class="wn">${won(price())}</span>이에요`, [seum ? `올리신 도면이 세움터나 구청 도면이라 ${won(C.그림)}에서 ${C.세움터할인}%&nbsp;할인한 값이에요.` : `그때 세움터나 구청 도면을 올리시면 ${won(half())}이에요.`]) : head1(`<span class="wn">${won(price())}</span>으로 받으시는 네&nbsp;가지예요`, seum ? [`세움터나 구청 도면이라 ${won(C.그림)}에서 ${C.세움터할인}%&nbsp;할인한 금액이에요.`, `담당자가 확인했을 때 건축물현황도가 아니면 ${won(C.그림)}이에요.`] : ['공사 업체랑 이야기하실 때 보여주세요.', `결제하시기 전에 세움터나 구청 도면으로 바꾸시면 ${won(half())}이에요.`])}<div class="res"><div class="c1">
 <section class="lsw num"><div class="lsh">${num(1, `${c.we} 3D 그림 두&nbsp;장`)}</div><div class="cuts">${cut(c.a, '1안, 예산에 맞춘 그림', c.ca)}${cut(c.b, '2안, 원하시는 대로', c.cb)}</div><p class="cn">${st([`두&nbsp;장 다 같은 데서 본 모습이라 비교하기 쉬워요.`, `이 그림은 ${c.eg} 예시고 AI로 만들었어요.`])}</p></section>
 <section class="pr mt num">${num(2, '자재표')}<table><tr><th></th><th>1안</th><th>2안</th></tr>${c.mat.map(([a, x, y]) => `<tr><th>${a}</th><td>${x}</td><td>${y}</td></tr>`).join('')}</table>${c.matn ? `<p class="src">${c.matn}</p>` : ''}</section></div><div class="c2">
 <section class="pr gd num">${num(3, '확인할 곳을 표시한 도면')}<p class="note">${st(['예시 도면이에요. 파란 카메라가 있는 데서 본 모습을 그려요.', '빨간 번호는 업체랑 같이 확인하세요.'])}</p>${D[c.plan]}<ol>${c.pins.map(([a, x], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${x}</span></li>`).join('')}</ol><p class="src">실제 크기랑 벽 구조는 공사 전에 현장에서 꼭 확인해야 해요.</p></section>
 <section class="pk op num"><div class="bl pg"><img src="${I(c.b)}" alt="">${D[c.mini]}<i></i><i></i><i></i></div><div>${num(4, '업체에 보낼 한 장')}<p class="note">${st(['그림이랑 도면, 자재표가 한&nbsp;장에 있어요.', '1안, 2안이라고만 적어서 예산은 안&nbsp;보여요.'])}</p></div></section>
-${steps()}<section class="pr ld"><h2>나중에 추가로 맡기시면 내신 ${won(price())}을 빼고 계산해요</h2><ul>${c.more.map(([a, x, k]) => [a, x || C.방구성, k]).map(([a, b, k]) => `<li><span>${a}${b ? `<small>${b}</small>` : ''}</span><b class="n">${won({ room: C.방, home: C.집30평대, shop: C.가게 }[k])}</b></li>`).join('')}</ul>${c.more.some((x) => x[2] === 'room') ? `<p class="note">${C.방차이.replace('90,000원', won(C.방))}</p>` : ''}</section>
-<div class="bar bb1"><p>담당자가 확인한 뒤 카톡이나 전화로 연락드릴게요.</p><button class="btn" data-do="order">빅씨랩에 맡기기</button></div></div></div></section>`;
+${steps()}<section class="pr ld"><h2>${OPEN ? '나중에 추가로 맡기시면' : '그림을 받으신 다음에 추가로 맡기시면'} 내신 ${won(price())}을 빼고 계산해요</h2><ul>${c.more.map(([a, x, k]) => [a, x || C.방구성, k]).map(([a, b, k]) => `<li><span>${a}${b ? `<small>${b}</small>` : ''}</span><b class="n">${won({ room: C.방, home: C.집30평대, shop: C.가게 }[k])}</b></li>`).join('')}</ul>${c.more.some((x) => x[2] === 'room') ? `<p class="note">${C.방차이.replace('90,000원', won(C.방))}</p>` : ''}</section>
+<div class="bar bb1">${OPEN ? '<p>담당자가 확인한 뒤 카톡이나 전화로 연락드릴게요.</p><button class="btn" data-do="order">빅씨랩에 맡기기</button>' : `<p>시연 중이라 아직 주문을 받지 않아요.</p><a class="btn" href="${BOT.askDemo}" target="_blank" rel="noopener noreferrer">카톡으로 물어보기</a>`}</div></div></div></section>`;
   },
   order() {
     const c = FLOWS[flowId()].paid, o = S.o || {}, r = rows(), style = r.find((x) => x.k === '원하는 스타일'), cash = r.find((x) => x.secret), up = shots(planId()), rm = room(), love = shots(heartId());
@@ -257,7 +262,7 @@ ${steps()}<section class="pr ld"><h2>나중에 추가로 맡기시면 내신 ${w
 };
 const heartId = () => planId() === 'g1' ? 'ch' : 'sh', sizeId = () => planId() === 'g1' ? 'gx' : 'px', room = () => A.dk(planId()) ? shots(sizeId()) : [];
 /** where an order goes. Only the real site talks to the real intake; a test page talks to 127.0.0.1; a preview sends nothing */
-const DEST = /(^|\.)bigclab\.com$/.test(location.hostname) ? BOT.send : location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8731/request' : '';
+const DEST = !OPEN ? '' : /(^|\.)bigclab\.com$/.test(location.hostname) ? BOT.send : location.hostname === '127.0.0.1' ? 'http://127.0.0.1:8731/request' : '';
 const NOTE = { seum: '건축물현황도', other: '다른 도면', '': '도면 없음' };
 /** the words that go with an order: everything picked, never the address or the phone number for contractors */
 function orderText() {
@@ -269,6 +274,7 @@ function orderText() {
 }
 let busy = false;
 async function sendOrder() {
+  if (!OPEN) return;
   const er = $('.er'), bad = (t, el) => { er.textContent = t; er.hidden = false; el?.focus(); er.scrollIntoView({ block: 'center' }); };
   const reply = (S.o?.reply || '').trim(), files = [];
   if (!A.n(planId()) && !room().length && !say(sizeId())) return ask(`<h2>도면이나 사진이 있어야 그릴 수 있어요</h2><p>도면이 없으시면 방 사진이랑 크기만 알려주셔도 돼요.</p>${two(no(), '<button class="btn" data-r="ok">올리러 가기</button>')}`).then(([r]) => { if (r === 'ok') { S.ret = 'order'; go(planId(), { edit: true }); } });
@@ -307,9 +313,9 @@ function result() {
   const avg = f.avg ? `<section class="pr av"><h2>${f.avg.h}</h2><p class="note">${st([...(n ? [`${n}평이면 ${Math.round(f.avg.per * n).toLocaleString('ko')}만&nbsp;원쯤이에요.`] : []), f.avg.rest])}</p><ul>${f.avg.list.map(([a, b]) => `<li><span>${a}</span><b class="n">${b}만</b></li>`).join('')}</ul><p class="src">${st(f.avg.src)}</p></section>` : '';
   const rate = f.price ? `<section class="pr"><h2>도배 금액은 이렇게 비교해보세요</h2><p class="note">${st(['1㎡(약&nbsp;0.3평)당 금액이에요.', '낮은 금액은 재료값이랑 인건비만, 높은 금액은 업체 이윤이랑 관리비까지 넣은 거예요.', '부가세는 빠져&nbsp;있어요.'])}</p><ul><li><span>벽 도배</span><b class="n">10,500~20,800원</b></li><li><span>천장 도배</span><b class="n">12,500~25,200원</b></li><li><span>헌 벽지 뜯기</span><b class="n">2,400~5,300원</b></li></ul><p class="ex">견적서에 벽 도배 150㎡라고 적혀 있으면 약&nbsp;158만~312만&nbsp;원이에요.</p><p class="src">${st(['나라에서 쓰는 공사비 기준으로 계산했어요.', '2026년 표준품셈, 하반기 인건비, 조달청 자재값이에요.', '벽지는 비닐벽지 값이라 합지 견적에는 안&nbsp;맞아요.'])}</p></section>` : '';
   return `<section class="scr rs now" id="s-done">${head(true)}${head1('견적 요청서 다 만들었어요', ['업체 두세 군데에 같은 요청서를 보내고 견적&nbsp;받아보세요.'])}<div class="res"><div class="c1">
-<section class="lsw hr"><div class="hero"><img src="${I(f.hero(A))}" alt=""><p><b>${sure ? val(f.hint, A) || '고르신 거랑 제일 비슷한 사진이에요' : '예시 사진이에요'}</b><span>AI로 만들었어요</span></p></div><div class="nx"><p><b>이 스타일로 ${A.is('q0', 'shop') ? '우리 가게를' : flowId() === 'bath' ? '우리 집 욕실을' : '우리 집을'} 그려드릴까요?</b>${st(['예산에 맞춘 그림 한&nbsp;장, 원하시는 걸 다 넣은 그림 한&nbsp;장이에요.'])}</p><button class="btn w" data-do="paid"><span class="n">${won(price())}</span>에 뭐가 들어 있는지 보기</button></div></section><section class="lsw"><div class="lsh"><h2>견적 요청서</h2><button class="fx" data-do="fix">${fixing ? '다 고쳤어요' : '수정하기'}</button></div><ul class="ls">${li}</ul></section></div><div class="c2">
+<section class="lsw hr"><div class="hero"><img src="${I(f.hero(A))}" alt=""><p><b>${sure ? val(f.hint, A) || '고르신 거랑 제일 비슷한 사진이에요' : '예시 사진이에요'}</b><span>AI로 만들었어요</span></p></div><div class="nx"><p><b>이 스타일로 ${A.is('q0', 'shop') ? '우리 가게를' : flowId() === 'bath' ? '우리 집 욕실을' : '우리 집을'} ${OPEN ? '그려드릴까요?' : '그린 3D 그림도 준비&nbsp;중이에요'}</b>${st([OPEN ? '예산에 맞춘 그림 한&nbsp;장, 원하시는 걸 다 넣은 그림 한&nbsp;장이에요.' : '주문은 아직 안&nbsp;받아요.'])}</p><button class="btn w" data-do="paid">${OPEN ? `<span class="n">${won(price())}</span>에 뭐가 들어 있는지 보기` : '어떤 그림인지 보기'}</button></div></section><section class="lsw"><div class="lsh"><h2>견적 요청서</h2><button class="fx" data-do="fix">${fixing ? '다 고쳤어요' : '수정하기'}</button></div><ul class="ls">${li}</ul></section></div><div class="c2">
 <section class="ms"><h2>${f.see.h}</h2><p>${f.see.p}</p><ul>${val(f.miss, A).map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section>
-${rate}${avg}<section class="sv"><p class="note">${st(['고르신 내용이랑 사진은 지금 쓰시는 기기에만 저장돼요.', '빅씨랩에 맡기실 때만 저희에게 보내요.'])}</p><button class="wipe" data-do="wipe">모두 지우기</button></section>
+${rate}${avg}<section class="sv"><p class="note">${st(['고르신 내용이랑 사진은 지금 쓰시는 기기에만 저장돼요.', OPEN ? '빅씨랩에 맡기실 때만 저희에게 보내요.' : '빅씨랩으로는 전송되지 않아요.'])}</p><button class="wipe" data-do="wipe">모두 지우기</button></section>
 <div class="bar"><p>${st(['업체에는 카톡으로 직접 보내시면&nbsp;돼요.', '여기까지 무료예요. 업체용에는 예산이 빠져&nbsp;있어요.'])}</p><button class="btn w" data-do="family">${A.is('q0', 'shop') ? '나에게' : '가족에게'} 보내기</button><button class="btn" data-do="shop">업체에 보내기</button></div></div></div></section>`;
 }
 const left = () => extras().filter((x) => !x.val);
@@ -434,7 +440,7 @@ app.addEventListener('click', async (e) => {
     toggle: () => { const a = S.a[id] = { ...S.a[id] }; delete a.dk; if (a.off) delete a.off; else a.off = 1; if (!Object.keys(a).length) delete S.a[id]; changed(); draw(true); },
     go: () => go(A.n(planId()) ? path().find((x) => !answered(x)) || 'done' : planId()), guide: () => go('plan'), order: () => go('order'), paid: () => go('paid'), sheet: () => go('done'), sendorder: sendOrder,
     noplan: async () => { const p = planId(), at = S.edit || full(); // a plan that is there is never thrown away without asking
-      if (A.n(p)) { const [r] = await ask(`<h2>올리신 도면을 지울까요?</h2><p>도면 없이 하시면 ${A.is('q0', 'shop') ? '가게' : '방'} 사진이랑 크기로 그려요.</p>${two(no('그대로 둘게요'), '<button class="btn" data-r="ok">도면 지우기</button>')}`); if (r !== 'ok') return; }
+      if (A.n(p)) { const [r] = await ask(`<h2>올리신 도면을 지울까요?</h2><p>${OPEN ? '도면 없이 하시면' : '지우시면'} ${A.is('q0', 'shop') ? '가게' : '방'} 사진이랑 크기${OPEN ? '로 그려요' : '만 요청서에 들어가요'}.</p>${two(no('그대로 둘게요'), '<button class="btn" data-r="ok">도면 지우기</button>')}`); if (r !== 'ok') return; }
       S.a[p] = { dk: 1 }; Store.setPhotos(`${p}:my`, []); changed(); go(sizeId(), { edit: at }); },
     later: () => { const p = planId(); if (!S.a[p]) { S.a[p] = { dk: 1 }; S.a[sizeId()] = { dk: 1 }; } changed(); go(path().find((x) => !answered(x)) || 'done'); },
     replan: () => { const was = S.at === 'order'; if (was) S.ret = 'order'; go(planId(), { edit: was || S.edit }); }, edit: () => { fixing = true; go('done'); },

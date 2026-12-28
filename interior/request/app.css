@@ -90,3 +90,8 @@ dialog .two{margin-top:14px}dialog .one1{display:grid;gap:8px;margin-top:14px}
  .now .ck3 .fd,.now .frm .fd{border-radius:0;padding:10px 0}.scr.now .b1h{grid-template-columns:1fr 1fr 2fr}.scr.now .b1h .ho{grid-column:1/4}.scr.now .b1h .o:last-child{grid-column:3}.gdv.now .bar,.pdv.now .bar{position:static}
  .now .fp em{font-size:15px}
 }
+/* WO-847: the demo mark. Same shape as 홍보/호스팅/demo_mark.py on /interior/app/, /check/, /work/ */
+.dmo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:0;padding:6px 16px;font-size:14px;line-height:1.4;border-bottom:1px solid var(--line)}.dmo b{flex:none;font-weight:500;font-size:13px;line-height:22px;padding:0 8px;border-radius:6px;box-shadow:inset 0 0 0 1px currentColor;white-space:nowrap}
+.board .dmo+.scr.now{min-height:calc(100dvh - 40px)}.seum .w2:not(:has(em)) b{padding-top:0}.pvy{color:inherit;display:inline-block;padding:11px 0;margin:-11px 0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.bar a.btn{display:flex;align-items:center;justify-content:center}
+@media (min-width:900px){.board .dmo+.scr.full.now{height:calc(100dvh - 40px);min-height:720px}}
+@media (min-width:900px){.board .dmo+.scr.now .foot .who{display:block;order:-1;margin:0;font-size:15px}}
