@@ -98,9 +98,9 @@ const d = seg(p, ...T.title4), h = pp.querySelector('.zcap'); h.style.opacity = 
 }
 
 function stills() {
-const s = tall.matches ? 'm' : 'd', q = M[s], box = $('z-stills'); if (box.dataset.k !== s) { box.dataset.k = s; box.innerHTML = `<figure class="zsh" data-tone="light"><div class="zbox"><img src="${base + q.plan}" alt="34평 아파트 평면도"></div><h2 class="zcap">도면 한 장에서</h2></figure>
-<figure class="zsh" data-tone="dark"><div class="zbox"><img src="${base}seq/${s}/${String(q.wall).padStart(3, '0')}.webp" alt="도면 위에 벽이 선 모습"></div><div class="zveil"></div><h2 class="zcap">벽이 서고</h2></figure>
-<figure class="zsh" data-tone="dark"><div class="zbox"><div class="zpan"${s === 'm' ? ` style="transform:translateX(${(-q.pan * .78 / q.panWidth * 100).toFixed(2)}%)"` : ''}><img src="${base + q.lights.files.at(-1)}" alt="${s === 'm' ? '식탁과 주방에' : '거실과 식탁, 주방에'} 불이 켜진 단면"></div></div><h2 class="zcap">불이 켜지고</h2></figure>
+const s = tall.matches ? 'm' : 'd', q = M[s], box = $('z-stills'); if (box.dataset.k !== s) { box.dataset.k = s; box.innerHTML = `<figure class="zsh" data-tone="light"><div class="zbox"><img src="${base + q.plan}" alt="34평 아파트 평면도"></div><h2 class="zcap">도면</h2></figure>
+<figure class="zsh" data-tone="dark"><div class="zbox"><img src="${base}seq/${s}/${String(q.wall).padStart(3, '0')}.webp" alt="도면 위에 벽이 선 모습"></div><div class="zveil"></div><h2 class="zcap">3D 모델링</h2></figure>
+<figure class="zsh" data-tone="dark"><div class="zbox"><div class="zpan"${s === 'm' ? ` style="transform:translateX(${(-q.pan * .78 / q.panWidth * 100).toFixed(2)}%)"` : ''}><img src="${base + q.lights.files.at(-1)}" alt="${s === 'm' ? '식탁과 주방에' : '거실과 식탁, 주방에'} 불이 켜진 단면"></div></div><h2 class="zcap">투시도</h2></figure>
 <figure class="zsh" data-tone="light"><div class="zpaper">${paper(s)}</div></figure>`; }
 const e = box.querySelector('.zpaper'); const l = lay(e.clientWidth, e.clientHeight, s === 'm'), G = { ...frame(e.clientWidth, e.clientHeight, s === 'm'), low: l.low }; box.querySelectorAll('.zbox').forEach((b, i) => aim(b, cam([0, .27, 1][i], G))); dress(e, l);
 }

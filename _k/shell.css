@@ -1,5 +1,5 @@
 /* made by frame.py from site.css: do not edit */
-@font-face{font-family:'bigC Shell KR';font-weight:400 700;font-display:swap;src:url(fonts/sans-v.4ad45681.woff2) format('woff2')}
+@font-face{font-family:'bigC Shell KR';font-weight:400 700;font-display:swap;src:url(fonts/sans-v.1384dd6f.woff2) format('woff2')}
 .k-sh.k-sh.k-sh{all:revert;display:contents;text-align:left;text-transform:none;text-indent:0;letter-spacing:normal;word-spacing:normal;white-space:normal;visibility:visible;font-variant:normal;-webkit-text-size-adjust:100%}
 .k-sh.k-sh.k-sh :where(:not(svg,svg *)){all:revert}
 .k-sh.k-sh.k-sh{--ink:#191f28;--mut:#56616a;--sub:#333d4b;--mu2:#5b6573;--line:#e1e5e8;--line2:#c9d0d5;--bg:#fff;--band:#f2f4f6;--desk:#e9ecef;--card:#fff;--acc:#0b7a6e;--accbg:#0b7a6e;--btn:#191f28;--btnt:#fff;--ct:#191f28;--ctl:#3a434d;--red:#c22d2d;--ease:cubic-bezier(.22,.8,.24,1);--hh:68px;color-scheme:light}
@@ -102,6 +102,8 @@ body.k-lock{overflow:hidden}
 .k-sh.k-sh.k-sh footer .w{display:block}
 .k-sh.k-sh.k-sh footer nav div{gap:0 14px}
 .k-sh.k-sh.k-sh footer p{text-align:left;margin-top:4px}
+.k-sh.k-sh.k-sh footer .dt{display:none}
+.k-sh.k-sh.k-sh footer p .nb{display:block}
 }
 @media(max-width:374px){
 .k-sh.k-sh.k-sh h1{font-size:25px}
@@ -134,8 +136,8 @@ html{scroll-padding-top:89px}
 /* tablets: wide tables and cards scroll or shrink inside their own box, so the page (and the header) never slides sideways */
 @media(min-width:721px) and (max-width:1060px){.n5 .c-out{min-width:0;overflow-x:auto}.n5 .nmn section{min-width:0}.n5 .e-k .f-dl{grid-template-columns:repeat(3,minmax(0,1fr))}.k-sh[data-k=ph]~* .ilist{margin-inline:0;padding-inline:0}}
 /* privacy page only followed the system setting: let the light/dark button move its text and cards too */
-:root[data-theme=light]:has(.k-sh[data-k=privacy]){--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#4e5968;--line:#e5e8eb;--acc:#1b64da}
-:root[data-theme=dark]:has(.k-sh[data-k=privacy]){--bg:#101215;--card:#1b1e23;--ink:#eceef1;--sub:#a9b1bc;--line:#2c3138;--acc:#6ea8ff}
+:root[data-theme=light]:has(.k-sh[data-k=privacy]){--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#4e5968;--line:#e5e8eb;--acc:#0b7a6e}
+:root[data-theme=dark]:has(.k-sh[data-k=privacy]){--bg:#101215;--card:#1b1e23;--ink:#eceef1;--sub:#a9b1bc;--line:#2c3138;--acc:#4fc1ae}
 @media(min-width:721px) and (max-width:960px){.n5 .e-k .f-dl{grid-template-columns:1fr}}
 /* English names are longer: between phone and PC the price goes under the name */
 @media(min-width:761px) and (max-width:1100px){.k-sh.k-sh.k-sh[lang=en] .pan li a{display:block;padding:11px 0}.k-sh.k-sh.k-sh[lang=en] .pan li span{display:block;white-space:normal}}

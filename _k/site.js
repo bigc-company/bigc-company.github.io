@@ -143,7 +143,7 @@ const go = (i, now) => { p = clamp(i); aim = now ? 0 : performance.now() + 1500;
 const draw = () => {
 sh.dataset.s = s; cn.dataset.c = s; own();
 st.it.forEach((x, i) => { const g = $('img', x), u = `${src(i, 900)} 900w, ${src(i)} ${i ? 1600 : 1440}w`; if (g.getAttribute('srcset') !== u) { g.srcset = u; g.src = src(i, 900); } g.alt = name(i); });
-$$('button[data-s]', sh).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s))); $('#capn').textContent = `가상 현장 · ${N[s]}`.replace(' ·', '\u00a0·'); $('#pdf').href = pdf();
+$$('button[data-s]', sh).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s))); $('#capn').textContent = `샘플 현장 · ${N[s]}`.replace(' ·', '\u00a0·'); $('#pdf').href = pdf();
 };
 const site = (k, i) => { s = k; draw(); go(i, true); };
 co.value = coName(); if (co.value) window.kFace();
@@ -182,7 +182,7 @@ if ('IntersectionObserver' in window) { const io = new IntersectionObserver((e) 
 const f = $('form.ask');
 if (f) {
 const MAX = 20 * 1048576, API = 'https://bigc-intake.bigc-intake.workers.dev/request', err = $('.err', f), send = $('[type=submit]', f), fi = f.elements.file, nm = $('.file span', f), nm0 = nm.innerHTML, pk = $('.file b', f), pk0 = pk.textContent, clr = $('.clr', f), SEND = send.textContent;
-const KIND = { bundle: ['제안서 묶음', ['도면', '3D 렌더']], private: ['내역서', ['물량산출']], quantity: ['물량표', ['물량산출']], app: ['인테리어 프로그램', ['물량산출']], ask: ['상담 뒤 정함', ['도면']] };   // the Worker takes four kinds of work only
+const KIND = { bundle: ['제안서 묶음', ['도면', '3D 렌더']], private: ['내역서', ['물량산출']], quantity: ['물량 산출서', ['물량산출']], app: ['인테리어 프로그램', ['물량산출']], ask: ['상담 뒤 정함', ['도면']] };   // the Worker takes four kinds of work only
 const er = $('.er', f);   // the line under the contact field
 const fail = (m, chat, fld) => { if (fld) { er.textContent = m; er.hidden = false; fld.setAttribute('aria-invalid', 'true'); fld.focus(); return; } err.hidden = false; $('p', err).textContent = m; $('a', err).hidden = !chat; err.focus(); };
 const ok = () => { err.hidden = er.hidden = true; $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid')); };
@@ -223,7 +223,7 @@ const c = new AbortController(), to = setTimeout(() => c.abort(), 90000), again 
 fetch(API, { method: 'POST', body: fd, signal: c.signal }).then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && j.ok, j }))).then(({ ok: y, j }) => {
 clearTimeout(to);
 if (!y) return again({ too_big: '파일이 20MB를 넘습니다. 오픈채팅으로 보내 주십시오.', bad_type: 'PDF, DWG, 사진, 엑셀, 압축 파일로 보내 주십시오.', too_many_files: '파일을 나누어 보내시거나 오픈채팅으로 보내 주십시오.', too_many: '잠시 뒤에 다시 보내 주십시오.' }[j.error] || '전송이 되지 않았습니다. 오픈채팅으로 보내 주시면 바로 확인합니다.', j.error !== 'too_many');
-f.innerHTML = `<div class="done" tabindex="-1" role="status"><h3>받았습니다</h3><p class="mut">담당자가 남겨 주신 연락처로 회신드립니다.</p>${j.file === 'failed' ? `<p>글은 받았고 파일은 오픈채팅으로 한 번 더 보내 주십시오.</p><a class="btn l" href="${KAKAO}" target="_blank" rel="noopener">오픈채팅 열기</a>` : ''}</div>`; $('.done', f).focus();
+f.innerHTML = `<div class="done" tabindex="-1" role="status"><h3>받았습니다</h3><p class="mut">담당자가 남겨 주신 연락처로 답변드립니다.</p>${j.file === 'failed' ? `<p>글은 받았고 파일은 오픈채팅으로 한 번 더 보내 주십시오.</p><a class="btn l" href="${KAKAO}" target="_blank" rel="noopener">오픈채팅 열기</a>` : ''}</div>`; $('.done', f).focus();
 }).catch(() => { clearTimeout(to); again('전송이 되지 않았습니다. 오픈채팅으로 보내 주시면 바로 확인합니다.', true); });
 });
 }
