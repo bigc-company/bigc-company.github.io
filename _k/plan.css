@@ -131,3 +131,6 @@
 .pln .qseg b{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.pln .qsh,.pln .qmg{transition:none}}
+button.lk{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:inherit}
+dialog.v .ask1{margin:0;padding:0 16px;text-align:center;font-size:15px;line-height:1.5}
+dialog.v .ask1 a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}

@@ -16,6 +16,6 @@ const t = new URLSearchParams(location.search).get('t'); pick(/^[0-4]$/.test(t |
 const kind = (x) => (x.dataset.k === 'x_req' ? 'f' : x.dataset.k[0]), all = $$('[data-k]', gs), num = (x) => +x.dataset.k.slice(1);
 $$('button[data-k]', gs).forEach((b) => b.addEventListener('click', () => {
 const l = all.filter((x) => kind(x) === kind(b)); if ('ab'.includes(kind(b))) l.sort((x, y) => num(x) - num(y));
-window.kView(l.map((x) => [x.dataset.src, x.dataset.name, x.dataset.k === 'a1' ? window.kCo() : '', 'home', '']), l.indexOf(b), kind(b) === 'a' ? '/go/pdf-home/' : '');
+window.kView(l.map((x) => [x.dataset.src, x.dataset.name, x.dataset.k === 'a1' ? window.kCo() : '', 'home', '']), l.indexOf(b), 'ab'.includes(kind(b)));
 }));
 })();

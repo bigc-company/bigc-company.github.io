@@ -115,13 +115,14 @@ t.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, 
 
 const v = $('dialog.v');
 if (v) {
-let list = [], cur = 0, all = ''; const box = $('.im', v), zm = $('.zm', v), im = $('.im img', v), co = $('.im .co', v), dl = $('.pdf', v);
+let list = [], cur = 0, book = false; const box = $('.im', v), zm = $('.zm', v), im = $('.im img', v), co = $('.im .co', v), dl = $('.pdf', v), f1 = $('.from1', v), end = $('.ask1', v);
 const fit = () => { if (v.open && list[cur] && list[cur][2]) window.kName(co, list[cur][2], im.clientWidth); };
 const zoom = (on) => { box.classList.toggle('z', on); zm.setAttribute('aria-pressed', String(on)); zm.textContent = on ? '작게' : '더 크게'; fit(); };
 zm.addEventListener('click', () => zoom(!box.classList.contains('z'))); im.addEventListener('click', () => zoom(!box.classList.contains('z')));
-const show = (i) => { zoom(false); box.scrollTo(0, 0); cur = (i + list.length) % list.length; const [src, name, , c, own] = list[cur], f = own || all; if (!f && document.activeElement === dl) $('.x', v).focus(); dl.hidden = !f; if (f) dl.href = f; else dl.removeAttribute('href'); co.textContent = ''; co.dataset.c = c || 'home'; im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; if (im.complete && im.naturalWidth) fit(); };
+const show = (i) => { zoom(false); box.scrollTo(0, 0); cur = (i + list.length) % list.length; const [src, name, , c, f] = list[cur]; if (f1) f1.hidden = !book || !cur; if (end) { end.hidden = !book; end.style.visibility = cur === list.length - 1 ? '' : 'hidden'; } if ((!f && document.activeElement === dl) || (!cur && document.activeElement === f1)) $('.x', v).focus(); dl.hidden = !f; if (f) dl.href = f; else dl.removeAttribute('href'); co.textContent = ''; co.dataset.c = c || 'home'; im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; if (im.complete && im.naturalWidth) fit(); };
 im.addEventListener('load', fit); addEventListener('resize', fit);
-window.kView = (l, i, pdf) => { list = l; all = pdf || ''; v.showModal(); show(i); };
+window.kView = (l, i, isBook) => { list = l; book = !!isBook; v.showModal(); show(i); };
+if (f1) f1.addEventListener('click', () => show(0)); if (end) $('a', end).addEventListener('click', () => v.close());
 $('.pv', v).addEventListener('click', () => show(cur - 1)); $('.nx', v).addEventListener('click', () => show(cur + 1));
 $('.x', v).addEventListener('click', () => v.close()); v.addEventListener('click', (e) => { if (e.target === v) v.close(); });
 let x0 = 0, y0 = 0; box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -136,9 +137,10 @@ const N = { food: '곰탕집 14.9평', shop: '미용실 14평', mill: '섬유 �
 const T0 = ['표지', '현장과 요청', '핵심 제안', '평면도', '입면과 단면', 'A안과 B안', '자재', '낮과 저녁', '예산과 다음 순서'], TN = JSON.parse(sv.dataset.names), tt = () => TN[s] || T0;   // page names of the two apartment books: plan.py
 const sh = $('.sh'), co = $('#co'), cn = $('.co', sv), at = $('.sna span', sh), pv = $('.sna .pv', sh), nx = $('.sna .nx', sh), key = (h) => (N[h.slice(1)] ? h.slice(1) : ''), clamp = (i) => Math.min(tt().length - 1, Math.max(0, i));
 let s = 'home', p = 0, raf = 0, aim = 0;   // aim: until then the scroll does not set the page number back, so quick clicks on "next" keep counting
-const src = (i, w) => `/_k/img/s_${s}${i + 1}_${w || (i ? 1600 : 1440)}.webp`, pdf = () => `/go/pdf-${s}/`, name = (i) => `${N[s]} 제안서 ${i + 1}쪽 ${tt()[i]}`;
+const src = (i, w) => `/_k/img/s_${s}${i + 1}_${w || (i ? 1600 : 1440)}.webp`, name = (i) => `${N[s]} 제안서 ${i + 1}쪽 ${tt()[i]}`;
 const own = () => window.kName(cn, co.value.trim() || DEF);
-const st = window.kStrip(sv, null, (el) => window.kView(tt().map((x, i) => [src(i), name(i), i || s === 'big' ? '' : window.kCo(), s]), st.it.indexOf(el), s === 'big' ? '' : pdf()));
+const read = (i) => window.kView(tt().map((x, i) => [src(i), name(i), i || s === 'big' ? '' : window.kCo(), s]), i, true);
+const st = window.kStrip(sv, null, (el) => read(st.it.indexOf(el)));
 window.kCo = () => co.value.trim() || DEF;
 const mark = () => {   // the page in the middle; the ones beside it are fetched ahead
 at.textContent = `${p + 1} / ${tt().length} · ${tt()[p]}`.replace(' ·', '\u00a0·'); pv.disabled = !p; nx.disabled = p === tt().length - 1;
@@ -147,9 +149,9 @@ st.it.forEach((x, i) => { x.tabIndex = i === p ? 0 : -1; if (Math.abs(i - p) < 3
 const go = (i, now) => { p = clamp(i); aim = now ? 0 : performance.now() + 1500; st.to(st.it[p], now); mark(); };
 const draw = () => {
 sh.dataset.s = s; cn.dataset.c = s; own();
-sv.setAttribute('aria-label', `제안서 견본 ${tt().length}쪽. 옆으로 넘겨 보실 수 있습니다`); cn.hidden = $('#pdf').hidden = s === 'big';
+sv.setAttribute('aria-label', `제안서 견본 ${tt().length}쪽. 옆으로 넘겨 보실 수 있습니다`); cn.hidden = s === 'big';
 st.it.forEach((x, i) => { x.hidden = i >= tt().length; if (x.hidden) return; const g = $('img', x), u = `${src(i, 900)} 900w, ${src(i)} ${i ? 1600 : 1440}w`; if (g.getAttribute('srcset') !== u) { g.srcset = u; g.src = src(i, 900); } g.alt = name(i); });
-$$('button[data-s]', sh).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s))); $('#capn').textContent = `샘플 현장 · ${N[s]}`.replace(' ·', '\u00a0·'); $('#pdf').href = pdf();
+$$('button[data-s]', sh).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s))); $('#capn').textContent = `샘플 현장 · ${N[s]}`.replace(' ·', '\u00a0·');
 };
 const site = (k, i) => { s = k; draw(); go(i, true); };   // go() clamps to the pages of that book
 co.value = coName(); if (co.value) window.kFace();
@@ -164,6 +166,8 @@ sv.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() =
 addEventListener('hashchange', () => { const k = key(location.hash); if (k) { site(k, 0); scrollTo(0, 0); } });
 addEventListener('resize', () => { own(); st.to(st.it[p], true); });
 site(key(location.hash) || 'home', (+q.get('p') || 1) - 1);
+$('#pdf').addEventListener('click', () => read(0));
+if (q.get('read')) read(0);   // the old file links (/go/pdf-*) land here with the book open
 }
 
 const bids = $('.bids');
