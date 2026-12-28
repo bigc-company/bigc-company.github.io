@@ -1,4 +1,4 @@
-/* bigC company showroom shell (173)(174)(182): one inquiry sheet on every page + brand link to the hub.
+/* Bigclab showroom shell (173)(174)(182): one inquiry sheet on every page + brand link to the hub.
    (182) H3: no floating 「문의하기」 button any more — each page opens the sheet from its own header / phone bar / step buttons.
    Injected by build_site.py as  <script src="/_s/config.js"></script><script src="/_s/shell.js" data-trade="…" data-region="ph|vn" data-page="hub|golf|…" defer></script>
    - Shadow DOM: the approved drafts' CSS and ours never touch each other.
@@ -39,7 +39,7 @@
     zalo: { n: '잘로', b: 'Z', c: '#0068FF', v: (x) => x.phone, href: (x) => 'https://zalo.me/' + digits(x.phone), copy: true },
     sms: { n: '문자', i: 'sms', v: (x) => (touch ? x.phone : ''), href: (x, t) => 'sms:+' + digits(x.phone) + '?&body=' + encodeURIComponent(t), fill: true },
     tel: { n: '전화', i: 'tel', v: (x) => x.phone, href: (x) => 'tel:+' + digits(x.phone), call: true },
-    email: { n: '메일', i: 'mail', v: (x) => x.addr, href: (x, t) => 'mailto:' + x.addr + '?subject=' + encodeURIComponent('[bigC company 문의] ' + (st.trade || '프로그램')) + '&body=' + encodeURIComponent(t), fill: true },
+    email: { n: '메일', i: 'mail', v: (x) => x.addr, href: (x, t) => 'mailto:' + x.addr + '?subject=' + encodeURIComponent('[빅씨랩 문의] ' + (st.trade || '프로그램')) + '&body=' + encodeURIComponent(t), fill: true },
   };
   const ORDER = REGION === 'vn'
     ? ['kakao', 'zalo', 'email', 'telegram', 'whatsapp', 'viber', 'tel', 'sms', 'messenger']
@@ -282,7 +282,7 @@ details .routes{margin-top:4px}
   const syncChips = () => root.querySelectorAll('.chips[data-k]').forEach((box) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === st[box.dataset.k] ? 'true' : 'false')));
 
   const compose = () => [
-    '안녕하십니까. bigC company 쇼룸을 보고 문의드립니다.',
+    '안녕하십니까. 빅씨랩 쇼룸을 보고 문의드립니다.',
     st.trade && '업종: ' + st.trade,
     st.stage && '보고 온 단계: ' + st.stage + (st.price ? ' (' + st.price + ')' : ''),
     st.want && '원하는 것: ' + st.want,
@@ -416,7 +416,7 @@ details .routes{margin-top:4px}
     const vB = chipsQ('via', VIA.map((v) => v.k), () => { field(); rIn.removeAttribute('aria-invalid'); setTimeout(() => rIn.focus(), 30); });
     const josaIn = (x) => { const c = x.charCodeAt(x.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 && c % 28 !== 8 ? '으로' : '로'; };
     const text = () => [  // what the owner reads under the card's first line (the Worker puts trade · want on top)
-      '안녕하세요. bigC company 쇼룸을 보고 문의해요.',
+      '안녕하세요. 빅씨랩 쇼룸을 보고 문의해요.',
       F.trade && '업종: ' + F.trade,
       F.want && '하고 싶은 것: ' + F.want,
       F.note.trim() && '더 적은 말: ' + F.note.trim(),
@@ -625,7 +625,7 @@ details .routes{margin-top:4px}
   }
   document.addEventListener('copy', () => { if (!selfCopy) caught(String(getSelection() || '')); });
 
-  // ---------- the drafts' 「bigC company」 brand text becomes a way back to the hub
+  // ---------- the drafts' 「Bigclab」 brand text becomes a way back to the hub
   // (keep the element as it is — swapping it for <a> changed the drafts' header layout)
   if (PAGE !== 'hub') document.querySelectorAll('.brand').forEach((b) => {
     if (b.closest('a')) return;

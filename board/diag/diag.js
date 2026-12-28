@@ -194,7 +194,7 @@ ${gt && !G ? '<button type="button" class="b k big" id="re">다시 확인하기<
 
   // ── 화면 바꾸기: 주소 줄에는 화면 이름만 남는다 ──
   function go(h, replace) { if (replace) { history.replaceState(null, '', '#' + h); trail[trail.length - 1] = h; view(); } else if (location.hash.slice(1) === h) view(); else location.hash = h; }
-  const titled = (h = 'r') => { document.title = `${h ? $('#dg h1').textContent.replace(/\u00a0/g, ' ') : '내 가게 네이버, 구글 노출 진단'} · bigC company`; };
+  const titled = (h = 'r') => { document.title = `${h ? $('#dg h1').textContent.replace(/\u00a0/g, ' ') : '내 가게 네이버, 구글 노출 진단'} · 빅씨랩`; };
   function view(ev) {
     let h = location.hash.slice(1);
     if (ev) { if (trail.at(-2) === h) trail.pop(); else if (trail.at(-1) !== h) trail.push(h); }

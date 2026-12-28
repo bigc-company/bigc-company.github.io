@@ -30,7 +30,7 @@ body.k-lock{overflow:hidden}
 .k-sh.k-sh.k-sh .hd0{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
 .k-sh.k-sh.k-sh .hd0>.w{height:var(--hh);display:flex;align-items:center}
 .k-sh.k-sh.k-sh .logo{display:block;margin-left:-7px;padding:7px 0;flex:none}
-.k-sh.k-sh.k-sh .logo img{height:31px;width:auto}
+.k-sh.k-sh.k-sh .logo img{height:41px;width:auto}
 .k-sh.k-sh.k-sh .logo .dk{display:none}
 [data-theme=dark] .k-sh.k-sh.k-sh .logo .dk{display:block}
 [data-theme=dark] .k-sh.k-sh.k-sh .logo .lt{display:none}
@@ -81,7 +81,7 @@ body.k-lock{overflow:hidden}
 .k-sh.k-sh.k-sh h1{font-size:27px}
 .k-sh.k-sh.k-sh h2{font-size:23px}
 .k-sh.k-sh.k-sh h3{font-size:18px}
-.k-sh.k-sh.k-sh .logo img{height:30px}
+.k-sh.k-sh.k-sh .logo img{height:40px}
 .k-sh.k-sh.k-sh .hd0 nav{display:none}
 .k-sh.k-sh.k-sh .th{margin:0 4px 0 auto}
 .k-sh.k-sh.k-sh .hd0 .btn{padding:0 14px}

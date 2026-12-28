@@ -1,4 +1,4 @@
-/* bigC company showroom shell (173)(174)(182): one inquiry sheet on every page + brand link to the hub.
+/* Bigclab showroom shell (173)(174)(182): one inquiry sheet on every page + brand link to the hub.
    (182) H3: no floating 「문의하기」 button any more — each page opens the sheet from its own header / phone bar / step buttons.
    Injected by build_site.py as  <script src="/_s/config.js"></script><script src="/_s/shell.js" data-trade="…" data-region="ph|vn" data-page="hub|golf|…" defer></script>
    - Shadow DOM: the approved drafts' CSS and ours never touch each other.
@@ -39,7 +39,7 @@
     zalo: { n: 'Zalo', b: 'Z', c: '#0068FF', v: (x) => x.phone, href: (x) => 'https://zalo.me/' + digits(x.phone), copy: true },
     sms: { n: 'SMS', i: 'sms', v: (x) => (touch ? x.phone : ''), href: (x, t) => 'sms:+' + digits(x.phone) + '?&body=' + encodeURIComponent(t), fill: true },
     tel: { n: 'Call', i: 'tel', v: (x) => x.phone, href: (x) => 'tel:+' + digits(x.phone), call: true },
-    email: { n: 'Email', i: 'mail', v: (x) => x.addr, href: (x, t) => 'mailto:' + x.addr + '?subject=' + encodeURIComponent('[bigC company inquiry] ' + (st.trade || 'program')) + '&body=' + encodeURIComponent(t), fill: true },
+    email: { n: 'Email', i: 'mail', v: (x) => x.addr, href: (x, t) => 'mailto:' + x.addr + '?subject=' + encodeURIComponent('[Bigclab inquiry] ' + (st.trade || 'program')) + '&body=' + encodeURIComponent(t), fill: true },
   };
   const ORDER = REGION === 'vn'
     ? ['kakao', 'zalo', 'email', 'telegram', 'whatsapp', 'viber', 'tel', 'sms', 'messenger']
@@ -228,7 +228,7 @@ details .routes{margin-top:4px}
   const syncChips = () => root.querySelectorAll('.chips[data-k]').forEach((box) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === st[box.dataset.k] ? 'true' : 'false')));
 
   const compose = () => [
-    'Hello. I saw the bigC company showroom and have a question.',
+    'Hello. I saw the Bigclab showroom and have a question.',
     st.trade && 'Business type: ' + st.trade,
     st.stage && 'Step I looked at: ' + st.stage + (st.price ? ' (' + st.price + ')' : ''),
     st.want && 'What I want: ' + st.want,
@@ -362,7 +362,7 @@ details .routes{margin-top:4px}
     const vB = chipsQ('via', VIA.map((v) => v.k), () => { field(); rIn.removeAttribute('aria-invalid'); setTimeout(() => rIn.focus(), 30); });
     const josaIn = (x) => { const c = x.charCodeAt(x.length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 && c % 28 !== 8 ? '' : ''; };
     const text = () => [  // what the owner reads under the card's first line (the Worker puts trade · want on top)
-      'Hello. I saw the bigC company showroom and have a question.',
+      'Hello. I saw the Bigclab showroom and have a question.',
       F.trade && 'Business type: ' + F.trade,
       F.want && 'What I want: ' + F.want,
       F.note.trim() && 'Note: ' + F.note.trim(),
@@ -571,7 +571,7 @@ details .routes{margin-top:4px}
   }
   document.addEventListener('copy', () => { if (!selfCopy) caught(String(getSelection() || '')); });
 
-  // ---------- the drafts' 「bigC company」 brand text becomes a way back to the hub
+  // ---------- the drafts' 「Bigclab」 brand text becomes a way back to the hub
   // (keep the element as it is — swapping it for <a> changed the drafts' header layout)
   if (PAGE !== 'hub') document.querySelectorAll('.brand').forEach((b) => {
     if (b.closest('a')) return;

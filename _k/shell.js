@@ -1,5 +1,5 @@
 /* made by frame.py from site.js: do not edit */
-/* bigC showroom shell (WO-729): theme, menu, rise-in, before/after, tabs, picture viewer, bids, request form. No dependencies. */
+/* Bigclab showroom shell (WO-729): theme, menu, rise-in, before/after, tabs, picture viewer, bids, request form. No dependencies. */
 (() => {
   const root = document.documentElement, IN = '.k-sh ', $ = (s, r) => (r ? r.querySelector(s) : document.querySelector(IN + s)), $$ = (s, r) => [...(r ? r.querySelectorAll(s) : document.querySelectorAll(IN + s))];
   const KAKAO = 'https://open.kakao.com/o/sb4IQUYi', LIVE = 'https://bigclab.com';
