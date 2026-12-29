@@ -119,7 +119,7 @@ let list = [], cur = 0, book = false; const box = $('.im', v), zm = $('.zm', v),
 const fit = () => { if (v.open && list[cur] && list[cur][2]) window.kName(co, list[cur][2], im.clientWidth); };
 const zoom = (on) => { box.classList.toggle('z', on); zm.setAttribute('aria-pressed', String(on)); zm.textContent = on ? '작게' : '더 크게'; fit(); };
 zm.addEventListener('click', () => zoom(!box.classList.contains('z'))); im.addEventListener('click', () => zoom(!box.classList.contains('z')));
-const show = (i) => { zoom(false); box.scrollTo(0, 0); cur = (i + list.length) % list.length; const [src, name, , c, f, wd] = list[cur]; if (ds) { ds.hidden = !wd; if (wd) { const z = cur === list.length - 1; window.kSay(ds, z ? { in: wd.in, d: '견적 수량표 둘째 쪽과 원본 PDF는 문의하시면 보내\u00a0드립니다.' } : wd); $('a', ds).hidden = !z; } } if (f1) f1.hidden = !book || !cur; if (end) { end.hidden = !book || !!wd; end.style.visibility = cur === list.length - 1 ? '' : 'hidden'; } if ((!f && document.activeElement === dl) || (!cur && document.activeElement === f1)) $('.x', v).focus(); dl.hidden = !f; if (f) dl.href = f; else dl.removeAttribute('href'); co.textContent = ''; co.dataset.c = c || 'home'; im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; if (im.complete && im.naturalWidth) fit(); };
+const show = (i) => { zoom(false); box.scrollTo(0, 0); cur = (i + list.length) % list.length; const [src, name, , c, f, wd] = list[cur]; if (ds) { ds.hidden = !wd; if (wd) { const z = cur === list.length - 1; window.kSay(ds, z ? { in: wd.in, d: '견적 수량표 두 번째 쪽과 원본 PDF는 문의하시면 보내\u00a0드립니다.' } : wd); $('a', ds).hidden = !z; } } if (f1) f1.hidden = !book || !cur; if (end) { end.hidden = !book || !!wd; end.style.visibility = cur === list.length - 1 ? '' : 'hidden'; } if ((!f && document.activeElement === dl) || (!cur && document.activeElement === f1)) $('.x', v).focus(); dl.hidden = !f; if (f) dl.href = f; else dl.removeAttribute('href'); co.textContent = ''; co.dataset.c = c || 'home'; im.src = src; im.alt = name; $('header b', v).textContent = name; $('.ct0', v).textContent = `${cur + 1} / ${list.length}`; $('.nv', v).style.visibility = list.length > 1 ? '' : 'hidden'; if (im.complete && im.naturalWidth) fit(); };
 im.addEventListener('load', fit); addEventListener('resize', fit);
 window.kView = (l, i, isBook) => { list = l; book = !!isBook; v.showModal(); show(i); };
 if (f1) f1.addEventListener('click', () => show(0)); if (end) [end, ds].forEach((x) => $('a', x).addEventListener('click', () => v.close()));
@@ -131,7 +131,7 @@ v.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1);
 $$('[data-v]').forEach((b) => b.addEventListener('click', () => { const l = $$(`[data-v="${b.dataset.v}"]`); window.kView(l.map((x) => [x.dataset.src, x.dataset.name, '', '', x.dataset.pdf]), l.indexOf(b)); }));
 }
 
-window.kSay = (e, w) => { e.classList.toggle('in', w.in); $('b', e).textContent = w.in ? '이 쪽은 99만\u00a0원 플랜 제안서에 들어\u00a0있습니다' : '이 쪽은 99만\u00a0원 플랜 제안서에 없습니다'; $('span', e).textContent = w.d; };
+window.kSay = (e, w) => { e.classList.toggle('in', w.in); $('b', e).textContent = w.in ? '이 쪽은 99만\u00a0원 플랜 제안서에\u00a0포함됩니다' : '이 쪽은 99만\u00a0원 플랜 제안서에 포함되지 않습니다'; $('span', e).textContent = w.d; };
 
 const sv = $('.sv');
 if (sv) {
