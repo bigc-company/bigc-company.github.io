@@ -198,8 +198,7 @@ const fail = (m, chat, fld) => { if (fld) { er.textContent = m; er.hidden = fals
 const ok = () => { err.hidden = er.hidden = true; $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid')); };
 const o = q.get('order') || (q.get('from') === 'interior' ? 'app' : ''), notice =(q.get('notice') || '').slice(0, 200);
 if (o) $$('[name=want]', f).forEach((c) => { c.checked = c.value === (o === 'public' ? 'private' : o); });
-if (o === 'public') f.elements.text.value = '관공서용 내역서가 준비되면 알려 주십시오.' + (notice ? '\n공고: ' + notice : '') + '\n'; else if (notice) f.elements.text.value = '공고: ' + notice + '\n';
-if (notice) $$('.pub a').forEach((a) => { a.href = `?order=public&notice=${encodeURIComponent(notice)}#접수`; });
+if (o === 'public') f.elements.text.value = '관공서용 내역서를 맡기고 싶습니다.' + (notice ? '\n공고: ' + notice : '') + '\n'; else if (notice) f.elements.text.value = '공고: ' + notice + '\n';
 $$('[data-want]').forEach((a) => a.addEventListener('click', () => { $$('[name=want]', f).forEach((c) => { c.checked = c.value === a.dataset.want; }); only(); }));
 const box = f.closest('.ct'), only = () => box.classList.toggle('app', $$('[name=want]:checked', f).map((c) => c.value).join() === 'app');
 const PLAN = ['free', 'p19', 'p39', 'p69', 'p99'];   // one plan at a time; the other kinds of work can stand beside it
