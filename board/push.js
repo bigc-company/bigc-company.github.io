@@ -3,7 +3,7 @@
 (() => {
   // 배포 뒤 PUBLIC에 알림 공개 열쇠를 넣으면 카드가 보인다(서버/push/README.md). 비밀 열쇠는 여기 넣지 않는다
   const API = 'https://nggjewqhgfczyakquomb.supabase.co/functions/v1/board-push';
-  const PUBLIC = '';
+  const PUBLIC = 'BJ4MtLohWSmenRG4Klb4TVGRGsVqMktNKPXw6iv42J0KhyH-152srF50uNsU7juu-U2m7JV4nI3O1NVeqbyplhc';
   if (!PUBLIC) return;
 
   const PICK = 'bigc-board', MINE = 'bigc-board-push', LEFT = 'bigc-board-push-off', MAX = 6;
