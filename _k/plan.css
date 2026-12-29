@@ -66,6 +66,7 @@
 .pln .qnt{font-size:14px;color:var(--mut);align-self:start}
 .pln .qmi,.pln .qg4 .qnt{grid-column:1/-1}
 .pln .qmg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;transition:opacity .3s,filter .3s}
+.pln .qmg .qm1{display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.25;font-weight:500;box-shadow:0 0 0 1px rgba(15,20,22,.1);background:#fff;color:#333}
 .pln .qmg img{box-shadow:0 0 0 1px rgba(15,20,22,.1);background:#fff}
 .pln .is-out .qsh,.pln .is-out .qmg{opacity:var(--dim,.36);filter:grayscale(1);box-shadow:0 0 0 1px rgba(15,20,22,.1)}
 .pln .is-out .qin{display:none}
