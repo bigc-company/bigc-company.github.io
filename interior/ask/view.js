@@ -14,7 +14,8 @@
   /* 작은 사진은 셋 다 있고 서로 다를 때만: 한 줄에만 있거나 같은 사진이 되풀이되면 뺌 */
   const pic = (ns) => ns.every((n) => Q(n).th) && new Set(ns.map((n) => Q(n).th)).size === ns.length;
   const rows = (ns) => `<ul class="ls">${ns.map((n) => `<li><a href="${url(n)}" data-n="${n}"><span>${nb(Q(n).t)}</span>${pic(ns) ? thumb(n) : ''}</a></li>`).join('')}</ul>`;
-  const form = (s, small) => `<form class="as${small ? ' sm' : ''}" data-ask action="${A}"><input name="t" type="text" maxlength="200" value="${small ? '' : esc(s.text || '')}" placeholder="${small ? '다른 질문 적기' : '예) 천장에서 물이 떨어져요'}" aria-label="질문 적기" autocomplete="off" enterkeyhint="search"><button aria-label="물어보기">${ic('up')}</button></form>`;
+  /* name을 달지 않음: 스크립트가 붙기 전에 보내도 적은 글이 주소에 실리지 않게 (WO-905) */
+  const form = (s, small) => `<form class="as${small ? ' sm' : ''}" data-ask action="${A}"><input id="t" type="text" maxlength="200" value="${small ? '' : esc(s.text || '')}" placeholder="${small ? '다른 질문 적기' : '예) 천장에서 물이 떨어져요'}" aria-label="질문 적기" autocomplete="off" enterkeyhint="search"><button aria-label="물어보기">${ic('up')}</button></form>`;
   const btn = (t, a, c = '') => `<button type="button" class="bt ${c}" ${a}>${t}</button>`;
   const kakao = (c = '') => `<a class="bt ${c}" href="${KAKAO}" target="_blank" rel="noopener">카톡으로 물어보기</a>`;
   const src = (n) => `${/^(living_tile|ceil_cove|part_window)$/.test(n) ? '/interior/request/img/' : A + 'img/'}${n}.webp`;
