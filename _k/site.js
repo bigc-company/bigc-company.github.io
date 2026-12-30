@@ -192,7 +192,7 @@ if ('IntersectionObserver' in window) { const io = new IntersectionObserver((e) 
 const f = $('form.ask');
 if (f) {
 const MAX = 20 * 1048576, API = 'https://bigc-intake.bigc-intake.workers.dev/request', err = $('.err', f), send = $('[type=submit]', f), fi = f.elements.file, nm = $('.file span', f), nm0 = nm.innerHTML, pk = $('.file b', f), pk0 = pk.textContent, clr = $('.clr', f), SEND = send.textContent;
-const KIND = { free: ['견적 요청서(무료)', ['도면']], p19: ['상담용 19만 원 플랜', ['도면', '3D 렌더']], p39: ['수주용 39만 원 플랜', ['도면', '3D 렌더']], p69: ['착공용 69만 원 플랜', ['도면', '3D 렌더', '물량산출']], p99: ['19쪽 제안서 99만 원 플랜', ['도면', '3D 렌더', '물량산출']], private: ['내역서', ['물량산출']], quantity: ['물량 산출서', ['물량산출']], app: ['인테리어 프로그램', ['물량산출']], ask: ['상담 뒤 정함', ['도면']] };   // the Worker takes four kinds of work only
+const KIND = { free: ['견적 요청서(무료)', ['도면']], p9: ['방 하나 9만 원', ['도면', '3D 렌더']], p19: ['상담용 19만 원 플랜', ['도면', '3D 렌더']], p39: ['수주용 39만 원 플랜', ['도면', '3D 렌더']], p69: ['착공용 69만 원 플랜', ['도면', '3D 렌더', '물량산출']], p99: ['19쪽 제안서 99만 원 플랜', ['도면', '3D 렌더', '물량산출']], private: ['내역서', ['물량산출']], quantity: ['물량 산출서', ['물량산출']], app: ['인테리어 프로그램', ['물량산출']], ask: ['상담 뒤 정함', ['도면']] };   // the Worker takes four kinds of work only
 const er = $('.er', f);   // the line under the contact field
 const fail = (m, chat, fld) => { if (fld) { er.textContent = m; er.hidden = false; fld.setAttribute('aria-invalid', 'true'); fld.focus(); return; } err.hidden = false; $('p', err).textContent = m; $('a', err).hidden = !chat; err.focus(); };
 const ok = () => { err.hidden = er.hidden = true; $$('[aria-invalid]', f).forEach((x) => x.removeAttribute('aria-invalid')); };
@@ -201,7 +201,7 @@ if (o) $$('[name=want]', f).forEach((c) => { c.checked = c.value === (o === 'pub
 if (o === 'public') f.elements.text.value = '관공서용 내역서를 맡기고 싶습니다.' + (notice ? '\n공고: ' + notice : '') + '\n'; else if (notice) f.elements.text.value = '공고: ' + notice + '\n';
 $$('[data-want]').forEach((a) => a.addEventListener('click', () => { $$('[name=want]', f).forEach((c) => { c.checked = c.value === a.dataset.want; }); only(); }));
 const box = f.closest('.ct'), only = () => box.classList.toggle('app', $$('[name=want]:checked', f).map((c) => c.value).join() === 'app');
-const PLAN = ['free', 'p19', 'p39', 'p69', 'p99'];   // one plan at a time; the other kinds of work can stand beside it
+const PLAN = ['free', 'p9', 'p19', 'p39', 'p69', 'p99'];   // one plan at a time; the other kinds of work can stand beside it
 $$('[name=want]', f).forEach((c) => c.addEventListener('change', () => { if (c.checked && PLAN.includes(c.value)) $$('[name=want]', f).forEach((x) => { if (x !== c && PLAN.includes(x.value)) x.checked = false; }); if (c.checked && c.value !== 'ask') f.querySelector('[value=ask]').checked = false; only(); })); only();
 let many = 0, picked = [];
 const mb = (n) => (n / 1048576).toFixed(1) + 'MB', size = (l) => l.reduce((a, x) => a + x.size, 0);
