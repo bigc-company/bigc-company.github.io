@@ -89,14 +89,14 @@
   function draw() {
     if (!card) return;
     const p = B.get(), n = p.r.length * p.k.length, out = [], say = (t, cls = 'mu') => out.push(el('p', cls, t));
-    if (DOOR) home.querySelector('.intro p').textContent = `${p.r.length ? names(p, 'r') : '우리 지역'}에 ${p.k.length ? names(p, 'k') + ' ' : '새 '}공고가 올라오면 알려 드려요. 무료이고 가입하지 않아도\u00a0돼요.${p.r.length && p.k.length ? '' : p.r.length ? ' 공종을 골라\u00a0주세요.' : ' 지역과 공종을 골라\u00a0주세요.'}`;
+    if (DOOR) home.querySelector('.intro p').textContent = `${p.r.length ? names(p, 'r') : '우리 지역'}에 ${p.k.length ? names(p, 'k') + ' ' : '새 '}공고가 올라오면 알려 드려요. 가입 없이 무료로 받을 수\u00a0있어요.${p.r.length && p.k.length ? '' : p.r.length ? ' 공종을 골라\u00a0주세요.' : ' 지역과 공종을 골라\u00a0주세요.'}`;
     if (sub && mine) {
       say(`알림을 받고 있어요: ${names(mine)}`, '');
       say('아침 8시부터 밤 9시까지 30분마다 모아서 보내요. 새것이 없으면 보내지\u00a0않아요.');
       if (!same(p, mine) && n) n > MAX ? say(tooMany(n)) : out.push(button('지금 고른 조건으로 바꾸기', 'b k', change));
       out.push(button('알림 끄기', 'b', turnOff));
     } else {
-      say((DOOR ? '고른 지역과 공종에 새 입찰 공고나 인테리어 문의 글이 올라오면 이' : '고른 지역과 공종에 새 글이나 입찰이 올라오면 이') + '\u00a0기기로 알려 드려요. 아침 8시부터 밤 9시까지 30분마다 모아서\u00a0보내요.', '');
+      say((DOOR ? '고른 지역과 공종에 새 입찰 공고나 인테리어 문의 글이 올라오면 지금 쓰는' : '고른 지역과 공종에 새 글이나 입찰이 올라오면 지금 쓰는') + '\u00a0기기로 알려 드려요. 아침 8시부터 밤 9시까지 30분마다 모아서\u00a0보내요.', '');
       if (inside) {
         say(`${kakao ? '카카오톡' : '이 앱'} 안에서는 알림을 켤 수 없어요. ${ios ? '사파리' : '크롬'}에서 열어\u00a0주세요.`);
         if (kakao) { const a = el('a', 'b k', '브라우저에서 열기'); a.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here()); out.push(a); }
@@ -109,7 +109,7 @@
         if (help) { const u = new URL(location.href), h = here(true); if (u.href !== h.href) setUrl(h.href + location.hash); }
       } else if (!can) say(ios ? '아이폰 iOS 16.4부터 알림을 받을 수 있어요. 설정에서 업데이트해\u00a0주세요.' : '이 브라우저는 알림을 받을 수 없어요. 크롬에서 열어\u00a0주세요.');
       else if (Notification.permission === 'denied') say('이 브라우저에서 알림이 막혀 있어요. 브라우저 설정의 알림에서 bigclab.com을 허용한 뒤 다시 열어\u00a0주세요.');
-      else if (!p.r.length || !p.k.length) say(DOOR && p.r.length ? '「모두」 말고 공종을 하나 이상 고르면 켤 수\u00a0있어요.' : '위에서 지역과 공종을 하나 이상 고르면 켤 수\u00a0있어요.');
+      else if (!p.r.length || !p.k.length) say(DOOR && p.r.length ? '「모두」 대신 공종을 하나 이상 고르면 알림을 켤 수\u00a0있어요.' : '위에서 지역과 공종을 하나 이상 고르면 켤 수\u00a0있어요.');
       else if (n > MAX) say(tooMany(n));
       else out.push(button('알림 받기', 'b k', turnOn));
       if (sub) out.push(button('알림 끄기', 'b', turnOff)); // 저장값만 지워진 기기
