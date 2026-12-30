@@ -6,6 +6,10 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
   const strs = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string') : []);
   const list = (s) => (s || '').split(',').map((x) => x.trim()).filter(Boolean);
+  // WO-896: the areas as they lie on the map, four to a row (north on top); 전국 fills the row of 제주
+  const POS = ['인천', '서울', '경기', '강원', '충남', '세종', '충북', '경북', '전북', '대전', '대구', '울산', '광주', '전남', '경남', '부산', '제주'];
+  const WIDE = ['상가', '사무실', '집 전체']; // the first row of trades
+  let N = null; // {서울: open notices, ..., '': all} once bids.js has read them
   let T, homeY = 0, inApp = false, pick = { r: [], k: [] }, open = '';
   try { const j = JSON.parse(localStorage.getItem(KEY)) || {}; pick = { r: strs(j.r), k: strs(j.k) }; } catch { /* nothing saved */ }
   // an address with ?r=서울,경기 수원시&k=욕실 shows that choice without touching the saved one
@@ -33,14 +37,21 @@
     if ($('#home')) {
       $('#clr-r').hidden = !pick.r.length; $('#clr-k').hidden = !pick.k.length;
       $('#pk-r').innerHTML = pick.r.map((v) => `<button type="button" class="x" data-r="${esc(v)}" aria-label="${esc(v)} 빼기">${esc(v)}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>`).join('');
-      $('#areas').innerHTML = T.areas.map(({ n }) => { const c = pick.r.filter((x) => x.split(' ')[0] === n).length;
-        return `<button type="button" class="c${c ? ' has' : ''}${has('r', n) ? ' all' : ''}" data-a="${n}" aria-expanded="${open === n}">${n}${c && !has('r', n) ? `<em>${c}</em>` : ''}</button>`; }).join('');
+      map();
       const sub = $('#sgg'); sub.hidden = !open;
       if (open) sub.innerHTML = `<p>${open} 시군구, 여러 곳 고를 수 있어요</p><div>${chip(open, open + ' 전체')}${T.regions.filter((x) => x.a === open).map((x) => chip(`${x.a} ${x.n}`, x.n)).join('')}</div>`;
-      $('#trades').innerHTML = T.trades.map((t) => chip(t.n, t.n, 'k')).join('');
+      const first = (t) => WIDE.includes(t.n);
+      $('#trades').innerHTML = [...T.trades.filter(first), ...T.trades.filter((t) => !first(t))].map((t) => chip(t.n, t.n, 'k')).join('') + `<button type="button" class="c" id="all-k" aria-pressed="${!pick.k.length}">모두</button>`;
       hits();
     }
     document.dispatchEvent(new CustomEvent('board:change'));
+  }
+  function map() {
+    const top = N && Math.max(1, ...POS.map((n) => N[n])), num = (v) => (N ? `<small>${v}건</small>` : '');
+    $('#lg-r').hidden = !N;
+    $('#areas').innerHTML = POS.map((n) => { const c = pick.r.filter((x) => x.split(' ')[0] === n).length;
+      return `<button type="button" class="ar${c ? ' has' : N && !N[n] ? ' no' : ''}" data-a="${n}" aria-expanded="${open === n}"${N && N[n] ? ` style="--h:${Math.round(6 + 34 * Math.sqrt(N[n] / top))}%"` : ''}><span>${n}${c && !has('r', n) ? `<em>${c}</em>` : ''}</span>${num(N?.[n])}</button>`; }).join('')
+      + `<button type="button" class="ar wide" id="all-r" aria-pressed="${!pick.r.length}"><span>전국</span>${num(N?.[''])}</button>`;
   }
   function hits() {
     const q = $('#q').value.replace(/\s/g, ''), box = $('#hits'); box.hidden = !q; if (!q) return;
@@ -79,15 +90,15 @@
     else if (k) toggle('k', k);
     else if (a && one(a)) { open = ''; toggle('r', a); }
     else if (a) { open = open === a ? '' : a; draw(); if (open) $('#sgg').scrollIntoView({ block: 'nearest' }); }
-    else if (b.id === 'clr-r') { pick.r = []; save(); draw(); }
-    else if (b.id === 'clr-k') { pick.k = []; save(); draw(); }
+    else if (b.id === 'clr-r' || b.id === 'all-r') { pick.r = []; open = ''; save(); draw(); }
+    else if (b.id === 'clr-k' || b.id === 'all-k') { pick.k = []; save(); draw(); }
     // the grid is drawn again, so give the keyboard its place back
-    const s = r ? `[data-r="${CSS.escape(r)}"]` : k ? `[data-k="${CSS.escape(k)}"]` : a ? `[data-a="${a}"]` : ''; if (s && !b.isConnected) [...document.querySelectorAll(s)].at(-1)?.focus({ preventScroll: true });
+    const s = r ? `[data-r="${CSS.escape(r)}"]` : k ? `[data-k="${CSS.escape(k)}"]` : a ? `[data-a="${a}"]` : b.id.startsWith('all-') ? '#' + b.id : ''; if (s && !b.isConnected) [...document.querySelectorAll(s)].at(-1)?.focus({ preventScroll: true });
   });
   $('#q')?.addEventListener('input', () => T && hits());
   addEventListener('hashchange', view);
 
-  window.BOARD = { base: BASE, esc, get: () => ({ r: [...pick.r], k: [...pick.k] }), query };
+  window.BOARD = { base: BASE, esc, get: () => ({ r: [...pick.r], k: [...pick.k] }), query, counts: (n) => { N = n; if (T && $('#home')) map(); } };
   window.BOARD.ready = fetch(BASE + 'areas.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
     T = j; const known = new Set([...j.areas.map((x) => x.n), ...j.regions.map((x) => `${x.a} ${x.n}`)]), ks = new Set(j.trades.map((x) => x.n));
     pick = { r: pick.r.filter((x) => known.has(x)), k: pick.k.filter((x) => ks.has(x)) };

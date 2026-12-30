@@ -35,17 +35,25 @@
     const m = find().slice(0, 12);
     h.innerHTML = m.length ? m.map((r) => `<button type="button" class="c" data-q="${esc(r.q)}">${esc(label(r))}</button>`).join('') : '<p>맞는 시군구가 없어요. 구나 시 이름으로 찾아&nbsp;주세요.</p>';
   }
+  // WO-896: 지도 자리의 시도(소개판과 같은 자리). 누르면 그 시도의 시군구가 아래에 나온다
+  const POS = ['인천', '서울', '경기', '강원', '충남', '세종', '충북', '경북', '전북', '대전', '대구', '울산', '광주', '전남', '경남', '부산', '제주'], WIDE = ['상가', '사무실', '집 전체'];
+  let area = '';
+  function map() {
+    const at = F.region ? F.region.a : area, s = $('#sg');
+    $('#mp').innerHTML = POS.map((n) => `<button type="button" class="ar" data-m="${n}" aria-pressed="${at === n}">${n}</button>`).join('');
+    s.hidden = !area || !!F.region; s.innerHTML = s.hidden ? '' : T.regions.filter((r) => r.a === area).map((r) => `<button type="button" class="c" data-q="${esc(r.q)}">${esc(r.n)}</button>`).join('');
+  }
   const preview = () => { const p = $('#pv'); if (p) p.innerHTML = ranks(words()); };
-  const chips = () => { $('#tr').innerHTML = T.trades.map((t) => `<button type="button" class="c" data-t="${esc(t.n)}" aria-pressed="${F.trade === t}">${nb(t.n)}</button>`).join(''); };
+  const chips = () => { const first = (t) => WIDE.includes(t.n); $('#tr').innerHTML = [...T.trades.filter(first), ...T.trades.filter((t) => !first(t))].map((t) => `<button type="button" class="c" data-t="${esc(t.n)}" aria-pressed="${F.trade === t}">${nb(t.n)}</button>`).join(''); };
   const er = (k) => `<p class="er" id="e-${k}"${err[k] ? '' : ' hidden'}>${err[k] || ''}</p>`;
   function input() {
     box.className = 'w dg inp';
     box.innerHTML = `<div class="in"><h1 tabindex="-1">네이버와 구글에서 우리\u00a0가게가 보일까요?</h1><p class="ld">지역과 공종을 붙인 검색어 네\u00a0가지로 5위 안에 있는지 한\u00a0화면에서&nbsp;봐요.</p>
 <form class="card fm" novalidate><div class="fd1"><label for="nm">상호</label><input class="tx1" id="nm" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="네이버에 등록된 이름" value="${esc(F.name)}" aria-describedby="e-name">${er('name')}</div>
-<div class="fd1"><label for="rg">지역</label><input class="tx1" id="rg" type="search" autocomplete="off" enterkeyhint="done" placeholder="시군구 찾기 (예: 마포)" value="${esc(F.text)}" aria-describedby="e-region"><div class="hits" id="hits" hidden></div>${er('region')}</div>
+<div class="fd1"><label for="rg">지역</label><input class="tx1" id="rg" type="search" autocomplete="off" enterkeyhint="done" placeholder="시군구 찾기 (예: 마포)" value="${esc(F.text)}" aria-describedby="e-region"><div class="hits" id="hits" hidden></div><div class="map nm" id="mp"></div><div class="hits sg" id="sg" hidden></div>${er('region')}</div>
 <fieldset class="fd1"><legend>공종</legend><div class="grid k" id="tr"></div>${er('trade')}</fieldset>
 <button class="b k big">우리 가게 순위 확인하기</button></form><p class="mu">가입과 연락처 없이 바로 볼 수 있어요. 상호는 네이버와 구글에 검색어로만 보내고, 결과는 저장하지&nbsp;않아요.</p>${TERMS}</div><aside class="card pv"><h2>네이버와 구글에서 이 순위를 봐요</h2><div id="pv"></div></aside>`;
-    if (T) chips(); preview(); hits();
+    if (T) { chips(); map(); } preview(); hits();
   }
   function check() {
     err = {};
@@ -54,7 +62,7 @@
     if (!F.region) err.region = F.text ? '아래에서 시군구를 골라&nbsp;주세요.' : '지역을 넣어&nbsp;주세요.';
     if (!F.trade) err.trade = '공종을 하나 골라&nbsp;주세요.';
     for (const k of ['name', 'region', 'trade']) { const e = $('#e-' + k); e.hidden = !err[k]; e.innerHTML = err[k] || ''; }
-    $('#nm').setAttribute('aria-invalid', !!err.name); $('#rg').setAttribute('aria-invalid', !!err.region); $('#rg').value = F.text; hits();
+    $('#nm').setAttribute('aria-invalid', !!err.name); $('#rg').setAttribute('aria-invalid', !!err.region); $('#rg').value = F.text; hits(); if (T) map();
     const f = err.name ? $('#nm') : err.region ? $('#rg') : err.trade ? $('#tr button') : null;
     if (f) { f.focus(); $('#say').textContent = Object.values(err)[0].replace('&nbsp;', ' '); }
     return !f;
@@ -207,14 +215,15 @@ ${gt && !G ? '<button type="button" class="b k big" id="re">다시 확인하기<
   }
   addEventListener('hashchange', view);
   box.addEventListener('submit', (e) => { e.preventDefault(); if (check()) run(); });
-  box.addEventListener('input', (e) => { if (e.target.id === 'nm' || e.target.id === 'rg') D = C = null; if (e.target.id === 'nm') F.name = e.target.value.trim(); if (e.target.id === 'rg') { F.text = e.target.value; F.region = null; hits(); preview(); } });
+  box.addEventListener('input', (e) => { if (e.target.id === 'nm' || e.target.id === 'rg') D = C = null; if (e.target.id === 'nm') F.name = e.target.value.trim(); if (e.target.id === 'rg') { F.text = e.target.value; F.region = null; area = ''; if (T) map(); hits(); preview(); } });
   document.addEventListener('click', async (e) => {
     const l = e.target.closest('#dg a.back, #dg .shop>a.ul'); // 바로 앞 화면이면 폰의 뒤로 단추와 같은 길로
     if (l && !e.ctrlKey && !e.metaKey && trail.at(-2) === l.getAttribute('href').slice(1)) { e.preventDefault(); history.back(); return; }
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'thm') { const d = document.documentElement, k = d.dataset.theme ? d.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; d.dataset.theme = k ? 'light' : 'dark'; try { localStorage.setItem('int-theme', d.dataset.theme); } catch { /* private window */ } return; }
-    if (b.dataset.q || b.dataset.t) D = C = null; // 넣은 값을 바꾸면 앞 결과로 돌아가지 않는다
-    if (b.dataset.q) { F.region = T.regions.find((r) => r.q === b.dataset.q); F.text = $('#rg').value = label(F.region); hits(); preview(); $('#e-region').hidden = true; $('#rg').removeAttribute('aria-invalid'); $('#rg').focus({ preventScroll: true }); } else if (b.dataset.t) { F.trade = T.trades.find((t) => t.n === b.dataset.t); chips(); preview(); $('#e-trade').hidden = true; $(`[data-t="${F.trade.n}"]`).focus({ preventScroll: true }); } else if (b.dataset.s) { const id = C[+b.dataset.s].id; if (D && pick === id) go('r'); else run(id); } else if (b.id === 're') { const k = tab; run(pick); tab = k; }
+    if (b.dataset.q || b.dataset.t || b.dataset.m) D = C = null; // 넣은 값을 바꾸면 앞 결과로 돌아가지 않는다
+    if (b.dataset.m) { const n = b.dataset.m, rs = T.regions.filter((r) => r.a === n); area = area === n && !F.region ? '' : n; F.region = rs.length === 1 && area ? rs[0] : null; F.text = $('#rg').value = F.region ? label(F.region) : ''; if (F.region) { $('#e-region').hidden = true; $('#rg').removeAttribute('aria-invalid'); } hits(); map(); preview(); $(`[data-m="${n}"]`).focus({ preventScroll: true }); if (!$('#sg').hidden) $('#sg').scrollIntoView({ block: 'nearest' }); return; }
+    if (b.dataset.q) { F.region = T.regions.find((r) => r.q === b.dataset.q); F.text = $('#rg').value = label(F.region); area = ''; hits(); map(); preview(); $('#e-region').hidden = true; $('#rg').removeAttribute('aria-invalid'); $('#rg').focus({ preventScroll: true }); } else if (b.dataset.t) { F.trade = T.trades.find((t) => t.n === b.dataset.t); chips(); preview(); $('#e-trade').hidden = true; $(`[data-t="${F.trade.n}"]`).focus({ preventScroll: true }); } else if (b.dataset.s) { const id = C[+b.dataset.s].id; if (D && pick === id) go('r'); else run(id); } else if (b.id === 're') { const k = tab; run(pick); tab = k; }
     else if (b.dataset.g) { if (tab === b.dataset.g) return; tab = b.dataset.g; const y = b.getBoundingClientRect().top, o = $('.src')?.open; V.r(); titled(); const n = $(`[data-g=${tab}]`); if (o && $('.src')) $('.src').open = true; scrollBy(0, n.getBoundingClientRect().top - y); n.focus({ preventScroll: true }); $('#say').textContent = $('#dg h1').textContent; }
     else if (b.dataset.dn) { const n = b.dataset.dn; done.has(n) ? done.delete(n) : done.add(n); b.setAttribute('aria-pressed', done.has(n)); }
     else if (b.dataset.cp !== undefined) { const tt = b.parentElement.querySelector('q'); let ok = true; try { await navigator.clipboard.writeText(tt.textContent); } catch { ok = false; const r = document.createRange(); r.selectNodeContents(tt); getSelection().removeAllRanges(); getSelection().addRange(r); } b.textContent = ok ? '복사했어요' : '길게 눌러 복사'; $('#say').textContent = b.textContent; }

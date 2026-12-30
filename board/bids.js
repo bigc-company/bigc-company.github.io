@@ -23,6 +23,8 @@
   /** work inside a picked 시군구 comes first */
   const isNear = (n, r) => places(n.site).some((p) => p.s && r.includes(`${p.a} ${p.s}`));
   const tradesOf = (n) => T.trades.filter((t) => t.bid.some((w) => n.title.includes(w))).map((t) => t.n);
+  /** WO-896: open notices of each area, and of all under '' (the same rule as the list) */
+  const perArea = () => { const now = Date.now(), live = feed.notices.filter((n) => (Date.parse(dueIso(n)) || Infinity) > now); return Object.fromEntries(['', ...T.areas.map((x) => x.n)].map((a) => [a, live.filter((n) => fitsPlace(n, a ? [a] : [])).length])); };
   function split() {
     const { r, k } = B.get(), now = Date.now(), end = (n) => Date.parse(dueIso(n)) || Infinity;
     const near = feed.notices.filter((n) => end(n) > now && fitsPlace(n, r)).sort((x, y) => isNear(y, r) - isNear(x, r) || end(x) - end(y));
@@ -55,6 +57,6 @@
   document.addEventListener('click', ({ target: { id } }) => { if (id === 'wide') wide = true; else if (id === 'more-fit') nFit += STEP; else if (id === 'more-rest') nRest += STEP; else return; draw(); });
   document.addEventListener('board:change', draw);
   Promise.all([B.ready, fetch(B.base + '../interior/app/bids/latest.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })])
-    .then(([t, f]) => { T = t; feed = { ...f, notices: Array.isArray(f.notices) ? f.notices : [] }; draw(); })
+    .then(([t, f]) => { T = t; feed = { ...f, notices: Array.isArray(f.notices) ? f.notices : [] }; B.counts?.(perArea()); draw(); })
     .catch(() => { if ($('#bids')) $('#bids').innerHTML = '<p class="empty">공고를 불러오지 못했어요. 잠시 뒤 다시 열어&nbsp;주세요.</p>'; });
 })();
