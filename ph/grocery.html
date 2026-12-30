@@ -663,7 +663,7 @@ const bigcVShow = () => CONTACT.viber.replace(/^\+63(\d{3})(\d{3})(\d{4})$/, '+6
   });
 })();
 
-// Contact buttons: <div class="contact" data-msg="..."></div>
+// Contact buttons: <div class="contact tb-c" data-msg="..."></div>
 function bigcContacts(){
   const ic = {
     messenger: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.4 2 2 6.1 2 11.4c0 2.9 1.3 5.4 3.5 7.1V22l3.2-1.8c1 .3 2.1.4 3.3.4 5.6 0 10-4.1 10-9.3S17.6 2 12 2zm1 12.4-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z"/></svg>',
@@ -1083,7 +1083,7 @@ if(document.readyState!=='loading') boot396(); else { document.addEventListener(
 <meta name="description" content="One stock count for your counter, GrabMart and foodpanda sales, with payouts you can check. Free mockup first, 50% downpayment only if you like it.">
 <style></style>
 
-<!--k-head--><script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('bigc-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';d.dataset.theme=t})()</script><link rel="stylesheet" href="/_k/shell.css?v=4c80a083b"><script src="/_k/shell.js?v=54f0cbcb" defer></script><!--/k-head--></head>
+<!--k-head--><script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('bigc-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';d.dataset.theme=t})()</script><link rel="stylesheet" href="/_k/shell.css?v=4c80a083b"><script src="/_k/shell.js?v=54f0cbcb" defer></script><!--/k-head--><link rel="stylesheet" href="/_k/tabs.css?v=b5f7a4ae"></head>
 <body>
 
 
@@ -1175,18 +1175,18 @@ if(document.readyState!=='loading') boot396(); else { document.addEventListener(
   <div class="ask" data-subject="Free mockup request: grocery">
     <div class="card">
       <div class="fld"><label for="f-shop">Store name</label><input type="text" id="f-shop" data-label="Store" placeholder="e.g. Mabuhay Mart" autocomplete="organization"></div>
-      <div class="fld"><p>Stores</p><div class="opts" data-one data-label="Stores"><button type="button" aria-pressed="true">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">3 or more</button></div></div>
-      <div class="fld"><p>Where orders come in</p><div class="opts" data-many data-label="Orders from"><button type="button" aria-pressed="true">GrabMart</button><button type="button" aria-pressed="true">foodpanda</button><button type="button" aria-pressed="false">Messenger or Viber</button><button type="button" aria-pressed="false">Counter only</button></div></div>
-      <div class="fld"><p>POS you use now</p><div class="opts" data-one data-label="POS"><button type="button" aria-pressed="true">Loyverse</button><button type="button" aria-pressed="false">UTAK</button><button type="button" aria-pressed="false">StoreHub</button><button type="button" aria-pressed="false">Other</button><button type="button" aria-pressed="false">Excel or paper</button></div></div>
-      <div class="fld" style="margin-bottom:0"><p>What takes the most time</p><div class="opts" data-many data-label="Takes the most time"><button type="button" aria-pressed="true">Matching app payouts</button><button type="button" aria-pressed="false">Stock counts</button><button type="button" aria-pressed="false">Items out of stock in apps</button><button type="button" aria-pressed="false">Daily cash close</button></div></div>
+      <div class="fld"><p>Stores</p><div class="opts tb" style="--n:3" data-one data-label="Stores"><button type="button" aria-pressed="true">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">3 or more</button></div></div>
+      <div class="fld"><p>Where orders come in</p><div class="opts tb-l" data-many data-label="Orders from"><button type="button" aria-pressed="true">GrabMart</button><button type="button" aria-pressed="true">foodpanda</button><button type="button" aria-pressed="false">Messenger or Viber</button><button type="button" aria-pressed="false">Counter only</button></div></div>
+      <div class="fld"><p>POS you use now</p><div class="opts tb-l" data-one data-label="POS"><button type="button" aria-pressed="true">Loyverse</button><button type="button" aria-pressed="false">UTAK</button><button type="button" aria-pressed="false">StoreHub</button><button type="button" aria-pressed="false">Other</button><button type="button" aria-pressed="false">Excel or paper</button></div></div>
+      <div class="fld" style="margin-bottom:0"><p>What takes the most time</p><div class="opts tb-l" data-many data-label="Takes the most time"><button type="button" aria-pressed="true">Matching app payouts</button><button type="button" aria-pressed="false">Stock counts</button><button type="button" aria-pressed="false">Items out of stock in apps</button><button type="button" aria-pressed="false">Daily cash close</button></div></div>
     </div>
     <div class="card">
       <p style="font-weight:650;margin-bottom:8px">Your message</p>
       <div class="msg" id="msg" aria-live="polite"></div>
-      <div class="msg-acts"><a class="btn fill" id="send" href="#">Send by email</a><button class="btn line" type="button" id="copy">Copy message</button></div>
+      <div class="msg-acts tb-c"><a class="btn fill" id="send" href="#">Send by email</a><button class="btn line" type="button" id="copy">Copy message</button></div>
       <p class="copied" id="copied"></p>
       <p class="mute">Or contact us here:</p>
-      <div class="contact" data-subject="Free mockup request: grocery" style="margin-top:8px"></div>
+      <div class="contact tb-c" data-subject="Free mockup request: grocery" style="margin-top:8px"></div>
     </div>
   </div>
 </div></section>

@@ -663,7 +663,7 @@ const bigcVShow = () => CONTACT.viber.replace(/^\+63(\d{3})(\d{3})(\d{4})$/, '+6
   });
 })();
 
-// Contact buttons: <div class="contact" data-msg="..."></div>
+// Contact buttons: <div class="contact tb-c" data-msg="..."></div>
 function bigcContacts(){
   const ic = {
     messenger: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.4 2 2 6.1 2 11.4c0 2.9 1.3 5.4 3.5 7.1V22l3.2-1.8c1 .3 2.1.4 3.3.4 5.6 0 10-4.1 10-9.3S17.6 2 12 2zm1 12.4-2.6-2.7-4.9 2.7 5.4-5.7 2.6 2.7 4.9-2.7-5.4 5.7z"/></svg>',
@@ -1083,7 +1083,7 @@ if(document.readyState!=='loading') boot396(); else { document.addEventListener(
 <meta name="description" content="Track each work order with output your line staff enter on the shop floor, plus raw material by lot. Free mockup first, 50% downpayment only if you like it.">
 <style></style>
 
-<!--k-head--><script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('bigc-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';d.dataset.theme=t})()</script><link rel="stylesheet" href="/_k/shell.css?v=4c80a083b"><script src="/_k/shell.js?v=54f0cbcb" defer></script><!--/k-head--></head>
+<!--k-head--><script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('bigc-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';d.dataset.theme=t})()</script><link rel="stylesheet" href="/_k/shell.css?v=4c80a083b"><script src="/_k/shell.js?v=54f0cbcb" defer></script><!--/k-head--><link rel="stylesheet" href="/_k/tabs.css?v=b5f7a4ae"></head>
 <body>
 
 
@@ -1175,17 +1175,17 @@ if(document.readyState!=='loading') boot396(); else { document.addEventListener(
   <div class="ask" data-subject="Free mockup request: factory">
     <div class="card">
       <div class="fld"><label for="f-shop">Company name</label><input type="text" id="f-shop" data-label="Company" placeholder="e.g. Northfield Textile" autocomplete="organization"></div>
-      <div class="fld"><p>What you make</p><div class="opts" data-one data-label="Makes"><button type="button" aria-pressed="true">Textile and webbing</button><button type="button" aria-pressed="false">Garments</button><button type="button" aria-pressed="false">Plastics and molding</button><button type="button" aria-pressed="false">Other</button></div></div>
-      <div class="fld"><p>Machines</p><div class="opts" data-one data-label="Machines"><button type="button" aria-pressed="false">Under 20</button><button type="button" aria-pressed="true">20–60</button><button type="button" aria-pressed="false">61–150</button><button type="button" aria-pressed="false">More than 150</button></div></div>
-      <div class="fld" style="margin-bottom:0"><p>What slows you down most</p><div class="opts" data-many data-label="Slows us down most"><button type="button" aria-pressed="true">Late orders</button><button type="button" aria-pressed="false">Material shortages</button><button type="button" aria-pressed="false">Rejects</button><button type="button" aria-pressed="false">Paper daily reports</button></div></div>
+      <div class="fld"><p>What you make</p><div class="opts tb-l" data-one data-label="Makes"><button type="button" aria-pressed="true">Textile and webbing</button><button type="button" aria-pressed="false">Garments</button><button type="button" aria-pressed="false">Plastics and molding</button><button type="button" aria-pressed="false">Other</button></div></div>
+      <div class="fld"><p>Machines</p><div class="opts tb" style="--n:4" data-one data-label="Machines"><button type="button" aria-pressed="false">Under 20</button><button type="button" aria-pressed="true">20–60</button><button type="button" aria-pressed="false">61–150</button><button type="button" aria-pressed="false">More than 150</button></div></div>
+      <div class="fld" style="margin-bottom:0"><p>What slows you down most</p><div class="opts tb-l" data-many data-label="Slows us down most"><button type="button" aria-pressed="true">Late orders</button><button type="button" aria-pressed="false">Material shortages</button><button type="button" aria-pressed="false">Rejects</button><button type="button" aria-pressed="false">Paper daily reports</button></div></div>
     </div>
     <div class="card">
       <p style="font-weight:650;margin-bottom:8px">Your message</p>
       <div class="msg" id="msg" aria-live="polite"></div>
-      <div class="msg-acts"><a class="btn fill" id="send" href="#">Send by email</a><button class="btn line" type="button" id="copy">Copy message</button></div>
+      <div class="msg-acts tb-c"><a class="btn fill" id="send" href="#">Send by email</a><button class="btn line" type="button" id="copy">Copy message</button></div>
       <p class="copied" id="copied"></p>
       <p class="mute">Or contact us here:</p>
-      <div class="contact" data-subject="Free mockup request: factory" style="margin-top:8px"></div>
+      <div class="contact tb-c" data-subject="Free mockup request: factory" style="margin-top:8px"></div>
     </div>
   </div>
 </div></section>
