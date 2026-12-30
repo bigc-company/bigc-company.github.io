@@ -30,10 +30,11 @@
     r.kind === 'sure' ? start(r.top[0]) : go({ near: 'near', far: 'none', off: 'off' }[r.kind]);
   };
   /* 요청서로 넘기기: 받는 쪽(request/store.js)의 모양 그대로. 이미 고른 칸은 덮지 않고, 적은 말은 넣지 않음 */
+  const VER = 2; // request/questions.js의 version과 같아야 함. 다르면 요청서가 넘긴 값을 버림
   const send = () => {
     try {
       const K = 'bigc-bot-1'; let m = {}; try { m = JSON.parse(localStorage.getItem(K)) || {}; } catch { /* 처음 */ }
-      if (m.ver !== 2) m = { ver: 2, a: {}, x: {}, at: 'cover' }; m.a ||= {}; m.x ||= {};
+      if (m.ver !== VER) m = { ver: VER, a: {}, x: {}, at: 'cover' }; m.a ||= {}; m.x ||= {};
       const put = (o) => { for (const [k, v] of Object.entries(o || {})) { const a = m.a[k] ||= {}; if (!(a.v && a.v.length) && !a.w) { if (v.v) a.v = v.v; else if (v.w) a.w = v.w; } if (v.f) a.f = { ...v.f, ...a.f }; } };
       /* 집이나 가게 전체를 본 적이 있으면 그쪽, 아니면 마지막에 본 한 가지 공사. 이미 시작한 요청서의 갈래는 바꾸지 않음 */
       const seen = [...s.seen].reverse().filter((n) => D.REQ[n]), big = seen.find((n) => D.REQ[n].m !== 'one'), was = m.a.q0?.v?.[0] || (m.a.q1 ? 'home' : ''), mode = was || (big ? D.REQ[big].m : s.shop && !seen.length ? 'shop' : seen.length ? 'one' : '');
