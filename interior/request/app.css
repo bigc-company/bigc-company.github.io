@@ -95,3 +95,9 @@ dialog .two{margin-top:14px}dialog .one1{display:grid;gap:8px;margin-top:14px}
 .board .dmo+.scr.now{min-height:calc(100dvh - 40px)}.seum .w2:not(:has(em)) b{padding-top:0}.pvy{color:inherit;display:inline-block;padding:11px 0;margin:-11px 0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.bar a.btn{display:flex;align-items:center;justify-content:center}
 @media (min-width:900px){.board .dmo+.scr.full.now{height:calc(100dvh - 40px);min-height:720px}}
 @media (min-width:900px){.board .dmo+.scr.now .foot .who{display:block;order:-1;margin:0;font-size:15px}}
+/* ---------------------------------------------------------------- WO-911: buttons with words only, three kinds on the first screen */
+.b2.two2c{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(56px,68px)!important;gap:8px}.r.tx{position:relative}.r.tx b{font-size:17px;line-height:1.3;text-wrap:balance}.r.tx u{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;text-decoration:none}.r.tx u svg{width:14px;height:14px}
+.b2.two2c .r{padding:0 14px}.b4.c1b{grid-template-rows:repeat(2,minmax(96px,1fr)) 56px}.c1b .r{grid-column:1/-1}
+.hs button{min-width:52px;padding:0 9px;white-space:nowrap}
+@media (min-width:900px){.scr.now .b2.two2c{grid-template-columns:repeat(3,1fr);grid-auto-rows:76px!important;gap:12px}.scr.now .r.tx b{font-size:19px}.scr.now .b4.c1b{grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(0,1fr) 72px}}
+@media(max-width:700px){.ls li:has(.ed) .one{flex-direction:column;align-items:flex-start;gap:6px}}
