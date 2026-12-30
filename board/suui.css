@@ -42,3 +42,7 @@
 @media (min-width:900px){.list.su{max-width:800px;padding-right:20px}.list.su h1{font-size:32px}.su-sido{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* 넓은 화면: 왼쪽 공고, 오른쪽 지난 1년과 다른 지역 */
 @media (min-width:1080px){.list.su:has(.su-two){max-width:1280px;padding-right:20px}.su-two{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 72px;align-items:start}.su-two aside>.su-h:first-child{margin-top:30px}.su-two .su-sido{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* WO-907: 새 공고 알림으로 가는 칸 */
+.su .al{margin-top:20px;padding:16px 0;border-block:1px solid var(--ln2);display:grid;gap:10px}.su :is(dl,.acts)+.al{border-top:0;margin-top:0}
+.su .al .mu{margin:0}.su .al .mu a{display:inline-block;padding:11px 0;margin:-11px 0;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:900px){.su .al{grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center}.su .al .b{padding:0 20px}.su .al .mu{grid-column:1/-1}}
