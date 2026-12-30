@@ -70,7 +70,7 @@ function say(id) {
   return t || (a.dk ? null : '');
 }
 /** WO-911: came from the question bot. What was picked there is not asked again; a question with a line still empty is shown, filled in as far as it goes */
-const whole = (id) => { const f = get(id).fields; return answered(id) && !get(id).askFirst && (!f || S.a[id].dk || f.every((x) => S.a[id].f?.[x.v])); };
+const whole = (id) => { const f = get(id).fields; return answered(id) && !get(id).askFirst && !(get(id).join && !A.text(id)) && (!f || S.a[id].dk || f.every((x) => S.a[id].f?.[x.v])); };
 const ahead = (p, i) => { while (p[i] && S.got?.includes(p[i]) && whole(p[i])) i++; return p[i]; };
 /** the rows of the sheet, for the screen and for the picture */
 function rows() {
@@ -78,7 +78,7 @@ function rows() {
   return FLOWS[flowId()].rows.flatMap((r) => {
     const o = { ...r, ids: r.photos ? [r.photos] : (r.from || []).filter(live) };
     if (r.text) return { ...o, v: val(r.text, A) };
-    if (r.each && o.ids[0] && answered(o.ids[0]) && !A.dk(o.ids[0])) return get(o.ids[0]).fields.map((f) => { const x = A.f(o.ids[0], f.v), c = f.sel?.find((y) => y.v === x); return x && { ...o, k: f.k, of: r.k, v: c ? c.out ?? c.t : x }; }).filter(Boolean);
+    if (r.each && o.ids[0] && answered(o.ids[0]) && !A.dk(o.ids[0])) return get(o.ids[0]).fields.map((f) => { const x = A.f(o.ids[0], f.v), c = f.sel?.find((y) => y.v === x); return (x || f.sel) && { ...o, k: f.k, of: r.k, v: c ? c.out ?? c.t : x || '잘 모르겠어요' }; }).filter(Boolean);
     if (r.calc) { const v = r.calc(A); return v ? { ...o, v } : null; }
     if (r.plan && !A.n(planId())) return null;
     if (r.photos) { if (!live(r.photos)) return null; o.shots = site(); if (!o.shots.length && !r.plus) return null; return o; }
@@ -394,7 +394,7 @@ $('#pick').addEventListener('change', async (e) => {
   if (list.length) {
     await Store.setPhotos(key, list); const a = S.a[id] = { ...S.a[id], ok: 1 }; delete a.dk; if (kind) a.v = [kind === 'seum' ? 'seum' : 'other'];
     if (plan) { const see = id === 'g1' ? 'g2' : 'p2'; if (first && S.a[see]?.dk) delete S.a[see]; /* there is something to read the size from now */ delete S.wait; delete S.a[id === 'g1' ? 'gx' : 'px']; }
-    changed(); if (kind) { const mid = S.at === 'again' || S.edit || (S.at === 'plan' && path().slice(1).some((x) => !Q[x].size && answered(x))); S.edit = mid; if (S.ret || mid) go(path().find((x) => !answered(x)) || 'done', { edit: mid }); else go(ahead(path(), path().indexOf(id === 'g1' ? 'g2' : 'p2')) || 'done'); } else draw();
+    changed(); if (kind) { const mid = S.at === 'again' || S.edit || (S.at === 'plan' && path().slice(1).some((x) => !Q[x].size && answered(x))); S.edit = mid; if (S.ret || mid) go(path().find((x) => !answered(x)) || 'done', { edit: mid }); else go(ahead(path(), path().indexOf(id === 'g1' ? 'c1' : 'p2')) || 'done'); } else draw();
   }
   if (big) ask(`<h2>파일이 너무 커요</h2><p>PDF는 15MB까지 올리실 수 있어요. 도면이 있는 쪽만 캡처해서 올려주세요.</p><div class="one1">${no()}</div>`);
   else if (bad) ask(`<h2>${plan ? '파일을' : '사진을'} 못 열었어요</h2><p>${plan ? '사진이나 PDF를 올려주세요. 아이폰 사진(HEIC)은 화면에 띄우고 캡처하시면 돼요.' : '그 사진을 화면에 띄우고 캡처해서 올려주세요.'}</p><div class="one1">${no()}</div>`);
@@ -449,7 +449,7 @@ app.addEventListener('click', async (e) => {
       if (id === 'q1' && !A.picked('q1') && BOT.oneWord(A)) { S.a.o1 = { v: [BOT.oneWord(A)] }; S.a.q0 = { v: ['one'] }; delete S.a.q1; changed(); return go(path().find((x) => !answered(x)) || 'done'); } S.a[id] = { ...S.a[id] }; delete S.a[id].dk; if (shots(id).length || Q[id].toggle || Q[id].hearts) S.a[id].ok = 1; changed(); next(id); },
     dk: () => { S.a[id] = { dk: 1, ...(S.a[id]?.off && { off: 1 }) }; changed(); next(id); },
     toggle: () => { const a = S.a[id] = { ...S.a[id] }; delete a.dk; if (a.off) delete a.off; else a.off = 1; if (!Object.keys(a).length) delete S.a[id]; changed(); draw(true); },
-    go: () => go(one() || A.n(planId()) ? path().find((x) => !answered(x)) || 'done' : planId()), guide: () => go('plan'), order: () => go('order'), paid: () => go('paid'), sheet: () => go('done'), sendorder: sendOrder,
+    go: () => go(one() && S.got ? ahead(path(), 0) || 'done' : one() || A.n(planId()) ? path().find((x) => !answered(x)) || 'done' : planId()), guide: () => go('plan'), order: () => go('order'), paid: () => go('paid'), sheet: () => go('done'), sendorder: sendOrder,
     noplan: async () => { if (one()) delete S.a.q0; const p = planId(), at = S.edit || full(); // a plan that is there is never thrown away without asking
       if (A.n(p)) { const [r] = await ask(`<h2>올리신 도면을 지울까요?</h2><p>${OPEN ? '도면 없이 하시면' : '지우시면'} ${A.is('q0', 'shop') ? '가게' : '방'} 사진이랑 크기${OPEN ? '로 그려요' : '만 요청서에 들어가요'}.</p>${two(no('그대로 둘게요'), '<button class="btn" data-r="ok">도면 지우기</button>')}`); if (r !== 'ok') return; }
       S.a[p] = { dk: 1 }; Store.setPhotos(`${p}:my`, []); changed(); go(sizeId(), { edit: at }); },
