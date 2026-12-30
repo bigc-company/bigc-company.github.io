@@ -22,15 +22,16 @@ const A = {
   any: (q) => !!(S.a[q]?.v?.length || A.text(q)),
 };
 /** which plan came in: 'seum' (the official one, half price), 'other', or none */
-const planId = () => A.is('q0', 'shop') ? 'g1' : 'p1', planKind = () => !A.n(planId()) ? '' : A.is(planId(), 'seum') ? 'seum' : 'other';
+const one = () => A.is('q0', 'one'), planId = () => one() ? '' : A.is('q0', 'shop') ? 'g1' : 'p1', planKind = () => !A.n(planId()) ? '' : A.is(planId(), 'seum') ? 'seum' : 'other';
 const half = () => C.그림 * (100 - C.세움터할인) / 100, price = () => planKind() === 'seum' ? half() : C.그림;
-const nth = (q, k) => Q[q].slots?.findIndex((s) => s.v === k.split(':')[1]) ?? 0; // the order on the screen
+const slotsOf = (q) => val(Q[q].slots, A), sells = () => !!FLOWS[flowId()].paid; // WO-911: a flow with no 3D picture of its own shows no price
+const nth = (q, k) => slotsOf(q)?.findIndex((s) => s.v === k.split(':')[1]) ?? 0; // the order on the screen
 const shots = (q) => Object.keys(Store.photos).filter((k) => k.startsWith(q + ':')).sort((a, b) => nth(q, a) - nth(q, b)).flatMap((k) => Store.photos[k].map((b, i) => ({ key: k, slot: k.split(':')[1], i, b })));
 const word = () => WORDS.find((w) => w[0].test(S.x.x_more || ''));
 /** the question with everything that depends on earlier picks filled in */
 function get(id) {
   const q = Q[id]; if (!q) return null;
-  const o = { ...q, id, h: val(q.h, A), note: val(q.note, A), link: val(q.link, A), p: val(q.p, A), unit: val(q.unit, A), opts: val(q.opts, A) || [] };
+  const o = { ...q, id, h: val(q.h, A), note: val(q.note, A), link: val(q.link, A), p: val(q.p, A), unit: val(q.unit, A), opts: val(q.opts, A) || [], fields: val(q.fields, A), slots: slotsOf(id) };
   if (q.words) {
     const w = word(); if (!w) return null;
     o.h = `<span class="st">${w[1]} 좋다고 하셨죠?</span> <span class="st">이 중에 어떤 게 마음에&nbsp;드세요?</span>`; o.p = [`${w[2]} 사람마다 생각이&nbsp;달라서요.`];
@@ -39,13 +40,13 @@ function get(id) {
   return o;
 }
 const flowId = () => BOT.place(A) || 'home';
-const asked = (id) => { const q = Q[id]; if (q.words) return !!word(); return id === 'no_kitchen' || !q.when || q.when(A); };
-function path() { const o = []; for (const id of FLOWS[flowId()].steps) if (asked(id)) { o.push(id); if (Q[id].stop) break; } return o; }
+const asked = (id) => { const q = Q[id]; if (q.words) return !!word(); return !q.when || q.when(A); };
+function path() { const o = []; for (const id of FLOWS[flowId()].steps) if (asked(id)) o.push(id); return o; }
 const typedOk = (id) => !!A.text(id) && !(Q[id].number && !A.num(id)); // 0평 is not an answer
 function answered(id) {
-  const q = get(id), a = S.a[id]; if (!q || q.stop) return false;
+  const q = get(id), a = S.a[id]; if (!q) return false;
   if (q.plan) return !!a?.dk || shots(id).length > 0; if (q.hearts) return !!a; if (q.size) return !!a && (a.dk || !!a.f || shots(id).length > 0);
-  if (q.slots) return !!a?.dk || !!a?.ok; if (q.fields) return !!a && (a.dk || !!a.f);
+  if (q.slots) return !!a?.dk || !!a?.ok; if (q.fields) return !!a && (a.dk || q.fields.some((f) => a.f?.[f.v]));
   return !!a && (a.dk || typedOk(id) || (a.v || []).some((v) => q.opts.some((o) => o.v === v)) || (a.ok && (shots(id).length > 0 || (!!q.toggle && !a.off))));
 }
 const chosen = (id) => { const q = get(id); return q ? q.opts.filter((o) => A.is(id, o.v)) : []; };
@@ -57,7 +58,7 @@ function say(id) {
   if (q.plan) return !a.dk ? `${a.v?.includes('seum') ? '건축물현황도 ' : ''}${count(shots(id).length)} 장` : '';
   if (q.size) return q.fields.map((f) => a.f?.[f.v] && `${f.t} ${a.f[f.v]}`).filter(Boolean).join(', ');
   if (a.dk && q.dkOut) return q.dkOut;
-  if (q.fields) return q.fields.map((f) => f.opts || f.sel ? ((o) => o?.out || o?.t)((f.opts || f.sel).find((o) => o.v === a.f?.[f.v])) : a.f?.[f.v] && (f.out ? f.out(a.f[f.v]) : a.f[f.v])).filter(Boolean).join(q.sep || '\n') || (a.dk ? null : '');
+  if (q.fields) return q.fields.map((f) => f.opts || f.sel ? ((o) => o?.out ?? o?.t)((f.opts || f.sel).find((o) => o.v === a.f?.[f.v])) : a.f?.[f.v] && (f.out ? f.out(a.f[f.v]) : a.f[f.v])).filter(Boolean).join(q.sep || '\n') || (a.dk ? null : '');
   if (q.base) o = [...q.base(A)];
   for (const c of chosen(id)) o.push(c.date ? (a.date ? day(a.date) + (c.tail ? ' ' + c.tail : '') : plain(c.t) + '\n날짜는 나중에 알려드릴게요') : c.out ?? plain(c.t));
   o = o.filter(Boolean);
@@ -68,12 +69,16 @@ function say(id) {
   if (q.tail && t && !chosen(id).some((c) => c.only)) t += '\n' + q.tail;
   return t || (a.dk ? null : '');
 }
+/** WO-911: came from the question bot. What was picked there is not asked again; a question with a line still empty is shown, filled in as far as it goes */
+const whole = (id) => { const f = get(id).fields; return answered(id) && !get(id).askFirst && !(get(id).join && !A.text(id)) && (!f || S.a[id].dk || f.every((x) => S.a[id].f?.[x.v])); };
+const ahead = (p, i) => { while (p[i] && S.got?.includes(p[i]) && whole(p[i])) i++; return p[i]; };
 /** the rows of the sheet, for the screen and for the picture */
 function rows() {
   const p = path(), live = (id) => p.includes(id) || (Q[id].extra && (!Q[id].when || Q[id].when(A)));
-  return FLOWS[flowId()].rows.map((r) => {
+  return FLOWS[flowId()].rows.flatMap((r) => {
     const o = { ...r, ids: r.photos ? [r.photos] : (r.from || []).filter(live) };
-    if (r.text) return { ...o, v: r.text };
+    if (r.text) return { ...o, v: val(r.text, A) };
+    if (r.each && o.ids[0] && answered(o.ids[0]) && !A.dk(o.ids[0])) return get(o.ids[0]).fields.map((f) => { const x = A.f(o.ids[0], f.v), c = f.sel?.find((y) => y.v === x); return (x || f.sel) && { ...o, k: f.k, of: r.k, v: c ? c.out ?? c.t : x || '잘 모르겠어요' }; }).filter(Boolean);
     if (r.calc) { const v = r.calc(A); return v ? { ...o, v } : null; }
     if (r.plan && !A.n(planId())) return null;
     if (r.photos) { if (!live(r.photos)) return null; o.shots = site(); if (!o.shots.length && !r.plus) return null; return o; }
@@ -91,9 +96,9 @@ const extras = () => (FLOWS[flowId()].last || []).filter((x) => !(x.q && Q[x.q].
 
 /* ---------------------------------------------------------------- moving */
 const VIEWS = ['out', 'cover', 'plan', 'again', 'paid', 'order', 'sent'];
-const full = () => path().every(answered) && !Q[path().at(-1)].stop;
-const known = (id) => !OPEN && ['order', 'sent'].includes(id) ? false : id.startsWith('mat:') ? full() && !!MT?.known(id) : VIEWS.includes(id) ? (id === 'sent' ? !!S.sent : !['paid', 'order'].includes(id) || full()) : id === 'done' || id.startsWith('send:') || (Q[id]?.extra && !!get(id)) || path().includes(id);
-function fix(id) { if (!OPEN && ['order', 'sent'].includes(id) && full()) return 'paid'; if (known(id) && (VIEWS.includes(id) || full() || !(id === 'done' || id.startsWith('send:')))) return id; const p = path(); return p.find((x) => !answered(x)) || 'done'; }
+const full = () => path().every(answered);
+const known = (id) => !OPEN && ['order', 'sent'].includes(id) ? false : id.startsWith('mat:') ? full() && !!MT?.known(id) : VIEWS.includes(id) ? (id === 'sent' ? !!S.sent : !['paid', 'order'].includes(id) || full() && sells()) : id === 'done' || id.startsWith('send:') || (Q[id]?.extra && !!get(id)) || path().includes(id);
+function fix(id) { if (!OPEN && ['order', 'sent'].includes(id) && full() && sells()) return 'paid'; if (known(id) && (VIEWS.includes(id) || full() || !(id === 'done' || id.startsWith('send:')))) return id; const p = path(); return p.find((x) => !answered(x)) || 'done'; }
 function go(id, { replace = false, edit = S.edit } = {}) {
   if (id === 'done' && S.ret) { if (known(S.ret)) id = S.ret; delete S.ret; } // back to the order it was changed from
   if (!OPEN && ['order', 'sent'].includes(id)) id = fix(id);
@@ -106,7 +111,7 @@ function next(id) {
   const p = path();
   if (Q[id].extra) return go('done');
   if (S.edit) { const sub = p[p.indexOf(id) + 1]; return go(sub && Q[sub].sub ? sub : p.find((x) => !answered(x)) || 'done'); } // the follow-up is asked again with its parent
-  go(p[p.indexOf(id) + 1] || (full() ? 'done' : p.find((x) => !answered(x))));
+  go(ahead(p, p.indexOf(id) + 1) || (full() ? 'done' : p.find((x) => !answered(x))));
 }
 function back() {
   if (history.state?.n > 0) return history.back();
@@ -128,6 +133,7 @@ function button(q, o, i) {
   if (o.ba) return `<button class="o${c}" ${at}><img src="${I(o.ba[0])}" alt="고치기 전"><img class="b" src="${I(o.ba[1])}" alt="고친 뒤"><i class="cut"></i>${lab(o)}${u}</button>`;
   if (o.img) return `<button class="o${c}" ${at}><img src="${I(o.img)}" alt="" style="object-position:${o.pos || '50% 50%'}">${lab(o)}${u}</button>`;
   if (o.draw) return `<button class="sp${c}" ${at}>${D[o.draw]}<b>${o.t}</b>${u}</button>`;
+  if (!o.row) return `<button class="r tx${c}" ${at}><b>${o.t}</b>${u}</button>`; // WO-911: no picture that fits, so words only
   const big = q.body.includes('pc4') || /^bath/.test(o.row), s = o.date && on && S.a[q.id].date ? day(S.a[q.id].date) : o.s;
   return `<button class="r ${big ? 'pl' : /^(cal|box|signed|unsigned|looking|trading|empty|athome|two_baths|one_bath)/.test(o.row) ? 'cl' : ''}${c}" ${at}><b>${o.t}${s ? `<small>${s}</small>` : ''}</b><span>${pic(o.row)}</span></button>`;
 }
@@ -147,7 +153,7 @@ function field(q, f) {
 const head = (bk, tag) => `<header class="top">${bk ? `<button class="bk" aria-label="이전" data-do="back">${D.back}</button>` : ''}<span class="lk">${D.lock}</span>${tag ? `<span class="ai">${tag}</span>` : ''}</header>`;
 const head1 = (h, p) => `<div class="q"><h1 tabindex="-1">${h}</h1><p>${st(p)}</p></div>`;
 function strip(id) {
-  const all = path().filter((x) => !Q[x].stop), main = all.filter((x) => !Q[x].sub), own = Q[id].sub ? all.slice(0, all.indexOf(id)).filter((x) => !Q[x].sub).at(-1) : id, at = Q[id].extra ? main.length : main.indexOf(own);
+  const all = path(), main = all.filter((x) => !Q[x].sub), own = Q[id].sub ? all.slice(0, all.indexOf(id)).filter((x) => !Q[x].sub).at(-1) : id, at = Q[id].extra ? main.length : main.indexOf(own);
   if (at < 0) return ''; const q0 = Q[own] || Q[id];
   const cell = (x, i) => {
     if (i === at) return '<i class="cur"></i>'; if (i > at || !answered(x)) return '<i></i>';
@@ -156,17 +162,17 @@ function strip(id) {
   };
   return { html: `<div class="tab"><p><span>${q0.stage || '견적 요청서'}</span><span class="n">${Math.min(at + 1, total())}&nbsp;/&nbsp;${total()}</span></p><div class="sl">${main.map(cell).join('')}</div></div>`, at: Math.min(at + 1, total()) };
 }
-const total = () => path().filter((x) => !Q[x].sub && !Q[x].stop).length;
+const total = () => path().filter((x) => !Q[x].sub).length;
 const goods = () => `${FLOWS[flowId()].paid?.we || (A.is('q0', 'shop') ? '우리 가게' : '우리 집')} 3D 그림 두&nbsp;장, 자재표, 번호 붙인 도면, 업체에 보낼 한&nbsp;장`;
 const fp = () => `<dl class="fp"><div><dt>무료</dt><dd>견적 요청서, ${A.is('q0', 'shop') ? '비슷한 가게' : '비슷한 집'} 예시 그림</dd></div><div><dt class="n">${won(C.그림)}</dt><dd>${goods()}<em>${OPEN ? `세움터나 구청에서 받은 도면을 올리시면 ${C.세움터할인}% 할인해서 ${won(half())}이에요` : '정식 오픈 때 가격이에요'}</em></dd></div></dl>`;
 function side(id, n) {
   const r = FLOWS[flowId()].rows.filter((x) => !x.text && !x.photos && (x.calc || x.plan || x.none || x.from.some((i) => path().includes(i) && !Q[i].sub))), got = rows();
   const li = r.map((x) => {
-    if (x.calc) return ''; const ids = [...x.from, ...(x.pics || []).flat()], cur = ids.includes(id), g = got.find((y) => y.k === x.k), done = ids.some((i) => S.a[i] && path().includes(i));
+    if (x.calc) return ''; const ids = [...x.from, ...(x.pics || []).flat()], cur = ids.includes(id), g = got.find((y) => y.k === x.k) || (x.each && { v: say(ids[0]) }), done = ids.some((i) => S.a[i] && path().includes(i));
     const v = cur ? '지금 고르는 중이에요' : !done ? '' : g?.pic?.length ? g.pic.slice(0, 4).map((p) => `<img src="${I(p.img)}" alt="${esc(p.t)}">`).join('') : esc(g?.v || '아직 안 정했어요');
     return `<li class="${cur ? 'cur' : done ? 'on' : ''}"><span>${x.k}</span><b>${v}</b></li>`;
   }).join('');
-  return `<aside class="side"><h2>고르신 내용<span class="n">${n}&nbsp;/&nbsp;${total()}</span></h2><ul>${li}</ul>${fp()}</aside>`;
+  return `<aside class="side"><h2>고르신 내용<span class="n">${n}&nbsp;/&nbsp;${total()}</span></h2><ul>${li}</ul>${sells() ? fp() : ''}</aside>`;
 }
 const count = (n) => ['', '한', '두', '세', '네', '다섯'][n];
 
@@ -174,10 +180,6 @@ function screen(id) {
   if (VIEW[id]) return VIEW[id]();
   if (id.startsWith('mat:')) return MT.view(id);
   const q = get(id);
-  if (q.stop) {
-    const drop = q.drop && S.a[q.drop[1]]?.v?.length > 1, set = q.set && q.setWhen(A);
-    return `<section class="scr now" id="s-${id}">${head(true)}<div class="main">${head1(q.h, q.p)}<div class="body stopic"><div class="o"><img src="${I(q.img)}" alt=""></div></div><div class="foot"><div class="${drop || set ? 'f3' : 'f2'}">${drop ? `<button class="btn" data-do="drop">${q.dropText}</button>` : set ? `<button class="btn" data-do="set">${q.setText}</button>` : ''}<button class="btn dk" data-do="other">다른 곳 고르기</button><a class="btn${drop || set ? ' w' : ''}" href="${BOT.ask}" target="_blank" rel="noopener noreferrer">문의하기</a></div></div></div></section>`;
-  }
   const s = strip(id) || { html: '', at: total() }, up = q.photos && !q.hearts && shots(id);
   const mine = up?.length ? `<div class="mine">${up.map((x) => `<button data-shot="${x.key}|${x.i}" aria-label="올린 사진 보기">${thumb(x.b)}</button>`).join('')}</div>` : '';
   const body = (q.unit ? `<p class="unit">${D.cash1}${q.unit}</p>` : '') + (q.plan ? planBody(q) : q.view ? viewBody(q) : q.hearts ? heartBody(q) : q.tell ? tell(q.tell) : q.size ? q.slots.map((x) => slot(q, x)).join('') + `<div class="fd3">${q.fields.map((f) => field(q, f)).join('')}</div>` : q.fields ? q.fields.map((f) => field(q, f)).join('') : q.slots ? q.slots.map((x) => slot(q, x)).join('') : q.opts.map((o, i) => button(q, o, i)).join('') + (q.toggle ? switchRow(q) : ''));
@@ -202,7 +204,7 @@ function foot(q) {
 const kept = () => Object.keys(S.a).length || Object.keys(S.x).length || Object.keys(Store.photos).length;
 
 /* ---------------------------------------------------------------- WO-839: the plan, what 29,000 won buys, the order */
-const waiting = () => !A.n(planId()) && (!!S.wait || !!S.a[planId() === 'g1' ? 'gx' : 'px']?.dk), touchy = matchMedia('(pointer:coarse)').matches;
+const waiting = () => !one() && !A.n(planId()) && (!!S.wait || !!S.a[planId() === 'g1' ? 'gx' : 'px']?.dk), touchy = matchMedia('(pointer:coarse)').matches;
 const mini = () => A.is('q0', 'shop') ? D.d_bare : D.h_bare, cap = () => A.is('q0', 'shop') ? D.d_cap : D.h_cap;
 const seumSay = () => OPEN ? `<small>3D 그림 <s>${won(C.그림)}</s> <strong>${won(half())}</strong></small></b><em>${C.세움터할인}% 할인</em>` : '<small>업체에 요청서랑 같이 보내시면 돼요</small></b>';
 function planBody() {
@@ -221,15 +223,18 @@ const tell = (l) => `<ul class="ag">${l.map(([a, b]) => `<li><b>${a}</b><span>${
 const switchRow = (q) => `<button class="swr" role="switch" aria-checked="${A.on(q.id, q.toggle.v)}" data-do="toggle"><b>${q.toggle.t}<small>${q.toggle.s}</small></b><i></i></button>`;
 const num = (n, t) => `<h2><i>${n}</i>${t}</h2>`;
 const steps = (from = 0) => `<section class="pr stp"><h2>${from ? '이제 ' : OPEN ? '' : '주문을 받기 시작하면 '}이렇게 진행돼요</h2><ol>${[['빅씨랩에 보내기', A.n(planId()) ? '도면도 함께 보내요' : '고르신 내용도 함께 보내요'], ['결제하기', C.결제], ['도면 확인하기', '새로 그린 도면이 맞는지 봐주세요'], ['그림 받기', C.고침]].slice(from).map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ol><p class="src">${st(['도면은 현장을 아는 담당자가 직접 확인해요.', C.파일 + '.'])}</p></section>`;
+const GOT = '앞에서 고르신 내용은 넣어뒀어요.', KINDS = (now) => `<div class="hs">${[['home', '집'], ['shop', '가게'], ['one', '한 가지만']].map(([v, t]) => `<button data-kind="${v}" class="${v === now ? 'on' : ''}" aria-pressed="${v === now}">${t}</button>`).join('')}</div>`;
+/** WO-911: the first screen for one kind of work. No plan and no 3D picture, so it shows the five questions instead */
+const coverOne = () => `<section class="scr now full cvr" id="s-cover">${head(false).replace('</header>', KINDS('one') + '</header>')}<div class="main">${head1('업체에 보낼 견적 요청서, 무료로 만들어보세요', ['도배나 간판, 누수 하나만 하실 때 쓰세요.', S.got && GOT].filter(Boolean))}<div class="body one0"><section class="pr stp how3"><h2>다섯 가지만 여쭤볼게요</h2><ol>${[['어떤 공사인지', '도배, 바닥, 간판, 누수, 필름, 샷시, 전기, 철거'], ['어디인지', '동네랑 층까지만'], ['얼마나 하는지', '모르시는 건 비워두셔도 돼요'], ['사진', '나중에 올리셔도 돼요'], ['언제 하는지', '대충 고르셔도 돼요']].map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ol></section></div><div class="foot"><div class="f1"><button class="btn" data-do="go">${path().some(answered) ? '이어서 하기' : '시작하기'}</button></div><p class="who">${st(['빅씨랩은 인테리어 도면이랑 3D 이미지를 만드는 곳이에요.', '공사할 업체는 직접 고르시면 돼요.'])} <a class="pvy" href="${BOT.privacy}" target="_blank" rel="noopener noreferrer">개인정보 안내</a></p>${kept() > 1 ? '<button class="wipe" data-do="wipe">모두 지우기</button>' : ''}</div></div></section>`;
 const VIEW = {
   /** KakaoTalk opened the page and cannot hand pictures to a chat: the same address is opened in the phone's own browser before anything is picked (WO-842) */
   out() {
     return `<section class="scr now full cvr" id="s-out">${head(false)}<div class="main">${head1('다른 브라우저로 열어드릴게요', ['그래야 다 만든 요청서를 업체 카톡방에 바로 보내실 수&nbsp;있어요.'])}<div class="body cvb"><div class="cv"><img src="${I('p_opt_b')}" alt=""><em>주방 벽을 없앤 예시예요. AI로 만들었어요.</em></div></div><div class="foot"><p>자동으로 안 열리면 아래 버튼을 눌러주세요.</p><div class="f2 rv"><button class="btn dk" data-do="stay">여기서 계속할게요</button><button class="btn" data-do="out">다른 브라우저로 열기</button></div></div></div></section>`;
   },
   cover() {
-    const shop = A.is('q0', 'shop'), n = A.n(planId());
-    const [h, p] = OPEN ? [`공사 끝나면 어떤 ${shop ? '가게가' : '집이'} 될지 3D&nbsp;그림으로 먼저 보세요`, shop ? '도면이랑 좋아하는 스타일만 알려주세요.' : '욕실 하나만 고치셔도 돼요.'] : ['업체에 보낼 견적 요청서, 무료로 만들어보세요', shop ? '업종이랑 고칠 곳만 고르시면 요청서가 그림 파일로 나와요.' : '욕실 하나만 고치셔도 돼요.'], say = C.공지 ? [p, C.공지] : [p];
-    return `${DEMO}<section class="scr now full cvr" id="s-cover">${head(false).replace('</header>', `<div class="hs">${[['home', '집'], ['shop', '가게']].map(([v, t]) => `<button data-kind="${v}" class="${(v === 'shop') === shop ? 'on' : ''}" aria-pressed="${(v === 'shop') === shop}">${t}</button>`).join('')}</div></header>`)}<div class="main">${head1(h, say)}<div class="body cvb"><div class="cv"><img src="${I(shop ? 'p_rest_a' : 'p_opt_b')}" alt=""><em>주방 벽을 없앤 예시예요. AI로 만들었어요.</em><span class="pc">${cap()}</span></div>${fp()}</div><div class="foot"><div class="${n ? 'f1' : 'f2 rv'}">${n ? '<button class="btn" data-do="go">이어서 하기</button>' : `<button class="btn dk" data-do="noplan">도면이 없어요</button><button class="btn" data-do="go">${D.up}도면 올리기</button>`}</div><p class="who">${st(['빅씨랩은 인테리어 도면이랑 3D 이미지를 만드는 곳이에요.', '공사할 업체는 직접 고르시면 돼요.'])}${OPEN ? '' : ` <a class="pvy" href="${BOT.privacy}" target="_blank" rel="noopener noreferrer">개인정보 안내</a>`}</p>${kept() ? '<button class="wipe" data-do="wipe">모두 지우기</button>' : ''}</div></div></section>`;
+    if (one()) return coverOne(); const shop = A.is('q0', 'shop'), n = A.n(planId());
+    const [h, p] = OPEN ? [`공사 끝나면 어떤 ${shop ? '가게가' : '집이'} 될지 3D&nbsp;그림으로 먼저 보세요`, shop ? '도면이랑 좋아하는 스타일만 알려주세요.' : '욕실 하나만 고치셔도 돼요.'] : ['업체에 보낼 견적 요청서, 무료로 만들어보세요', shop ? '카페, 미용실, 사무실, 학원도 만들 수&nbsp;있어요.' : '욕실이나 주방만 고치셔도 돼요.'], say = [p, C.공지, S.got && GOT].filter(Boolean);
+    return `${DEMO}<section class="scr now full cvr" id="s-cover">${head(false).replace('</header>', `${KINDS(shop ? 'shop' : 'home')}</header>`)}<div class="main">${head1(h, say)}<div class="body cvb"><div class="cv"><img src="${I(shop ? 'p_rest_a' : 'p_opt_b')}" alt=""><em>주방 벽을 없앤 예시예요. AI로 만들었어요.</em><span class="pc">${cap()}</span></div>${fp()}</div><div class="foot"><div class="${n ? 'f1' : 'f2 rv'}">${n ? '<button class="btn" data-do="go">이어서 하기</button>' : `<button class="btn dk" data-do="noplan">도면이 없어요</button><button class="btn" data-do="go">${D.up}도면 올리기</button>`}</div><p class="who">${st(['빅씨랩은 인테리어 도면이랑 3D 이미지를 만드는 곳이에요.', '공사할 업체는 직접 고르시면 돼요.'])}${OPEN ? '' : ` <a class="pvy" href="${BOT.privacy}" target="_blank" rel="noopener noreferrer">개인정보 안내</a>`}</p>${kept() ? '<button class="wipe" data-do="wipe">모두 지우기</button>' : ''}</div></div></section>`;
   },
   again() {
     const l = rows().filter((r) => !r.photos && !r.text && r.v != null).slice(0, 4);
@@ -304,7 +309,7 @@ function result() {
   const f = FLOWS[flowId()], ed = (ids) => fixing && ids?.length ? `<span class="ed"><button class="fx" data-edit="${ids.join(',')}">고치기</button></span>` : '';
   const li = rows().map((r) => {
     if (r.photos && r.shots.length) {
-      const slots = Q[r.photos].slots, cells = !room().length ? slots.flatMap((s) => { const b = Store.photos[`${r.photos}:${s.v}`]; return b ? b.map((x, i) => `<i><button data-shot="${r.photos}:${s.v}|${i}" aria-label="${s.t} 사진 보기"><img src="${url(x)}" alt=""></button><small>${s.t}</small></i>`) : [`<i><button data-add="${r.photos}:${s.v}" aria-label="${s.t} 사진 올리기">${D[s.draw].replace('</svg>', PLUS)}</button><small>${s.t}</small></i>`]; }) : r.shots.map((x) => `<i><button data-shot="${x.key}|${x.i}" aria-label="올린 사진 보기"><img src="${url(x.b)}" alt=""></button></i>`);
+      const slots = slotsOf(r.photos), cells = !room().length ? slots.flatMap((s) => { const b = Store.photos[`${r.photos}:${s.v}`]; return b ? b.map((x, i) => `<i><button data-shot="${r.photos}:${s.v}|${i}" aria-label="${s.t} 사진 보기"><img src="${url(x)}" alt=""></button><small>${s.t}</small></i>`) : [`<i><button data-add="${r.photos}:${s.v}" aria-label="${s.t} 사진 올리기">${D[s.draw].replace('</svg>', PLUS)}</button><small>${s.t}</small></i>`]; }) : r.shots.map((x) => `<i><button data-shot="${x.key}|${x.i}" aria-label="올린 사진 보기"><img src="${url(x.b)}" alt=""></button></i>`);
       return `<li class="t"><span class="k">${r.k}</span><span class="tst">${cells.join('')}</span>${ed(r.ids)}</li>`;
     }
     if (r.photos) return '';
@@ -313,14 +318,15 @@ function result() {
     if (r.v == null) return `<li class="no"><span class="k">${r.k}</span><span class="v">아직 안 정했어요</span>${ed(r.ids)}</li>`;
     return `<li><span class="k">${r.k}</span><span class="v">${esc(r.v)}</span>${fixing && r.ids.length ? ed(r.ids) : r.secret ? '<em>업체에는 안 보여요</em>' : ''}</li>`;
   }).join('') + extras().filter((x) => x.val).map((x) => `<li><span class="k">${x.k}</span><span class="v">${esc(x.val)}</span>${fixing ? `<span class="ed"><button class="fx" data-${x.q ? 'extra' : 'write'}="${x.q || x.v}">고치기</button></span>` : ''}</li>`).join('') + (left().length ? `<li class="no"><span class="k">더 적을 것</span><span class="v">${left().map((x) => x.t || x.k).join(', ')}</span><button class="fx" data-do="more">적기</button></li>` : '');
+  const hero = f.hero(A), cash = f.rows.some((r) => r.secret);
   const sure = f.heroBy.some((i) => path().includes(i) && chosen(i).length), n = f.avg && +A.f(f.avg.q, 'py');
   const avg = f.avg ? `<section class="pr av"><h2>${f.avg.h}</h2><p class="note">${st([...(n ? [`${n}평이면 ${Math.round(f.avg.per * n).toLocaleString('ko')}만&nbsp;원쯤이에요.`] : []), f.avg.rest])}</p><ul>${f.avg.list.map(([a, b]) => `<li><span>${a}</span><b class="n">${b}만</b></li>`).join('')}</ul><p class="src">${st(f.avg.src)}</p></section>` : '';
-  const rate = f.price ? `<section class="pr"><h2>도배 금액은 이렇게 비교해보세요</h2><p class="note">${st(['1㎡(약&nbsp;0.3평)당 금액이에요.', '낮은 금액은 재료값이랑 인건비만, 높은 금액은 업체 이윤이랑 관리비까지 넣은 거예요.', '부가세는 빠져&nbsp;있어요.'])}</p><ul><li><span>벽 도배</span><b class="n">10,500~20,800원</b></li><li><span>천장 도배</span><b class="n">12,500~25,200원</b></li><li><span>헌 벽지 뜯기</span><b class="n">2,400~5,300원</b></li></ul><p class="ex">견적서에 벽 도배 150㎡라고 적혀 있으면 약&nbsp;158만~312만&nbsp;원이에요.</p><p class="src">${st(['나라에서 쓰는 공사비 기준으로 계산했어요.', '2026년 표준품셈, 하반기 인건비, 조달청 자재값이에요.', '벽지는 비닐벽지 값이라 합지 견적에는 안&nbsp;맞아요.'])}</p></section>` : '';
+  const rate = val(f.price, A) ? `<section class="pr"><h2>도배 금액은 이렇게 비교해보세요</h2><p class="note">${st(['1㎡(약&nbsp;0.3평)당 금액이에요.', '낮은 금액은 재료값이랑 인건비만, 높은 금액은 업체 이윤이랑 관리비까지 넣은 거예요.', '부가세는 빠져&nbsp;있어요.'])}</p><ul><li><span>벽 도배</span><b class="n">10,500~20,800원</b></li><li><span>천장 도배</span><b class="n">12,500~25,200원</b></li><li><span>헌 벽지 뜯기</span><b class="n">2,400~5,300원</b></li></ul><p class="ex">견적서에 벽 도배 150㎡라고 적혀 있으면 약&nbsp;158만~312만&nbsp;원이에요.</p><p class="src">${st(['나라에서 쓰는 공사비 기준으로 계산했어요.', '2026년 표준품셈, 하반기 인건비, 조달청 자재값이에요.', '벽지는 비닐벽지 값이라 합지 견적에는 안&nbsp;맞아요.'])}</p></section>` : '';
   return `<section class="scr rs now" id="s-done">${head(true)}${head1('견적 요청서 다 만들었어요', ['업체 두세 군데에 같은 요청서를 보내고 견적&nbsp;받아보세요.'])}<div class="res"><div class="c1">
-<section class="lsw hr"><div class="hero"><img src="${I(f.hero(A))}" alt=""><p><b>${sure ? val(f.hint, A) || '고르신 거랑 제일 비슷한 사진이에요' : '예시 사진이에요'}</b><span>AI로 만들었어요</span></p></div><div class="nx"><p><b>이 스타일로 ${A.is('q0', 'shop') ? '우리 가게를' : flowId() === 'bath' ? '우리 집 욕실을' : '우리 집을'} ${OPEN ? '그려드릴까요?' : '그린 3D 그림도 준비&nbsp;중이에요'}</b>${st([OPEN ? '예산에 맞춘 그림 한&nbsp;장, 원하시는 걸 다 넣은 그림 한&nbsp;장이에요.' : '주문은 아직 안&nbsp;받아요.'])}</p><button class="btn w" data-do="paid">${OPEN ? `<span class="n">${won(price())}</span>에 뭐가 들어 있는지 보기` : '어떤 그림인지 보기'}</button></div></section><section class="lsw"><div class="lsh"><h2>견적 요청서</h2><button class="fx" data-do="fix">${fixing ? '다 고쳤어요' : '수정하기'}</button></div><ul class="ls">${li}</ul></section></div><div class="c2">
+${hero ? `<section class="lsw hr"><div class="hero"><img src="${I(hero)}" alt=""><p><b>${sure ? val(f.hint, A) || '고르신 거랑 제일 비슷한 사진이에요' : '예시 사진이에요'}</b><span>AI로 만들었어요</span></p></div>${sells() ? `<div class="nx"><p><b>이 스타일로 ${A.is('q0', 'shop') ? '우리 가게를' : flowId() === 'bath' ? '우리 집 욕실을' : '우리 집을'} ${OPEN ? '그려드릴까요?' : '그린 3D 그림도 준비&nbsp;중이에요'}</b>${st([OPEN ? '예산에 맞춘 그림 한&nbsp;장, 원하시는 걸 다 넣은 그림 한&nbsp;장이에요.' : '주문은 아직 안&nbsp;받아요.'])}</p><button class="btn w" data-do="paid">${OPEN ? `<span class="n">${won(price())}</span>에 뭐가 들어 있는지 보기` : '어떤 그림인지 보기'}</button></div>` : ''}</section>` : ''}<section class="lsw"><div class="lsh"><h2>견적 요청서</h2><button class="fx" data-do="fix">${fixing ? '다 고쳤어요' : '수정하기'}</button></div><ul class="ls">${li}</ul></section></div><div class="c2">
 <section class="ms"><h2>${f.see.h}</h2><p>${f.see.p}</p><ul>${val(f.miss, A).map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section>
 ${rate}${avg}<section class="sv"><p class="note">${st(['고르신 내용이랑 사진은 지금 쓰시는 기기에만 저장돼요.', OPEN ? '빅씨랩에 맡기실 때만 저희에게 보내요.' : '빅씨랩으로는 전송되지 않아요.'])}</p><button class="wipe" data-do="wipe">모두 지우기</button></section>
-<div class="bar"><p>${st(['업체에는 카톡으로 직접 보내시면&nbsp;돼요.', '여기까지 무료예요. 업체용에는 예산이 빠져&nbsp;있어요.'])}</p><button class="btn w" data-do="family">${A.is('q0', 'shop') ? '나에게' : '가족에게'} 보내기</button><button class="btn" data-do="shop">업체에 보내기</button></div></div></div></section>`;
+<div class="bar${cash ? '' : ' bb1'}"><p>${st(['업체에는 카톡으로 직접 보내시면&nbsp;돼요.', cash ? '여기까지 무료예요. 업체용에는 예산이 빠져&nbsp;있어요.' : '여기까지 무료예요.'])}</p>${cash ? `<button class="btn w" data-do="family">${A.is('q0', 'shop') ? '나에게' : '가족에게'} 보내기</button>` : ''}<button class="btn" data-do="shop">업체에 보내기</button></div></div></div></section>`;
 }
 const left = () => extras().filter((x) => !x.val);
 const PLUS = '<g><circle cx="80" cy="75" r="27" fill="#3182f6" stroke="#fff" stroke-width="5"/><path d="M80 63v24M68 75h24" stroke="#fff" stroke-width="5"/></g></svg>';
@@ -333,10 +339,10 @@ const site = () => { const id = FLOWS[flowId()].rows.find((r) => r.site)?.photos
 function facts(kind) {
   const f = FLOWS[flowId()], shop = kind === 'shop', all = site();
   const away = BOT.hunting(A), miss = val(f.miss, A); // no place yet: nobody can come and look
-  const r = rows().filter((x) => !(shop && (x.secret || x.mine))).map((x) => ({ k: x.k, v: x.plan ? `${count(A.n(planId()))} 장${shop ? ', 같이 보내요' : ''}` : x.photos && !x.shots.length ? (shop ? x.noneShop : x.none) : x.v ?? '아직 안 정했어요', off: x.v == null && !x.photos, pics: x.photos ? x.shots.map((s) => ({ src: url(s.b), t: Q[s.key.split(':')[0]].slots?.find((y) => y.v === s.slot)?.t || '' })) : (x.pic || []).map((p) => ({ src: I(p.img), t: p.t })) }));
+  const r = rows().filter((x) => !(shop && (x.secret || x.mine))).map((x) => ({ k: x.k, v: x.plan ? `${count(A.n(planId()))} 장${shop ? ', 같이 보내요' : ''}` : x.photos && !x.shots.length ? (shop ? x.noneShop : x.none) : x.v ?? '아직 안 정했어요', off: x.v == null && !x.photos, pics: x.photos ? x.shots.map((s) => ({ src: url(s.b), t: slotsOf(s.key.split(':')[0])?.find((y) => y.v === s.slot)?.t || '' })) : (x.pic || []).map((p) => ({ src: I(p.img), t: p.t })) }));
   for (const x of extras()) if (x.photos) continue; else if (x.q && Q[x.q].fields) for (const y of Q[x.q].fields) { const v = S.a[x.q]?.f?.[y.v] || '', l = y.opts || y.sel, t = v && l ? ((z) => z.out || z.t)(l.find((o) => o.v === v)) : v || (shop && y.later) || ''; if (t && !(away && (y.site || y.type))) r.push({ k: y.k || y.t, v: t, pics: [] }); } else if (x.val) r.push({ k: shop && x.shop || x.k, v: x.val, pics: [] });
-  return { shop, title: shop ? f.title : '우리가 고른 견적 요청서', date: today(), rows: r, photos: all.length,
-    checks: shop && f.checks && !away ? f.checks.map(([k, s, yes, no]) => [k, s && all.some((x) => x.slot === s) ? yes : no || '아직 확인 못 했어요']) : null,
+  return { shop, title: shop ? val(f.title, A) : '우리가 고른 견적 요청서', date: today(), rows: r, photos: all.length,
+    checks: shop && f.checks && !away ? val(f.checks, A).map(([k, s, yes, no]) => [k, s && all.some((x) => x.slot === s) ? yes : no || '아직 확인 못 했어요']) : null,
     ask: shop ? val(f.ask, A) : miss, own: shop ? val(f.own, A) : '', see: shop ? null : f.see };
 }
 function make(kind) {
@@ -367,7 +373,7 @@ function byHand(kind, files) {
 }
 async function sendView(kind) {
   const shop = kind === 'shop', me = ++view, gone = () => me !== view || S.at !== 'send:' + kind;
-  app.innerHTML = `<section class="scr now gone" id="s-send">${head(true)}${head1(shop ? '업체에 보낼 요청서예요' : A.is('q0', 'shop') ? '예산까지 넣은 요청서예요' : '가족에게 보낼 요청서예요', shop ? ['예산은 빼고 넣었어요.', '저장해서 업체에 직접 보내주세요.'] : ['예산까지 다 들어 있어요.', '업체에는 이 그림을 보내지 마세요.'])}<div class="shots"><p>그림을 만들고 있어요</p></div></section>`;
+  app.innerHTML = `<section class="scr now gone" id="s-send">${head(true)}${head1(shop ? '업체에 보낼 요청서예요' : A.is('q0', 'shop') ? '예산까지 넣은 요청서예요' : '가족에게 보낼 요청서예요', shop ? [...(FLOWS[flowId()].rows.some((r) => r.secret) ? ['예산은 빼고 넣었어요.'] : []), '저장해서 업체에 직접 보내주세요.'] : ['예산까지 다 들어 있어요.', '업체에는 이 그림을 보내지 마세요.'])}<div class="shots"><p>그림을 만들고 있어요</p></div></section>`;
   let files, src; try { files = await make(kind); src = await Promise.all(files.map(dataUrl)); } catch { if (!gone()) { $('.shots').innerHTML = '<p>그림을 못 만들었어요.</p>'; $('#s-send').insertAdjacentHTML('beforeend', '<div class="sendbar f1"><button class="btn" data-do="again">다시 만들기</button></div>'); } return; }
   if (gone()) return;
   $('.shots').innerHTML = (inApp ? byHand(kind, files) : '') + files.map((f, i) => f.type === 'application/pdf' ? `<div class="pdfc">${PDF}<span>${f.name}</span></div>` : `<img src="${src[i]}" alt="${f.name}">`).join('') + (phone && !inApp ? '<p>저장이 안 되면 그림을 길게 눌러주세요.</p>' : '');
@@ -388,14 +394,14 @@ $('#pick').addEventListener('change', async (e) => {
   if (list.length) {
     await Store.setPhotos(key, list); const a = S.a[id] = { ...S.a[id], ok: 1 }; delete a.dk; if (kind) a.v = [kind === 'seum' ? 'seum' : 'other'];
     if (plan) { const see = id === 'g1' ? 'g2' : 'p2'; if (first && S.a[see]?.dk) delete S.a[see]; /* there is something to read the size from now */ delete S.wait; delete S.a[id === 'g1' ? 'gx' : 'px']; }
-    changed(); if (kind) { const mid = S.at === 'again' || S.edit || (S.at === 'plan' && path().slice(1).some((x) => !Q[x].size && answered(x))); S.edit = mid; if (S.ret || mid) go(path().find((x) => !answered(x)) || 'done', { edit: mid }); else go(id === 'g1' ? 'g2' : 'p2'); } else draw();
+    changed(); if (kind) { const mid = S.at === 'again' || S.edit || (S.at === 'plan' && path().slice(1).some((x) => !Q[x].size && answered(x))); S.edit = mid; if (S.ret || mid) go(path().find((x) => !answered(x)) || 'done', { edit: mid }); else go(ahead(path(), path().indexOf(id === 'g1' ? 'c1' : 'p2')) || 'done'); } else draw();
   }
   if (big) ask(`<h2>파일이 너무 커요</h2><p>PDF는 15MB까지 올리실 수 있어요. 도면이 있는 쪽만 캡처해서 올려주세요.</p><div class="one1">${no()}</div>`);
   else if (bad) ask(`<h2>${plan ? '파일을' : '사진을'} 못 열었어요</h2><p>${plan ? '사진이나 PDF를 올려주세요. 아이폰 사진(HEIC)은 화면에 띄우고 캡처하시면 돼요.' : '그 사진을 화면에 띄우고 캡처해서 올려주세요.'}</p><div class="one1">${no()}</div>`);
   else if (over) ask(`<h2>${max}장까지 올리실 수 있어요</h2><p>앞에서부터 ${max}장만 올렸어요.</p><div class="one1">${no()}</div>`);
 });
 async function look(key, i) {
-  const plan = Q[key.split(':')[0]].plan, max = Q[key.split(':')[0]].slots?.find((s) => s.v === key.split(':')[1])?.max || Q[key.split(':')[0]].photos?.max || 4, b = Store.photos[key], more = b.length < max;
+  const plan = Q[key.split(':')[0]].plan, max = slotsOf(key.split(':')[0])?.find((s) => s.v === key.split(':')[1])?.max || Q[key.split(':')[0]].photos?.max || 4, b = Store.photos[key], more = b.length < max;
   const [r] = await ask(`<h2>올리신 ${plan ? '도면' : '사진'}이에요</h2>${b[i].type === 'application/pdf' ? `<div class="big pdfb">${PDF}</div>` : `<img class="big" src="${url(b[i])}" alt="">`}${two(`<button class="btn w" data-r="del">${plan ? '도면' : '사진'} 지우기</button>`, plan ? '<button class="btn w" data-r="replan">다른 도면으로</button>' : '<button class="btn w" data-r="swap">다른 사진으로</button>')}<div class="one1">${more && max > 1 ? '<button class="btn w" data-r="more">한 장 더 올리기</button>' : ''}<button class="btn" data-r="">닫기</button></div>`);
   if (r === 'replan') return go(planId(), { edit: full() });
   if (r === 'swap') pickFile(key, max, i); if (r === 'more') pickFile(key, max);
@@ -427,11 +433,11 @@ app.addEventListener('click', async (e) => {
   if (e.target.closest('[data-seum]')) { S.wait = 1; Store.save(true); }
   const b = e.target.closest('button'); if (!b) return; const id = S.at, d = b.dataset;
   if (d.v) return choose(id, d.v);
-  if (d.up) { const p = planId(); return pickFile(`${p}:my`, Q[p].photos.max, -1, d.up); }
+  if (d.up) { if (one()) delete S.a.q0; const p = planId(); return pickFile(`${p}:my`, Q[p].photos.max, -1, d.up); }
   if (d.kind) { S.a.q0 = { v: [d.kind] }; if (d.kind === 'home') delete S.a.q0; changed(); return draw(true); }
   if (d.who) { S.who = d.who; Store.save(); const y = scrollY; draw(true); return scrollTo(0, y); }
-  if (d.slot) { const key = `${id}:${d.slot}`; return Store.photos[key] ? look(key, 0) : pickFile(key, Q[id].slots.find((s) => s.v === d.slot).max); }
-  if (d.add) { const [i, v] = d.add.split(':'); return pickFile(d.add, Q[i].slots.find((s) => s.v === v).max); }
+  if (d.slot) { const key = `${id}:${d.slot}`; return Store.photos[key] ? look(key, 0) : pickFile(key, slotsOf(id).find((s) => s.v === d.slot).max); }
+  if (d.add) { const [i, v] = d.add.split(':'); return pickFile(d.add, slotsOf(i).find((s) => s.v === v).max); }
   if (d.f) { const [k, v] = d.f.split('|'); S.a[id] = { f: { ...S.a[id]?.f, [k]: v } }; changed(); return draw(true); }
   if (d.shot) { const [k, i] = d.shot.split('|'); return look(k, +i); }
   if (d.edit) { const ids = d.edit.split(','); return go(ids.length > 1 ? await which(ids) || 'done' : ids[0], { edit: true }); }
@@ -439,11 +445,12 @@ app.addEventListener('click', async (e) => {
   if (d.write) return words(d.write);
   const act = { back,
     next: () => { if (Q[id].plan) return next(id); if (Q[id].fields) { if (!S.a[id]) S.a[id] = { dk: 1 }; return next(id); }
-      if (id === 'q1' && !A.picked('q1') && BOT.shopWord(A)) { S.a.q0 = { v: ['shop'] }; delete S.a.q1; changed(); return go(path().find((x) => !answered(x)) || 'done'); } S.a[id] = { ...S.a[id] }; delete S.a[id].dk; if (shots(id).length || Q[id].toggle || Q[id].hearts) S.a[id].ok = 1; changed(); next(id); },
+      if (id === 'q1' && !A.picked('q1') && BOT.shopWord(A)) { S.a.q0 = { v: ['shop'] }; delete S.a.q1; changed(); return go(path().find((x) => !answered(x)) || 'done'); }
+      if (id === 'q1' && !A.picked('q1') && BOT.oneWord(A)) { S.a.o1 = { v: [BOT.oneWord(A)] }; S.a.q0 = { v: ['one'] }; delete S.a.q1; changed(); return go(path().find((x) => !answered(x)) || 'done'); } S.a[id] = { ...S.a[id] }; delete S.a[id].dk; if (shots(id).length || Q[id].toggle || Q[id].hearts) S.a[id].ok = 1; changed(); next(id); },
     dk: () => { S.a[id] = { dk: 1, ...(S.a[id]?.off && { off: 1 }) }; changed(); next(id); },
     toggle: () => { const a = S.a[id] = { ...S.a[id] }; delete a.dk; if (a.off) delete a.off; else a.off = 1; if (!Object.keys(a).length) delete S.a[id]; changed(); draw(true); },
-    go: () => go(A.n(planId()) ? path().find((x) => !answered(x)) || 'done' : planId()), guide: () => go('plan'), order: () => go('order'), paid: () => go('paid'), sheet: () => go('done'), sendorder: sendOrder,
-    noplan: async () => { const p = planId(), at = S.edit || full(); // a plan that is there is never thrown away without asking
+    go: () => go(one() && S.got ? ahead(path(), 0) || 'done' : one() || A.n(planId()) ? path().find((x) => !answered(x)) || 'done' : planId()), guide: () => go('plan'), order: () => go('order'), paid: () => go('paid'), sheet: () => go('done'), sendorder: sendOrder,
+    noplan: async () => { if (one()) delete S.a.q0; const p = planId(), at = S.edit || full(); // a plan that is there is never thrown away without asking
       if (A.n(p)) { const [r] = await ask(`<h2>올리신 도면을 지울까요?</h2><p>${OPEN ? '도면 없이 하시면' : '지우시면'} ${A.is('q0', 'shop') ? '가게' : '방'} 사진이랑 크기${OPEN ? '로 그려요' : '만 요청서에 들어가요'}.</p>${two(no('그대로 둘게요'), '<button class="btn" data-r="ok">도면 지우기</button>')}`); if (r !== 'ok') return; }
       S.a[p] = { dk: 1 }; Store.setPhotos(`${p}:my`, []); changed(); go(sizeId(), { edit: at }); },
     later: () => { const p = planId(); if (!S.a[p]) { S.a[p] = { dk: 1 }; S.a[sizeId()] = { dk: 1 }; } changed(); go(path().find((x) => !answered(x)) || 'done'); },
@@ -451,9 +458,6 @@ app.addEventListener('click', async (e) => {
     why: () => { const l = get(id).link; ask(`<h2>${l.h}</h2>${tell(l.list)}<div class="one1">${no()}</div>`); }, more,
     up: () => pickFile(`${id}:my`, Q[id].photos.max),
     fix: () => { fixing = !fixing; draw(true); },
-    other: () => go(Q[id].from, { edit: false }),
-    drop: () => { const [v, k] = Q[id].drop; S.a[k].v = S.a[k].v.filter((x) => x !== v); changed(); go(path().find((x) => !answered(x)) || 'done'); },
-    set: () => { const [k, v] = Q[id].set; S.a[k] = { ...S.a[k], v: [v] }; delete S.a[k].dk; changed(); go(path().find((x) => !answered(x)) || 'done'); },
     wipe: async () => { const [r] = await ask(`<h2>모두 지울까요?</h2><p>고르신 내용이랑 올리신 사진이 다 지워져요.</p>${two(no('그대로 둘게요'), '<button class="btn" data-r="ok">모두 지우기</button>')}`); if (r === 'ok') { await Store.wipe(); tagIn(); urls.forEach((u) => URL.revokeObjectURL(u)); urls.clear(); made = {}; madeFor++; fixing = false; $('#paper').innerHTML = ''; history.replaceState({ at: 'cover', n: 0 }, ''); draw(); scrollTo(0, 0); } },
     out: leave, stay: () => go(location.hash === '#plan' ? 'plan' : 'cover', { replace: true }),
     shop: () => send('shop'), family: () => send('family'),
@@ -496,11 +500,12 @@ function draw(stay) {
   if (id.startsWith('send:')) sendView(id.slice(5)); else app.innerHTML = id === 'done' ? result() : screen(id);
   if (id === 'done') { if (MT) MT.card(); else mats().then(() => { if (MT && S.at === 'done') { if (S.m) { changed(); draw(true); } else MT.card(); } }); }
   if (!stay) $('h1')?.focus({ preventScroll: true });
-  if (id === 'done') setTimeout(() => { if (S.at === 'done') Promise.allSettled([make('shop'), make('family')]); }, 60);
+  if (id === 'done') setTimeout(() => { if (S.at === 'done') Promise.allSettled([make('shop'), ...(FLOWS[flowId()].rows.some((r) => r.secret) ? [make('family')] : [])]); }, 60);
 }
 /** the tag in the address, in the same form as the showroom's inquiry. Kept with the picks, so it is still there some days later */
 function tagIn() { const t = (new URLSearchParams(location.search).get('from') || '').toLowerCase(); if (/^[a-z0-9-]{2,30}$/.test(t)) S.go = t; }
 tagIn();
+if (S.bot || (S.go === 'ask-bot' && !history.state?.at && /[?&]from=ask-bot/.test(location.search))) { S.got = Object.keys(S.a).filter((k) => Q[k]); if (!S.got.length) delete S.got; delete S.bot; if (S.at !== 'done' || !full()) S.at = 'cover'; Store.save(); } // WO-911
 const first = stuck && !history.state?.at && !kept() && !S.wait && !S.sent;
 const here = first ? 'out' : location.hash === '#plan' ? 'plan' : history.state?.at || (waiting() && Object.keys(S.a).length + (S.wait || 0) ? 'again' : S.at || 'cover'); // back after some days: the plan is what was missing
 if (S.m || /^(done|mat:|send:)/.test(here)) await mats();

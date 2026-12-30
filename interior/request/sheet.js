@@ -9,12 +9,12 @@ window.Sheet = (() => {
     const P = { y: 0,
       lines(t, size, w, max) {
         g.font = font(size, w); g.letterSpacing = `${-.025 * size}px`; const out = [];
-        for (const para of String(t).split('\n')) { let l = '';
+        for (const para of String(t).split('\n')) { let l = ''; const from = out.length;
           for (let x of para.split(' ')) {
             if (l && g.measureText(l + ' ' + x).width > max) { out.push(l); l = ''; }
             while (g.measureText(x).width > max) { let n = x.length; while (n > 1 && g.measureText(x.slice(0, n)).width > max) n--; if (l) { out.push(l); l = ''; } out.push(x.slice(0, n)); x = x.slice(n); }
             l = l ? l + ' ' + x : x;
-          } out.push(l); }
+          } const up = out.at(-1)?.split(' '); if (out.length > from && l && !l.includes(' ') && up?.length > 2 && g.measureText(up.at(-1) + ' ' + l).width <= max) { l = up.pop() + ' ' + l; out[out.length - 1] = up.join(' '); } out.push(l); } // no last line of one word
         return out; },
       text(t, x, y, { size = 16, w = 400, c = TX, max = 330, lh = size * 1.45, al = 'left' } = {}) {
         const L = P.lines(t, size, w, max); if (real) { g.fillStyle = c; g.textAlign = al; g.textBaseline = 'middle'; L.forEach((l, i) => g.fillText(l, x, y + lh * (i + .5) + size * .04)); } return L.length * lh; },

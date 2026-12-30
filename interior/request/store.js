@@ -28,7 +28,7 @@ window.Store = (() => {
     try { const bytes = await Promise.all(list.map((b) => b.arrayBuffer())); await write((s) => list.length ? s.put(bytes, key) : s.delete(key)); } catch { /* full disk: the photo stays until the page closes */ }
   }
   async function wipe() {
-    mem.a = {}; mem.x = {}; mem.at = 'cover'; photos = {}; mem.edit = false; for (const k of ['o', 'sent', 'wait', 'ret', 'who', 'go', 'm']) delete mem[k];
+    mem.a = {}; mem.x = {}; mem.at = 'cover'; photos = {}; mem.edit = false; for (const k of ['o', 'sent', 'wait', 'ret', 'who', 'got', 'bot', 'go', 'm']) delete mem[k];
     try { localStorage.removeItem(KEY); } catch { /* nothing was kept */ }
     await link(); // emptied first: deleting the store waits while another tab has it open
     if (db) { try { await write((s) => s.clear()); } catch { /* deleted below */ } db.close(); db = null; }
