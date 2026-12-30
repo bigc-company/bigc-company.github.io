@@ -143,3 +143,5 @@ footer .dt{margin-right:.08em}.ask select{appearance:none;-webkit-appearance:non
 @media(max-width:760px){.docs{padding:44px 0 48px;margin-top:28px}.docs h2{margin-bottom:8px}.docs .hint{margin-bottom:20px}.dg{grid-template-columns:1fr;gap:30px}.dg figcaption{font-size:15px;padding-top:10px}.use{padding:48px 0 52px}.use dl div{grid-template-columns:1fr;gap:4px;padding:18px 0}.ct{padding:48px 0}.ct.form .li{margin-top:18px}}
 @media(max-width:1100px) and (min-width:761px){.use dl div{grid-template-columns:200px 1fr}}
 @font-face{font-family:'bigC Sans KR';font-weight:400 700;font-display:swap;src:url(/interior/facility/sans-add.woff2) format('woff2');unicode-range:U+CE5C,U+CE60,U+D300}
+/* WO-895: four boxes, two by two */
+.ask .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ask .chips span{height:46px;padding:0 6px;border-radius:12px;justify-content:center}

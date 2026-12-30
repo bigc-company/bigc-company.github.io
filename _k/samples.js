@@ -70,4 +70,56 @@ from(location.hash, true);
 addEventListener('hashchange', () => from(location.hash));
 let w0 = innerWidth; addEventListener('resize', () => { if (innerWidth === w0) return; w0 = innerWidth; thumbs(); names(); go(p, true); });
 if (document.fonts) document.fonts.addEventListener('loadingdone', names);
+/* WO-895: a tape measure stands in for the six plan boxes of the quote form. The boxes (name=want) stay in the form and are what is sent */
+const ask = $('#form'), W9 = 88, N = '\u00a0';
+const TAPE = [['p99', `99만${N}원`, `19쪽 제안서, 99만${N}원부터`, '투시도 9장, 도면, 내역서', 's_big15_900'], ['p69', `69만${N}원`, `착공용, 69만${N}원부터`, '도면 3종, 내역서, 공정표', 's_home5_900'], ['p39', `39만${N}원`, `수주용, 39만${N}원부터`, '제안서 9쪽, 투시도 4장', 's_home3_900'], ['p19', `19만${N}원`, `상담용, 19만${N}원부터`, '제안서 4~5쪽, 투시도 2장', 's_home1_900'], ['p9', `9만${N}원`, `방 하나, 9만${N}원`, '평면도, 투시도 2장, 물량표', 'r9_day_900'], ['free', '무료', '견적 요청서, 무료', `공사할 곳과 평수를 한${N}장에 정리`, 'pl_x_req_s']];
+if (ask) {
+const inp = (v) => $(`[name=want][value=${v}]`, ask), plans = TAPE.map((x) => inp(x[0])), un = inp('ask'), more = $$('[name=want]', ask).filter((c) => c !== un && !plans.includes(c)), chips = $('.chips', ask), box = ask.closest('.ct'), name = (c) => c.parentNode.textContent.trim();
+const el = document.createElement('div'); el.className = 'tp9';
+el.innerHTML = `<div class="pic9">${TAPE.map((x) => `<img alt="${x[2].split(',')[0]} 견본" decoding="async" loading="lazy">`).join('')}</div><div class="tape9"><div class="sc" role="radiogroup" aria-label="금액 고르기, 여섯 가운데 하나"><div>${TAPE.map((x) => `<button type="button" role="radio" aria-checked="false" tabindex="-1">${x[1]}</button>`).join('')}</div></div></div><p class="say9" aria-live="polite"><b></b><small></small></p>`;
+el.append(un.parentNode); chips.before(el);
+el.insertAdjacentHTML('afterend', '<p class="lb9">같이 맡기기</p>');
+$('legend', ask).insertAdjacentHTML('beforeend', '<small class="h9">줄자를 밀거나 눌러 고르십시오</small>');
+plans.forEach((c) => { c.parentNode.hidden = true; }); ask.classList.add('t9'); if (box.classList.contains('app')) ask.classList.add('np');   // came for the program only: no tape
+const sc = $('.sc', el), bs = $$('[role=radio]', el), im = $$('.pic9 img', el);
+let i = 0, hand = false, x0 = 0, warm = false;   // hand = the visitor is moving the tape; a tape that moved by itself never picks a plan
+const load = (k) => { if (im[k] && !im[k].src) im[k].src = `/_k/img/${TAPE[k][4]}.webp`; };
+const near = () => { warm = true; load(i - 1); load(i + 1); };
+const move = (smooth) => sc.scrollTo({ left: i * W9, behavior: smooth && !still.matches ? 'smooth' : 'instant' });
+const show = () => {
+const on = plans[i].checked, side = more.filter((c) => c.checked).map(name).join(', ');
+load(i); if (warm) near(); im.forEach((m, k) => m.classList.toggle('a', k === i));
+bs.forEach((b, k) => { b.classList.toggle('c', k === i); b.setAttribute('aria-checked', String(on && k === i)); b.tabIndex = k === i ? 0 : -1; });
+el.classList.toggle('on', on); $('.say9 b', el).textContent = !on && !un.checked && side ? side + '만 문의합니다' : TAPE[i][2]; $('.say9 small', el).textContent = !on && !un.checked && side ? '' : TAPE[i][3];
+};
+const sync = () => {
+if (!$('[name=want]:checked', ask)) un.checked = true;
+const k = plans.findIndex((c) => c.checked), was = ask.classList.contains('np'); if (!box.classList.contains('app')) ask.classList.remove('np');
+if (k >= 0 && k !== i) { i = k; hand = false; show(); move(); } else { show(); if (was) move(); }
+};
+const pick = (k) => { i = k; if (!plans[k].checked) { plans[k].checked = true; plans[k].dispatchEvent(new Event('change', { bubbles: true })); } else show(); };
+const jump = (k, focus) => { k = Math.max(0, Math.min(TAPE.length - 1, k)); hand = false; pick(k); near(); move(true); if (focus) bs[k].focus({ preventScroll: true }); };
+ask.addEventListener('change', (e) => {
+if (e.target.name !== 'want') return;
+if (e.target === un) { hand = false; if (un.checked) plans.forEach((c) => { c.checked = false; }); else if (!plans.some((c) => c.checked)) return pick(i); }
+sync();
+});
+$$('[data-want]').forEach((a) => a.addEventListener('click', sync));
+bs.forEach((b, k) => b.addEventListener('click', () => jump(k)));
+sc.addEventListener('keydown', (e) => { const k = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: TAPE.length - 1 }[e.key]; if (k !== undefined) { e.preventDefault(); jump(k, true); } });
+sc.addEventListener('touchstart', () => { hand = true; x0 = sc.scrollLeft; near(); }, { passive: true });
+sc.addEventListener('scroll', () => { if (!hand || Math.abs(sc.scrollLeft - x0) < 8 && !plans[i].checked) return; const k = Math.max(0, Math.min(TAPE.length - 1, Math.round(sc.scrollLeft / W9))); if (k !== i || !plans[k].checked) pick(k); }, { passive: true });
+sc.addEventListener('scrollend', () => { if (!hand && Math.round(sc.scrollLeft / W9) !== i) move(); });
+let mine = false, sum = 0, last = 0;   // the wheel turns the tape only after the pointer itself moved onto it, so scrolling past the form picks nothing
+sc.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) mine = true; });
+sc.addEventListener('pointerleave', () => { mine = false; });
+addEventListener('wheel', (e) => { if (!sc.contains(e.target)) mine = false; }, { passive: true });
+sc.addEventListener('wheel', (e) => {
+const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, side = d === e.deltaX && e.deltaX; if (e.ctrlKey || !d || !mine && !side) return;
+if (!side && (d > 0 ? i === TAPE.length - 1 : i === 0) && e.timeStamp - last > 400) return;   // at either end the page scrolls on
+e.preventDefault(); if (e.timeStamp - last > 300) sum = 0; sum += e.deltaMode ? d * 30 : d; if (e.timeStamp - last > 300 || Math.abs(sum) >= 60) { if (Math.abs(sum) >= 20) { const k = i + Math.sign(sum); sum = 0; if (k >= 0 && k < TAPE.length) jump(k); } } last = e.timeStamp;
+}, { passive: false });
+addEventListener('pageshow', () => { sync(); move(); });
+sync(); move();
+}
 })();
