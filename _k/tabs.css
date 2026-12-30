@@ -28,3 +28,5 @@
 }
 @media(min-width:761px){.tbp{display:contents}}
 @media(prefers-reduced-motion:reduce){.tb.tb:before{transition:none}}
+/* WO-906: the row of numbered circles slides sideways, so it also cut the top of the picked circle, which is drawn 8% larger */
+@media(max-width:760px){.i-fl:not(.t7s *){padding-top:var(--flt,6px);margin-top:calc(var(--flt,6px)*-1)}}

@@ -48,7 +48,7 @@
   }
   function map() {
     const top = N && Math.max(1, ...POS.map((n) => N[n])), num = (v) => (N ? `<small>${v}건</small>` : '');
-    $('#lg-r').hidden = !N;
+    $('#lg-r').hidden = !N; $('#sum-r').hidden = !N;
     $('#areas').innerHTML = POS.map((n) => { const c = pick.r.filter((x) => x.split(' ')[0] === n).length;
       return `<button type="button" class="ar${c ? ' has' : N && !N[n] ? ' no' : ''}" data-a="${n}" aria-expanded="${open === n}"${N && N[n] ? ` style="--h:${Math.round(6 + 34 * Math.sqrt(N[n] / top))}%"` : ''}><span>${n}${c && !has('r', n) ? `<em>${c}</em>` : ''}</span>${num(N?.[n])}</button>`; }).join('')
       + `<button type="button" class="ar wide" id="all-r" aria-pressed="${!pick.r.length}"><span>전국</span>${num(N?.[''])}</button>`;

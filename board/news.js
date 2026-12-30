@@ -14,7 +14,7 @@
   const top = Math.max(...Object.values(by).map((x) => x.length)), links = lists.reduce((n, x) => n + x.ul.children.length, 0);
   const box = document.createElement('div'); box.className = 'nw';
   box.innerHTML = `<section class="card" aria-labelledby="nw-h"><div class="ch"><h2 id="nw-h">지역</h2><small class="lg">숫자는 시군구 수, 많을수록 진해요</small></div><div class="map">${POS.map((n) => { const c = by[n]?.length;
-    return c ? `<button type="button" class="ar" data-a="${n}" aria-pressed="false" style="--h:${Math.round(6 + 34 * Math.sqrt(c / top))}%">${n}<small>${c}곳</small></button>` : `<span class="ar no">${n}<small>없음</small></span>`; }).join('')}<span class="ar wide no">모두 ${lists.length}곳<small>자료 ${links}개</small></span></div></section><section class="card" id="nw-l" aria-live="polite"><p class="mu">지역을 누르면 시군구가 나와요.</p></section>`;
+    return c ? `<button type="button" class="ar" data-a="${n}" aria-pressed="false" style="--h:${Math.round(6 + 34 * Math.sqrt(c / top))}%">${n}<small>${c}곳</small></button>` : `<span class="ar no">${n}<small>자료 없음</small></span>`; }).join('')}<span class="ar wide no">모두 ${lists.length}곳<small>자료 ${links}개</small></span></div></section><section class="card" id="nw-l" aria-live="polite"><p class="mu">지역을 누르면 시군구가 나와요.</p></section>`;
   const out = box.querySelector('#nw-l');
   for (const { ul } of lists) {
     const n = ul.children.length; ul.previousElementSibling.remove(); ul.remove(); ul.className = n === 2 || n === 4 ? 'nt w2' : 'nt';
