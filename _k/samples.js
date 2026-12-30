@@ -72,7 +72,7 @@ let w0 = innerWidth; addEventListener('resize', () => { if (innerWidth === w0) r
 if (document.fonts) document.fonts.addEventListener('loadingdone', names);
 /* WO-895: a tape measure stands in for the six plan boxes of the quote form. The boxes (name=want) stay in the form and are what is sent */
 const ask = $('#form'), W9 = 88, N = '\u00a0';
-const TAPE = [['p99', `99만${N}원`, `19쪽 제안서, 99만${N}원부터`, '투시도 9장, 도면, 내역서', 's_big15_900'], ['p69', `69만${N}원`, `착공용, 69만${N}원부터`, '도면 3종, 내역서, 공정표', 's_home5_900'], ['p39', `39만${N}원`, `수주용, 39만${N}원부터`, '제안서 9쪽, 투시도 4장', 's_home3_900'], ['p19', `19만${N}원`, `상담용, 19만${N}원부터`, '제안서 4~5쪽, 투시도 2장', 's_home1_900'], ['p9', `9만${N}원`, `방 하나, 9만${N}원`, '평면도, 투시도 2장, 물량표', 'r9_day_900'], ['free', '서식 무료', '견적 요청서 서식, 무료', `공사할 곳과 평수를 적은 한${N}장, 금액${N}칸${N}없음`, 'pl_x_req_s']];
+const TAPE = [['p99', `99만${N}원`, `19쪽 제안서, 99만${N}원부터`, '투시도 9장, 도면, 내역서', 's_big15_900'], ['p69', `69만${N}원`, `착공용, 69만${N}원부터`, '도면 3종, 내역서, 공정표', 's_home5_900'], ['p39', `39만${N}원`, `수주용, 39만${N}원부터`, '제안서 9쪽, 투시도 4장', 's_home3_900'], ['p19', `19만${N}원`, `상담용, 19만${N}원부터`, '제안서 4~5쪽, 투시도 2장', 's_home1_900'], ['p9', `9만${N}원`, `방 하나, 9만${N}원`, '평면도, 투시도 2장, 물량표', 'r9_day_900'], ['free', '서식 무료', '견적 요청서 서식, 무료', `저희가 한${N}장에 정리, 금액${N}칸${N}없음`, 'pl_x_req_s']];
 if (ask) {
 const inp = (v) => $(`[name=want][value=${v}]`, ask), plans = TAPE.map((x) => inp(x[0])), un = inp('ask'), more = $$('[name=want]', ask).filter((c) => c !== un && !plans.includes(c)), chips = $('.chips', ask), box = ask.closest('.ct'), name = (c) => c.parentNode.textContent.trim();
 const el = document.createElement('div'); el.className = 'tp9';
@@ -91,7 +91,7 @@ const move = (smooth) => sc.scrollTo({ left: i * W9, behavior: smooth && !still.
 const show = () => {
 const on = plans[i].checked, inc = on && INC[TAPE[i][0]];
 if (inc && bill.checked) { bill.checked = false; kept = true; } else if (!inc && kept) { bill.checked = true; kept = false; }
-bill.disabled = !!inc; $('.lb9 small', ask).textContent = inc ? `내역서는 ${inc}에 들어${N}있습니다` : '';
+bill.disabled = !!inc; bill.nextElementSibling.textContent = inc ? `내역서${N}포함` : '내역서'; $('.lb9 small', ask).textContent = inc ? `내역서는 ${inc}에 들어${N}있습니다` : '';
 const side = more.filter((c) => c.checked).map(name).join(', ');
 load(i); if (warm) near(); im.forEach((m, k) => m.classList.toggle('a', k === i));
 bs.forEach((b, k) => { b.classList.toggle('c', k === i); b.setAttribute('aria-checked', String(on && k === i)); b.tabIndex = k === i ? 0 : -1; });
