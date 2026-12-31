@@ -29,17 +29,17 @@
   const V = {
     first: () => FIRST,
     mood: () => `<div class="ct"><h1>${nb('손님이 어떤 거실을 좋아할까요?')}</h1>${p('가장 가까운 느낌 하나를 골라 주세요.', 'ld')}<div class="md">${['wood', 'gray', 'dark'].map((k) => `<button type="button" data-mood="${k}" aria-pressed="${s.mood === k}"><img src="${HERE}img/${k}.webp" alt="" width="900" height="506"><span>${MOOD[k]}</span></button>`).join('')}</div><div class="op"><button type="button" data-mood="any" aria-pressed="${s.mood === 'any'}">${nb('알아서 골라 주세요')}</button></div>${p('저희가 만든 견본 그림이에요.', 'dy')}</div>`,
-    plan: () => `<div class="ct"><h1>${nb('평면도를 붙여 주세요')}</h1>${p('사진, PDF, DWG, 손그림 모두 괜찮아요. 벽 길이가 보이면 더 좋아요.', 'ld')}
+    plan: () => `<div class="ct"><h1>${nb('평면도를 붙여 주세요')}</h1>${p('사진, PDF, DWG, 손그림 모두 괜찮아요. 벽 길이가 보이면 더 좋아요. 끝난 현장 도면도 받아요.', 'ld')}
 <div class="up${s.file ? ' on' : ''}"><div>${s.url ? `<img src="${s.url}" alt="붙인 평면도">` : ''}<b>${s.file ? esc(s.file.name) : '평면도 고르기'}</b><small>${s.file ? `${size(s.file.size)}, 눌러서 바꾸기` : '파일 하나, 20MB까지'}</small></div><input type="file" id="plan" aria-label="평면도 파일 고르기" accept="image/*,.pdf,.dwg,.dxf,.heic,.heif"></div>${er('plan')}
 <div class="wn">${p('아파트 이름, 동과 호, 집주인 이름은 가리고 보내 주세요.')}</div><a class="lk" href="/interior/ask/get-floor-plan/" target="_blank" rel="noopener">평면도 구하는 곳 보기</a><div class="ac">${btn('다음', 'data-next="plan"')}</div></div>`,
     who: () => {
       const [k, ph, type, hint] = VIA[s.via];
       return `<div class="ct"><h1>${nb('그림을 어디로 보내 드릴까요?')}</h1><div class="fi"><label for="company">업체 이름</label><input id="company" maxlength="60" autocomplete="organization" value="${esc(s.company)}"${inv('company')}>${er('company')}</div>
-<div class="fi"><span class="lb" id="lv">받을 곳</span><div class="ch" role="group" aria-labelledby="lv">${Object.entries(VIA).map(([v, [t]]) => `<button type="button" data-via="${v}" aria-pressed="${s.via === v}">${t}</button>`).join('')}</div><input id="contact" type="${type}" maxlength="120" autocapitalize="off" autocomplete="${{ kakao: 'off', phone: 'tel', mail: 'email' }[s.via]}" aria-label="${k}" placeholder="${ph}" value="${esc(s.contact[s.via])}"${inv('contact')}>${er('contact')}${hint ? `<small>${nb(hint)}</small>` : ''}</div><div class="ac">${btn('다음', 'data-next="who"')}</div></div>`;
+<div class="fi"><span class="lb" id="lv">받을 곳, 하나만 골라 주세요</span><div class="ch" role="group" aria-labelledby="lv">${Object.entries(VIA).map(([v, [t]]) => `<button type="button" data-via="${v}" aria-pressed="${s.via === v}">${t}</button>`).join('')}</div><input id="contact" type="${type}" maxlength="120" autocapitalize="off" autocomplete="${{ kakao: 'off', phone: 'tel', mail: 'email' }[s.via]}" aria-label="${k}" placeholder="${ph}" value="${esc(s.contact[s.via])}"${inv('contact')}>${er('contact')}${hint ? `<small>${nb(hint)}</small>` : ''}</div><div class="ac">${btn('다음', 'data-next="who"')}</div></div>`;
     },
     check: () => `<div class="ct"><h1>${nb('보내기 전에 확인해 주세요')}</h1><dl class="hm">${rows(1)}</dl>
 <section class="fv"><h2>무료 한 장의 조건</h2><dl class="tm"><div><dt>${nb('거실 한 장, 무료')}</dt><dd>${nb('보는 방향은 저희가 평면도를 보고 정해요. 수정은 없어요.')}</dd></div><div><dt>${nb('그림을 받으면 의견 세 가지를 부탁드려요')}</dt><dd>${ASK3}</dd></div><div><dt>${nb('평면도와 그림을 견본으로 공개해요')}</dt><dd>${nb('이름과 주소를 가린 뒤 빅씨랩 홈페이지, 크몽 상품 화면, SNS에 올려요.')}</dd></div></dl></section>
-<section class="fv"><h2>동의와 확인</h2><ul class="ag">${agree('privacy', '개인정보 수집과 이용에 동의해요', `${p('받는 것: 연락처, 업체 이름, 평면도')}${p('쓰는 곳: 그림 만들기와 보내기, 의견 여쭙기')}${p('지우는 때: 신청하고 60일 뒤')}<p>${nb('동의하지 않아도 되지만, 그러면 신청을 받을 수 없어요.')} <a href="${HERE}privacy/" target="_blank" rel="noopener">자세히 보기</a></p>`)}${agree('public', '이름과 주소를 가린 평면도와 그림을 견본으로 공개하는 데 동의해요', p('무료로 그려 드리는 조건이에요. 60일이 지나도 남고, 오픈채팅으로 말씀하시면 내려요.'))}${agree('right', '보내도 되는 평면도예요', p('손님 집이면 손님께 먼저 허락받아 주세요.'))}</ul></section>
+<section class="fv"><h2>동의와 확인</h2><ul class="ag">${agree('privacy', '개인정보 수집과 이용에 동의해요', `${p('받는 것: 연락처, 업체 이름, 평면도')}${p('쓰는 곳: 그림 만들기와 보내기, 의견 여쭙기')}${p('지우는 때: 신청하고 60일 뒤')}<p>${nb('동의하지 않으셔도 되지만, 그러면 무료로 그려 드릴 수 없어요.')} <a href="${HERE}privacy/" target="_blank" rel="noopener">자세히 보기</a></p>`)}${agree('public', '이름과 주소를 가린 평면도와 그림을 견본으로 공개하는 데 동의해요', p('무료로 그려 드리는 조건이에요. 연락처와 달리 견본은 60일이 지나도 남아요. 오픈채팅으로 말씀하시면 내려 드려요.'))}${agree('right', '보내도 되는 평면도예요', p('손님 집이면 손님께 먼저 허락받아 주세요.'))}</ul></section>
 <div class="hp" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"></div>${er('agree')}${s.fail ? `<div class="wn" role="alert" id="fail">${s.fail.t.map((t) => p(t)).join('')}${s.fail.chat ? chat(s.fail.chat) : ''}</div>` : ''}<div class="ac">${btn(s.busy ? '보내는 중이에요' : '신청 보내기', `data-send${s.busy ? ' disabled' : ''}`)}</div></div>`,
     done: () => {
       const d = s.done, bad = d.file === 'failed';
@@ -57,11 +57,11 @@
   const bad = (at, t, focus) => { s.at = at; s.err = t; draw(); el.querySelector(focus)?.focus({ preventScroll: true }); el.querySelector('#er')?.scrollIntoView({ block: 'center' }); };
 
   /* 남은 장수: 접수 프로그램이 알려 준 수만 보임. 못 읽으면 아무 숫자도 쓰지 않고 신청은 그대로 받음 */
-  const FULL = { done: '준비한 30장이 모두 찼어요. 투시도가 더 필요하면 오픈채팅으로 물어보세요.', week: '이번 주에 받는 10장이 모두 찼어요. 다음 주 월요일 0시부터 다시 신청할 수 있어요.' };
+  const FULL = { done: '준비한 30장이 모두 찼어요. 투시도가 더 필요하면 오픈채팅으로 물어보세요.', week: '이번 주 신청 10장이 모두 찼어요. 다음 주 월요일부터 다시 신청할 수 있어요.' };
   function left() {
     const c = s.count, q = el.querySelector('[data-left]'), b = el.querySelector('[data-start]'); if (!c || !q) return;
     const open = c.open === 'yes'; b.disabled = !open; b.textContent = open ? '무료로 신청하기' : c.open === 'done' ? '신청이 끝났어요' : '이번 주 신청이 찼어요';
-    q.innerHTML = open ? `모두 ${c.total}장 가운데 <b>${c.left}장</b> 남았어요.${c.weekLeft < c.left ? ` 이번 주에는 ${c.weekLeft}장 더\u00a0받아요.` : ''}` : nb(FULL[c.open]) + (c.open === 'done' ? `<br>${chat('오픈채팅으로 물어보기', 'l')}` : ''); q.hidden = false;
+    q.innerHTML = open ? `모두 ${c.total}장 가운데 <b>${c.left}장</b> 남았어요.${c.weekLeft < c.left ? ` 이번 주 신청은 ${c.weekLeft}장\u00a0남았어요.` : ''}` : nb(FULL[c.open]) + (c.open === 'done' ? `<br>${chat('오픈채팅으로 물어보기', 'l')}` : ''); q.hidden = false;
   }
   const read = async () => { if (!API) return; try { const j = await (await fetch(API, { credentials: 'omit', signal: AbortSignal.timeout?.(8000) })).json(); if (j.ok) { s.count = j; left(); } } catch { /* 숫자 없이 신청 받음 */ } };
 
