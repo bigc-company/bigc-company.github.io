@@ -24,7 +24,7 @@ const A = {
 /** which plan came in: 'seum' (the official one, half price), 'other', or none */
 const one = () => A.is('q0', 'one'), planId = () => one() ? '' : A.is('q0', 'shop') ? 'g1' : 'p1', planKind = () => !A.n(planId()) ? '' : A.is(planId(), 'seum') ? 'seum' : 'other';
 const half = () => C.그림 * (100 - C.세움터할인) / 100, price = () => planKind() === 'seum' ? half() : C.그림;
-const slotsOf = (q) => val(Q[q].slots, A), sells = () => !!FLOWS[flowId()].paid; // WO-911: a flow with no 3D picture of its own shows no price
+const slotsOf = (q) => val(Q[q].slots, A), sells = () => C.그림팔기 !== false && !!FLOWS[flowId()].paid; // WO-911: a flow with no 3D picture of its own shows no price
 const nth = (q, k) => slotsOf(q)?.findIndex((s) => s.v === k.split(':')[1]) ?? 0; // the order on the screen
 const shots = (q) => Object.keys(Store.photos).filter((k) => k.startsWith(q + ':')).sort((a, b) => nth(q, a) - nth(q, b)).flatMap((k) => Store.photos[k].map((b, i) => ({ key: k, slot: k.split(':')[1], i, b })));
 const word = () => WORDS.find((w) => w[0].test(S.x.x_more || ''));
@@ -164,7 +164,7 @@ function strip(id) {
 }
 const total = () => path().filter((x) => !Q[x].sub).length;
 const goods = () => `${FLOWS[flowId()].paid?.we || (A.is('q0', 'shop') ? '우리 가게' : '우리 집')} 3D 그림 두&nbsp;장, 자재표, 번호 붙인 도면, 업체에 보낼 한&nbsp;장`;
-const fp = () => `<dl class="fp"><div><dt>무료</dt><dd>견적 요청서, ${A.is('q0', 'shop') ? '비슷한 가게' : '비슷한 집'} 예시 그림</dd></div><div><dt class="n">${won(C.그림)}</dt><dd>${goods()}<em>${OPEN ? `세움터나 구청에서 받은 도면을 올리시면 ${C.세움터할인}% 할인해서 ${won(half())}이에요` : '정식 오픈 때 가격이에요'}</em></dd></div></dl>`;
+const fp = () => `<dl class="fp"><div><dt>무료</dt><dd>견적 요청서, ${A.is('q0', 'shop') ? '비슷한 가게' : '비슷한 집'} 예시 그림</dd></div>${C.그림팔기 === false ? '' : `<div><dt class="n">${won(C.그림)}</dt><dd>${goods()}<em>${OPEN ? `세움터나 구청에서 받은 도면을 올리시면 ${C.세움터할인}% 할인해서 ${won(half())}이에요` : '정식 오픈 때 가격이에요'}</em></dd></div>`}</dl>`;
 function side(id, n) {
   const r = FLOWS[flowId()].rows.filter((x) => !x.text && !x.photos && (x.calc || x.plan || x.none || x.from.some((i) => path().includes(i) && !Q[i].sub))), got = rows();
   const li = r.map((x) => {
