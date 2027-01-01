@@ -1,10 +1,11 @@
-/* WO-936 거실 투시도 한 장 무료 신청. 틀은 질문 봇의 ask.css 그대로, 여기에는 이 화면에만 있는 것 */
+/* WO-936 거실이나 가게 투시도 한 장 무료 신청. 틀은 질문 봇의 ask.css 그대로, 여기에는 이 화면에만 있는 것 */
 .v-first .ct{padding-bottom:56px}
 .v-first h1{margin:6px 0 12px}
 .sc>main>.ct:not(.a0){padding-top:12px}
 .pv{margin:0 -20px}.pv img{width:100%;height:auto;aspect-ratio:990/611;object-fit:cover}.pv svg{display:block;width:100%;height:auto;background:#fff}.pv svg text{fill:#191f28}
 .pc{font-size:14px;color:var(--mu);margin-top:8px;line-height:1.5}
 .st{margin-top:14px}.st .ln{font-size:15px;color:var(--tx2);margin-top:10px;line-height:1.5}.st .ln b{color:var(--ac)}
+.sh{margin:32px -20px 0}.sh img{display:block;width:100%;height:auto;aspect-ratio:990/611;object-fit:cover}.sh .pc{padding:0 20px}
 .bt[disabled]{opacity:.45;cursor:default}
 .fv{margin-top:40px}.fv h2+p{margin-top:8px;color:var(--tx2)}
 .tm{margin-top:12px}.tm>div{padding:13px 0;border-top:1px solid var(--ln)}.tm dt{font-weight:500}.tm dd{color:var(--tx2);margin-top:2px}.tm ol{list-style:decimal;padding-left:20px;margin-top:4px;color:var(--tx2)}
@@ -26,6 +27,7 @@
 .v-first .hd{padding:0 max(40px,calc(50% - 640px))}.v-check .sd{display:none}
 .v-first .sc{display:block;padding:0 40px;max-width:1360px;margin:0 auto}.v-first .ct{padding:20px 0 72px}
 .tp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,800px);grid-template-rows:auto 1fr;gap:0 48px;align-items:start}.tp .tx{padding-top:64px}.v-first h1{font-size:40px;margin:0 0 16px}.v-first h1 br{display:inline}.pv{margin:0;grid-column:2;grid-row:1/3}.pv img{aspect-ratio:2/1;object-position:50% 60%}.tp .st{margin-top:32px}
+.sh{margin:48px 0 0 auto;max-width:800px}.sh img{aspect-ratio:2/1}.sh .pc{padding:0}
 .v-first .fv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,800px);grid-template-rows:auto 1fr;gap:0 48px;margin-top:56px}.v-first .fv h2{font-size:22px}.v-first .tm{grid-column:2;grid-row:1/3;margin-top:0}
 .sc>main>.ct:not(.a0){padding-top:28px}.md{grid-template-columns:1fr 1fr;gap:20px}.fi,.up{max-width:560px}
 }
