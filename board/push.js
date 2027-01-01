@@ -95,8 +95,8 @@
       say('아침 8시부터 밤 9시까지 30분마다 모아서 보내요. 새것이 없으면 보내지\u00a0않아요.');
       if (!same(p, mine) && n) n > MAX ? say(tooMany(n)) : out.push(button('지금 고른 조건으로 바꾸기', 'b k', change));
       out.push(button('알림 끄기', 'b', turnOff));
-      say('상담 중인 손님이 있으면 평면도를 보내 주세요. 거실 투시도 한\u00a0장을 무료로 그려\u00a0드려요.', '');
-      const fv = el('a', 'b', '거실 투시도 무료 신청'); fv.href = '/go/fv-board/'; out.push(fv); // WO-936
+      say('상담 중인 손님이 있으면 평면도를 보내 주세요. 거실이나 가게 투시도 한\u00a0장을 무료로 그려\u00a0드려요.', '');
+      const fv = el('a', 'b', '투시도 무료 신청'); fv.href = '/go/fv-board/'; out.push(fv); // WO-936
     } else {
       say((DOOR ? '고른 지역과 공종에 새 입찰 공고나 인테리어 문의 글이 올라오면 지금 쓰는' : '고른 지역과 공종에 새 글이나 입찰이 올라오면 지금 쓰는') + '\u00a0기기로 알려 드려요. 아침 8시부터 밤 9시까지 30분마다 모아서\u00a0보내요.', '');
       if (inside) {
